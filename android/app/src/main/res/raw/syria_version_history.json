@@ -6,6 +6,7 @@
   ],
   "versions": [
     {
+      "version": "2026.11.28-7",
       "en": [
         "Before anything is sent to our server, the app shows what it collects and asks for your consent, at every sign-in",
         "Delete your account and all its data at any time in Settings → Account",

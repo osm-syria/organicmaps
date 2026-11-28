@@ -4,19 +4,45 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 
 ## Next steps
 
-- [ ] Deploy on Google Play and do more testing. Before submitting, to meet the Google Play policies:
-  - [x] **Account deletion:** a "Delete account" action in Settings → Account, a backend endpoint that deletes
-        the account and all its data, and a web page (or a privacy policy section) explaining how to request
-        deletion, whose link goes in the Play Console.
-        Done: `DELETE /me` (recorded as an `account_deleted` activity event without personal data) and the
-        privacy policy section `https://organicmaps.openstreetmap.sy/privacy.html#delete-account`, which is the
-        link for the Play Console once the website is deployed.
-  - [x] **Consent before collecting data:** a short screen before signing in or the first upload that lists what
-        is collected (recordings, live location, searches with their location, map download events) and why,
-        links the privacy policy, and has "Agree" and "Not now" buttons.
-        Done: `ConsentActivity`, shown before signing in and recording, and once per start to users signed in
-        before it existed. Nothing is uploaded and live location stays off until "Agree"; the agreement is sent
-        as a `consent` activity event.
+- [ ] **Publish on Google Play.** Ready in the repo: account deletion, consent, and the store listing in Arabic
+      (the default language) and English, with the icon, feature graphic and phone screenshots
+      (`android/app/src/fdroid/play/listings/`, made by `python Syria/brand/play_graphics.py`). Still to do:
+  - [ ] Create the app in the Play Console and upload our signing key (`c218901b…`) to Play App Signing, or add
+        Play's certificate to `assetlinks.json` so shared links keep opening the app.
+  - [ ] Fill in the data safety form so it matches the consent screen and the privacy policy.
+  - [ ] Account deletion link: `https://organicmaps.openstreetmap.sy/privacy.html#delete-account`.
+  - [ ] Declare the location and data sync foreground services, and explain to reviewers how to try recording
+        (no account needed: "record without an account").
+  - [ ] With a personal developer account: a closed test with at least 12 testers for 14 days.
+  - [ ] Replace the French and Turkish store screenshots, which still show Organic Maps.
+- [ ] **Test on the Pixel** (the emulator was too slow for these):
+  - [ ] Sign out and sign in again: the consent screen comes back and the admin Activity page shows a new
+        `consent` row for that account.
+  - [ ] "Delete account" against the production server.
+  - [ ] Navigation in portrait and landscape: the north button at the top of the start column, clear of the
+        other buttons.
+  - [ ] The map pans and turns as smoothly as before the north button.
+  - [ ] Retake the store screenshot of the recording screen with a recording in progress.
+
+## Done on 28 November 2026 (version 2026.11.28-7, published)
+
+- **Consent before collecting data:** `ConsentActivity` with a large "Agree" button and a small "Not now". It is
+  asked before signing in and before recording, and again at every sign-in, because signing out or deleting the
+  account forgets it. Nothing is uploaded and live location stays off until the user agrees. Each agreement is
+  kept on the server as a `consent` activity event with the version of the text. The privacy policy explains how
+  to withdraw consent (sign out, or delete the account); there is no separate setting for it.
+- **Account deletion:** Settings → Account → "Delete account" deletes the account and all its data on the server
+  (`DELETE /me`) and the recordings on the phone. The deletion stays recorded as an `account_deleted` activity
+  event without personal data ("Deleted account" in the admin). Privacy policy section `#delete-account`.
+- **North button on the map** (`NorthButton`): always visible under the layers button (at the top of the start
+  column while navigating). Its needle points north, one tap turns the map back to north up, and a second one to
+  the direction of travel. It replaces the renderer's compass, which was hidden behind the buttons.
+- **Arabic name «خرائط سوريا»** for Syria Organic Maps: under the app icon on Arabic phones, the About page, the
+  settings, the website, the brand kit, the admin dashboard and the Play listing, with both names in logos.
+  For search, the website and the Play listing also use the spellings «خرايط سوريا» and «خريطة سوريا».
+- **Google Play listing:** Arabic is the default language; new Arabic and English texts, and our own icon,
+  feature graphic and screenshots.
+- **Released:** backend (migration 012), website (privacy policy, SEO, link preview image) and both APKs.
 
 ## Ideas
 
@@ -89,26 +115,6 @@ A payments section in the admin panel that pays drivers for the kilometres they 
   for each payment.
 - Export a period to CSV for the transfers. The transfers themselves happen outside the app.
 - Drivers see their kilometres and payments in the app.
-
-### North button on the map
-
-Done: `NorthButton`, under the layers button in every map button layout (at the top of the start column while
-navigating, where the layers button is hidden). Next to the zoom buttons it overlapped the traffic light in landscape. The renderer's compass is switched off on
-the phone (`MapController.setCompassWidgetEnabled`), and the needle follows the map through
-`Framework.nativeSetMapRotationListener`.
-
-A map button that always shows where north is, and turns the map back to north-up with one tap:
-
-- Today Organic Maps draws a small compass on the map only while the map is rotated, and in our app it ends up
-  hidden behind the layers button, so users cannot see or tap it. First fix: move it so it never overlaps the
-  layers button or our own buttons and badges (recording, live location). Its position is set in
-  `MwmActivity.updateCompassOffset()`. Check it in portrait and landscape, in Arabic (RTL) and English, and while
-  navigating.
-- Then make it a button that stays visible next to the other map buttons, in the same style.
-- Its arrow (a red "N" pointer) turns with the map, so it always points north.
-- Tapping it turns the map back to north-up. While following your position, a second tap could switch to
-  "direction of travel up", like in navigation.
-- Label for screen readers: «الشمال» (North).
 
 ### iOS app
 
