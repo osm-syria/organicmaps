@@ -91,7 +91,9 @@
       "featureList": [
         "Offline maps of Syria", "Turn-by-turn navigation with voice guidance", "Offline search",
         "Bookmarks and tracks (KML, KMZ, GPX, GeoJSON)", "Contour lines and hiking trails",
-        "OpenStreetMap editing", "Trip recording and live location sharing", "No ads"
+        "OpenStreetMap editing", "Trip recording and live location sharing",
+        "Picture-in-picture navigation while driving", "Trip progress in the notification",
+        "Sharing places with a link", "Arabic voice guidance", "No ads"
       ],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isBasedOn": {"@type": "SoftwareApplication", "name": "Organic Maps", "url": "https://organicmaps.app"},
@@ -260,6 +262,18 @@
   .sec-head h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; }
   .sec-head p { color: var(--muted); margin-top: 10px; }
 
+  /* Back to the top, at the end of each section head. */
+  .section > .wrap { position: relative; }
+  .to-top { position: absolute; top: 0; inset-inline-end: 16px; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; padding-inline-start: 9px;
+            border-radius: 999px; font: 600 13px/1 var(--display); text-decoration: none; color: var(--text); background: var(--surface);
+            border: 1px solid var(--line); box-shadow: var(--shadow); }
+  /* The label row is as tall as the button, so a long heading never runs under it. */
+  .section .sec-head .label { min-height: 30px; padding-inline-end: 90px; }
+  .to-top .i { width: 16px; height: 16px; stroke-width: 2.2; }
+  .to-top:hover { border-color: var(--teal); color: var(--link); }
+  .dark .to-top { color: #fff; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
+  .dark .to-top:hover { border-color: var(--teal-light); color: var(--teal-light); }
+
   /* Download: charcoal | road | teal, like the split pin */
   .split { display: grid; grid-template-columns: 1fr; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); }
   .split .gap { height: 22px; background: var(--road); position: relative; }
@@ -341,6 +355,46 @@
   .states i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .dark .feat.wide { grid-column: 1 / -1; }
   @media (min-width: 760px) { .dark .feat.wide { grid-column: span 2; } }
+
+  /* App screenshots in the feature cards: a crop of the screen, the whole screen in the viewer below. */
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .shot { grid-column: 1 / -1; position: relative; display: block; margin-top: 6px; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, .14); background: #2a2e35; cursor: zoom-in; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 30%); display: block; transition: transform .3s; }
+  .shot:hover img { transform: scale(1.03); }
+  .shot .zoom { position: absolute; inset-block-end: 8px; inset-inline-end: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+                background: rgba(33, 36, 42, .82); color: #fff; }
+  .shot .zoom .i { width: 20px; height: 20px; }
+
+  /* Screenshot viewer: one feature at a time, with side bars to go back and forward. The forward bar is on the
+     reading side: the left in Arabic, the right in English. */
+  .viewer { border: 0; padding: 0; margin: 0; width: 100%; max-width: none; height: 100%; max-height: none; background: #0e1013; color: #fff; overflow: hidden; }
+  .viewer::backdrop { background: #0e1013; }
+  .viewer .stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+                   padding: 56px 64px 20px; }
+  .viewer img { max-width: 100%; max-height: calc(100% - 150px); width: auto; height: auto; border-radius: 16px; box-shadow: 0 20px 50px -20px #000; background: #2a2e35; }
+  .viewer .caption { max-width: 520px; text-align: center; }
+  .viewer .caption h3 { font-size: 18px; }
+  .viewer .caption p { color: #c9cfd8; font-size: 15px; line-height: 1.6; margin-top: 4px; }
+  .viewer .count { position: absolute; top: 16px; inset-inline-start: 20px; font: 600 14px var(--display); color: #aeb6c2; }
+  .viewer .close { position: absolute; top: 8px; inset-inline-end: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1);
+                   color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+  .viewer .side { position: absolute; top: 0; bottom: 0; width: 52px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center;
+                  background: rgba(255, 255, 255, .06); color: #fff; z-index: 1; }
+  .viewer .side:hover { background: rgba(111, 211, 195, .18); }
+  .viewer .side.next { inset-inline-end: 0; background: rgba(12, 124, 112, .55); }
+  .viewer .side.next:hover { background: rgba(12, 124, 112, .8); }
+  .viewer .side.prev { inset-inline-start: 0; }
+  .viewer .side .i { width: 30px; height: 30px; stroke-width: 2.4; }
+  [dir="rtl"] .viewer .side .i { transform: scaleX(-1); }
+  .viewer .side .bar > span { display: block; font: 600 12.5px/1 var(--display); white-space: nowrap; transform: rotate(-90deg); margin-top: 30px; }
+  .viewer .side .bar { display: grid; justify-items: center; }
+  .viewer .close:focus-visible, .viewer .side:focus-visible { box-shadow: inset 0 0 0 3px var(--teal-light); }
+  @media (max-width: 599px) {
+    .viewer .stage { padding: 52px 52px 14px; }
+    .viewer .side { width: 42px; }
+    .viewer img { max-height: calc(100% - 170px); }
+  }
 
   /* Data: split teal promise | uses */
   .data { display: grid; grid-template-columns: 1fr; gap: 18px; }
@@ -479,6 +533,7 @@
 <main>
 <section id="download" class="section">
   <div class="wrap">
+    <a class="to-top" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span lang="ar">للأعلى</span><span lang="en">Top</span></a>
     <div class="sec-head">
       <p class="label"><i class="dot"></i><span lang="ar">ابدأ من هنا</span><span lang="en">Start here</span></p>
       <h2><span lang="ar">تنزيل التطبيق</span><span lang="en">Download the app</span></h2>
@@ -535,6 +590,7 @@
 
 <section id="features" class="section">
   <div class="wrap">
+    <a class="to-top" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span lang="ar">للأعلى</span><span lang="en">Top</span></a>
     <div class="sec-head">
       <p class="label"><i class="dot"></i><span lang="ar">من <bdi>Organic Maps</bdi></span><span lang="en">From Organic Maps</span></p>
       <h2><span lang="ar">ميزات <bdi>Organic Maps</bdi> التي يتضمّنها التطبيق</span><span lang="en">Organic Maps features included in the app</span></h2>
@@ -570,34 +626,85 @@
 
 <section id="new" class="section dark">
   <div class="wrap">
+    <a class="to-top" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span lang="ar">للأعلى</span><span lang="en">Top</span></a>
     <div class="sec-head">
       <p class="label"><i class="dot"></i><span lang="ar">صُنع لسوريا</span><span lang="en">Made for Syria</span></p>
       <h2><span lang="ar">الجديد في نسخة سوريا</span><span lang="en">New in the Syria edition</span></h2>
+      <p lang="ar">اضغط على أي صورة لتراها كبيرة وتنتقل بين ميزات التطبيق.</p>
+      <p lang="en">Tap any picture to see it large and move through the app’s features.</p>
     </div>
     <div class="grid">
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5M4 19.5h16"/></svg></span>
-        <div lang="ar"><h3>خريطة سوريا جاهزة تلقائياً</h3><p>عند التشغيل الأول تُنزَّل خريطة سوريا وخريطة العالم العامة (الحدود وأسماء الدول) من خادمنا تلقائياً.</p></div>
-        <div lang="en"><h3>The Syria map, ready by itself</h3><p>On first launch, the Syria map and the general world map (borders and country names) download from our server automatically.</p></div></div>
+        <div lang="ar"><h3>خريطة سوريا جاهزة تلقائياً</h3><p>عند التشغيل الأول تُنزَّل خريطة سوريا وخريطة العالم العامة (الحدود وأسماء الدول) من خادمنا تلقائياً، وتصل تحديثات الخريطة الشهرية دون الحاجة إلى نسخة جديدة من التطبيق.</p></div>
+        <div lang="en"><h3>The Syria map, ready by itself</h3><p>On first launch, the Syria map and the general world map (borders and country names) download from our server automatically, and the monthly map updates arrive without a new app version.</p></div>
+        <a class="shot" href="img/app/map.webp" style="--pos:50% 45%"><img src="img/app/map.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile ar-glyph" aria-hidden="true">ع</span>
         <div lang="ar"><h3>العربية لغة افتراضية</h3><p>الواجهة بالعربية افتراضياً، والإنجليزية متاحة من إعدادات لغة التطبيق في أندرويد.</p></div>
         <div lang="en"><h3>Arabic by default</h3><p>The interface is in Arabic by default, and English is available from the app language settings in Android.</p></div></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
-        <div lang="ar"><h3>تسجيل الدخول برقم الهاتف</h3><p>رمز تحقّق برسالة نصية. تسجيل الدخول مطلوب فقط لتسجيل النشاط ومزامنته، أما الخريطة والبحث والملاحة فتعمل دونه.</p></div>
-        <div lang="en"><h3>Sign in with your phone number</h3><p>A verification code by text message. Signing in is only needed to record your activity and sync it; the map, search and navigation work without it.</p></div></div>
+        <div lang="ar"><h3>تسجيل الدخول برقم الهاتف</h3><p>برقم هاتفك ورمز سرّي من 6 أرقام، أو عبر تيليغرام، أو سجّل نشاطك دون رقم هاتف. تسجيل الدخول مطلوب فقط لتسجيل النشاط ومزامنته، أما الخريطة والبحث والملاحة فتعمل دونه.</p></div>
+        <div lang="en"><h3>Sign in with your phone number</h3><p>With your phone number and a 6-digit PIN, or with Telegram, or record without a phone number. Signing in is only needed to record your activity and sync it; the map, search and navigation work without it.</p></div>
+        <a class="shot" href="img/app/sign-in.webp" style="--pos:50% 30%"><img src="img/app/sign-in.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg></span>
+        <div lang="ar"><h3>موافقتك أولاً</h3><p>قبل إرسال أي شيء إلى خادمنا يعرض التطبيق ما يجمعه ولماذا، ويطلب موافقتك مع كل تسجيل دخول.</p></div>
+        <div lang="en"><h3>Your consent first</h3><p>Before anything is sent to our server, the app shows what it collects and why, and asks for your consent at every sign-in.</p></div>
+        <a class="shot" href="img/app/consent.webp" style="--pos:50% 0%"><img src="img/app/consent.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></span>
+        <div lang="ar"><h3>احذف حسابك متى شئت</h3><p>من الإعدادات ← الحساب تحذف حسابك وكل بياناته على خادمنا، وتسجيلاتك على الهاتف.</p></div>
+        <div lang="en"><h3>Delete your account any time</h3><p>In Settings → Account, delete your account and all its data on our server, and your recordings on the phone.</p></div>
+        <a class="shot" href="img/app/delete-account.webp" style="--pos:50% 45%"><img src="img/app/delete-account.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><i class="dot"></i></span>
-        <div lang="ar"><h3>تسجيل النشاط</h3><p>تسجيل موقعك كل 5 ثوانٍ أثناء الرحلة، مع إيقاف مؤقت واستئناف، وعرض المسافة بالكيلومترات والمدة بالأيام والساعات والدقائق والثواني.</p></div>
-        <div lang="en"><h3>Activity recording</h3><p>Records your location every 5 seconds during a trip, with pause and resume, and shows the distance in kilometres and the duration in days, hours, minutes and seconds.</p></div></div>
+        <div lang="ar"><h3>تسجيل النشاط</h3><p>تسجيل موقعك كل 5 ثوانٍ أثناء الرحلة، مع إيقاف مؤقت واستئناف، وعرض المسافة بالكيلومترات والمدة. ويتوقف التسجيل تلقائياً بعد 10 دقائق دون حركة، ولا يوقفه الازدحام.</p></div>
+        <div lang="en"><h3>Activity recording</h3><p>Records your location every 5 seconds during a trip, with pause and resume, and shows the distance in kilometres and the duration. Recording stops by itself after 10 minutes without movement; traffic jams do not stop it.</p></div>
+        <a class="shot" href="img/app/recording.webp" style="--pos:50% 10%"><img src="img/app/recording.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg></span>
         <div lang="ar"><h3>مزامنة دون اتصال</h3><p>تُحفظ البيانات على الهاتف عند انقطاع الإنترنت وتُرسل تلقائياً عند عودته، مع زر «مزامنة الآن».</p></div>
-        <div lang="en"><h3>Works offline, sends later</h3><p>Data is kept on the phone while the internet is down and sent automatically when it is back, with a “Sync now” button.</p></div></div>
-      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13a9 9 0 0 1 17 0M7 15.5a5 5 0 0 1 10 0"/><circle cx="12" cy="18.5" r="1.5"/></svg></span>
-        <div lang="ar"><h3>حالة المزامنة والاتصال على الخريطة</h3><p>زر التسجيل فوق أزرار التكبير يتلوّن حسب حالة المزامنة، وأيقونة صغيرة تبيّن الاتصال بالإنترنت.</p></div>
-        <div lang="en"><h3>Sync and connection status on the map</h3><p>The record button above the zoom buttons changes colour with the sync status, and a small icon shows the internet connection.</p></div>
+        <div lang="en"><h3>Works offline, sends later</h3><p>Data is kept on the phone while the internet is down and sent automatically when it is back, with a “Sync now” button.</p></div>
+        <a class="shot" href="img/app/synced.webp" style="--pos:50% 62%"><img src="img/app/synced.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></span>
+        <div lang="ar"><h3>إرسال الموقع مباشرة</h3><p>شارك موقعك الحالي كل 5 ثوانٍ ما دمت متصلاً بالإنترنت، ويتوقف الإرسال تلقائياً بعد 10 دقائق دون حركة.</p></div>
+        <div lang="en"><h3>Live location</h3><p>Share your current location every 5 seconds while you are online; it stops by itself after 10 minutes without movement.</p></div>
+        <a class="shot" href="img/app/live-location.webp" style="--pos:50% 8%"><img src="img/app/live-location.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2.5" width="8" height="19" rx="4"/><circle cx="12" cy="8" r="1.8"/><circle cx="12" cy="16" r="1.8"/></svg></span>
+        <div lang="ar"><h3>إشارة التسجيل على الخريطة</h3><p>إشارة مرور على الخريطة تبيّن حالة التسجيل وتفتح شاشته بضغطة، وأيقونة صغيرة تبيّن الاتصال بالإنترنت.</p></div>
+        <div lang="en"><h3>The recording light on the map</h3><p>A traffic light on the map shows whether you are recording and opens the recording screen in one tap, and a small icon shows the internet connection.</p></div>
         <div class="states">
-          <span><i style="background:#2e7d32"></i><span lang="ar">تمت المزامنة</span><span lang="en">Synced</span></span>
-          <span><i style="background:#ef6c00"></i><span lang="ar">بانتظار المزامنة</span><span lang="en">Waiting to sync</span></span>
-          <span><i style="background:#c62828"></i><span lang="ar">فشلت أو لم تسجّل الدخول</span><span lang="en">Failed, or not signed in</span></span>
-        </div></div>
+          <span><i style="background:#34c759"></i><span lang="ar">جارٍ التسجيل</span><span lang="en">Recording</span></span>
+          <span><i style="background:#e53935"></i><span lang="ar">لا يوجد تسجيل</span><span lang="en">Not recording</span></span>
+        </div>
+        <a class="shot" href="img/app/recording-light.webp" style="--pos:50% 30%"><img src="img/app/recording-light.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"/></svg></span>
+        <div lang="ar"><h3>تذكير «هل تقود؟»</h3><p>عند السير بسرعة 10 كم/ساعة أو أكثر دون تسجيل يذكّرك إشعار بالتسجيل، ويرشدك خطوة بخطوة لبدء التسجيل وإرسال الموقع مباشرة.</p></div>
+        <div lang="en"><h3>“Are you driving?” reminder</h3><p>At 10 km/h or more without a recording, a notification reminds you to record and guides you step by step to start recording and live location.</p></div>
+        <a class="shot" href="img/app/driving-reminder.webp" style="--pos:50% 0%"><img src="img/app/driving-reminder.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.9-.9 1.5v.4M12 16.8v.2"/></svg></span>
+        <div lang="ar"><h3>دليل مسموع لكل شاشة</h3><p>شرح منطوق ومكتوب يظهر عند أول زيارة لكل شاشة، ويمكن فتحه من جديد بالزر «؟».</p></div>
+        <div lang="en"><h3>A spoken guide on every screen</h3><p>A spoken and written explanation on your first visit to each screen, which you can open again with the “?” button.</p></div>
+        <a class="shot" href="img/app/spoken-guide.webp" style="--pos:50% 25%"><img src="img/app/spoken-guide.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
+        <div lang="ar"><h3>«قُد بأمان» وصوت عربي</h3><p>تنبيه منطوق قبل كل ملاحة بالسيارة، وإذا لم يكن في الهاتف صوت عربي للإرشاد يعرض التطبيق تنزيله بضغطة واحدة.</p></div>
+        <div lang="en"><h3>“Drive safely” and an Arabic voice</h3><p>A spoken notice before every car navigation, and if the phone has no Arabic voice for guidance, the app offers to download it in one tap.</p></div>
+        <a class="shot" href="img/app/drive-safely.webp" style="--pos:50% 40%"><img src="img/app/drive-safely.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h7M7 14.5h10"/></svg></span>
+        <div lang="ar"><h3>الرحلة في الإشعار</h3><p>أثناء الملاحة يعرض الإشعار تقدّم الرحلة والوقت والمسافة المتبقيين ووقت الوصول والمنعطف التالي، ويظهر الوقت المتبقي في شريط الحالة على أندرويد 16.</p></div>
+        <div lang="en"><h3>Your trip in the notification</h3><p>While navigating, the notification shows the trip progress, the time and distance left, the arrival time and the next turn; on Android 16 the time left also shows in the status bar.</p></div>
+        <a class="shot" href="img/app/trip-notification.webp" style="--pos:50% 12%"><img src="img/app/trip-notification.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><rect x="11.5" y="11" width="7" height="6.5" rx="1.2"/></svg></span>
+        <div lang="ar"><h3>نافذة عائمة أثناء القيادة</h3><p>عند الخروج من التطبيق أثناء القيادة تبقى الخريطة في نافذة صغيرة مع المنعطف التالي والوقت المتبقي وضوء أخضر أثناء التسجيل، وأزرار لكتم الصوت أو إيقاف الملاحة.</p></div>
+        <div lang="en"><h3>A floating window while driving</h3><p>Leave the app while driving and the map stays in a small window, with the next turn, the time left and a green light while recording, and buttons to mute the voice or stop navigation.</p></div>
+        <a class="shot" href="img/app/pip.webp" style="--pos:50% 80%"><img src="img/app/pip.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 5.5 3 6.5H9zM9 12l3 6.5 3-6.5"/></svg></span>
+        <div lang="ar"><h3>زر الشمال</h3><p>إبرته تشير دائماً إلى الشمال، وضغطة واحدة تعيد الخريطة باتجاه الشمال.</p></div>
+        <div lang="en"><h3>North button</h3><p>Its needle always points north, and one tap turns the map back to north up.</p></div>
+        <a class="shot" href="img/app/north-button.webp" style="--pos:50% 25%"><img src="img/app/north-button.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg></span>
+        <div lang="ar"><h3>مشاركة الأماكن برابط</h3><p>شارك مكاناً برابط خرائط سوريا: يفتح التطبيق على المكان مباشرة، ومن لا يملك التطبيق يرى المكان على الخريطة مع زر لتنزيله.</p></div>
+        <div lang="en"><h3>Share places with a link</h3><p>Share a place with a Syria Organic Maps link: it opens the app right on the place, and people without the app see the place on a map with a button to download it.</p></div>
+        <a class="shot" href="img/app/share-link.webp" style="--pos:50% 20%"><img src="img/app/share-link.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M6 18l2.1-2.1M15.9 8.1 18 6"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+        <div lang="ar"><h3>إشعار بالنسخ الجديدة وسجلّها</h3><p>يُعلمك التطبيق عند صدور نسخة جديدة، وتجد في صفحة «حول» سجلّ الإصدارات وما الجديد في كل نسخة.</p></div>
+        <div lang="en"><h3>New versions and their history</h3><p>The app tells you when a new version is out, and the About page has the version history with what is new in each version.</p></div>
+        <a class="shot" href="img/app/version-history.webp" style="--pos:50% 35%"><img src="img/app/version-history.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.3M3.5 3.5v4.8h4.8M12 7.5V12l3 2"/></svg></span>
         <div lang="ar"><h3>سجلّ البحث وتحديثات الخريطة</h3><p>تُحفظ عمليات البحث (النص والنتيجة المختارة والموقع) وتنزيلات الخريطة وتحديثاتها لتحسين بيانات الخريطة في سوريا.</p></div>
         <div lang="en"><h3>Search history and map updates</h3><p>Searches (the text, the chosen result and the location) and map downloads and updates are saved to improve the map data in Syria.</p></div></div>
@@ -610,6 +717,7 @@
 
 <section id="data" class="section">
   <div class="wrap">
+    <a class="to-top" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span lang="ar">للأعلى</span><span lang="en">Top</span></a>
     <div class="sec-head">
       <p class="label"><i class="dot"></i><span lang="ar">بياناتك</span><span lang="en">Your data</span></p>
       <h2><span lang="ar">لماذا نجمع البيانات وكيف تُستخدم</span><span lang="en">Why we collect data and how it is used</span></h2>
@@ -644,6 +752,7 @@
 
 <section id="about" class="section">
   <div class="wrap">
+    <a class="to-top" href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span lang="ar">للأعلى</span><span lang="en">Top</span></a>
     <div class="sec-head">
       <p class="label"><i class="dot"></i><span lang="ar">من نحن</span><span lang="en">Who we are</span></p>
       <h2><span lang="ar">عن المشروع</span><span lang="en">About the project</span></h2>
@@ -759,6 +868,17 @@
 </section>
 </main>
 
+<dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+  <span class="count"><bdi dir="ltr" id="viewer-count"></bdi></span>
+  <button class="close" type="button" data-close><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="vh" lang="ar">إغلاق</span><span class="vh" lang="en">Close</span></button>
+  <button class="side prev" type="button" data-step="-1"><span class="bar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span lang="ar">السابق</span><span lang="en">Previous</span></span></button>
+  <button class="side next" type="button" data-step="1"><span class="bar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span lang="ar">التالي</span><span lang="en">Next</span></span></button>
+  <div class="stage">
+    <img id="viewer-img" alt="">
+    <div class="caption"><h3 id="viewer-title"></h3><p id="viewer-text"></p></div>
+  </div>
+</dialog>
+
 <footer class="footer">
   <div class="road" aria-hidden="true"></div>
   <div class="wrap inner">
@@ -816,6 +936,52 @@
       } catch (e) {}
     }
   }).catch(function () {});
+
+  // Screenshot viewer: opens on the tapped feature, then moves through all of them. Without it, the link
+  // opens the picture itself.
+  var viewer = document.getElementById('viewer');
+  var shots = Array.prototype.slice.call(document.querySelectorAll('.shot'));
+  if (viewer && viewer.showModal && shots.length) {
+    var img = document.getElementById('viewer-img'), title = document.getElementById('viewer-title'),
+        text = document.getElementById('viewer-text'), count = document.getElementById('viewer-count'), current = 0;
+    var show = function (i) {
+      current = (i + shots.length) % shots.length;
+      var shot = shots[current], part = shot.parentNode.querySelector('div[lang="' + root.lang + '"]');
+      img.src = shot.getAttribute('href');
+      title.textContent = part ? part.querySelector('h3').textContent : '';
+      text.textContent = part ? part.querySelector('p').textContent : '';
+      img.alt = title.textContent;
+      count.textContent = (current + 1) + ' / ' + shots.length;
+    };
+    shots.forEach(function (shot, i) {
+      shot.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        show(i);
+        viewer.showModal();
+        root.style.overflow = 'hidden';
+      });
+    });
+    viewer.addEventListener('close', function () { root.style.overflow = ''; shots[current].focus(); });
+    viewer.addEventListener('click', function (ev) {
+      var step = ev.target.closest('[data-step]');
+      if (step) show(current + Number(step.dataset.step));
+      else if (ev.target.closest('[data-close]') || ev.target === viewer || ev.target.classList.contains('stage')) viewer.close();
+    });
+    // Forward is towards the reading direction: left in Arabic, right in English.
+    var forward = function (towardsLeft) { return (root.dir === 'rtl') === towardsLeft ? 1 : -1; };
+    viewer.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show(current + forward(ev.key === 'ArrowLeft')); }
+    });
+    var startX = null;
+    viewer.addEventListener('touchstart', function (ev) { startX = ev.touches[0].clientX; }, {passive: true});
+    viewer.addEventListener('touchend', function (ev) {
+      if (startX === null) return;
+      var dx = ev.changedTouches[0].clientX - startX;
+      startX = null;
+      // Swiping the picture to the right brings the one from the left, and the other way round.
+      if (Math.abs(dx) > 50) show(current + forward(dx > 0));
+    });
+  }
 })();
 </script>
 </body>
