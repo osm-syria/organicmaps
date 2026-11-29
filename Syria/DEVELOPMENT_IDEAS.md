@@ -20,29 +20,16 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
         `consent` row for that account.
   - [ ] "Delete account" against the production server.
   - [ ] Navigation in portrait and landscape: the north button at the top of the start column, clear of the
-        other buttons.
+        other buttons; in landscape the help button and the recording light next to the zoom buttons.
   - [ ] The map pans and turns as smoothly as before the north button.
   - [ ] Retake the store screenshot of the recording screen with a recording in progress.
-
-## Done on 28 November 2026 (version 2026.11.28-7, published)
-
-- **Consent before collecting data:** `ConsentActivity` with a large "Agree" button and a small "Not now". It is
-  asked before signing in and before recording, and again at every sign-in, because signing out or deleting the
-  account forgets it. Nothing is uploaded and live location stays off until the user agrees. Each agreement is
-  kept on the server as a `consent` activity event with the version of the text. The privacy policy explains how
-  to withdraw consent (sign out, or delete the account); there is no separate setting for it.
-- **Account deletion:** Settings → Account → "Delete account" deletes the account and all its data on the server
-  (`DELETE /me`) and the recordings on the phone. The deletion stays recorded as an `account_deleted` activity
-  event without personal data ("Deleted account" in the admin). Privacy policy section `#delete-account`.
-- **North button on the map** (`NorthButton`): always visible under the layers button (at the top of the start
-  column while navigating). Its needle points north, one tap turns the map back to north up, and a second one to
-  the direction of travel. It replaces the renderer's compass, which was hidden behind the buttons.
-- **Arabic name «خرائط سوريا»** for Syria Organic Maps: under the app icon on Arabic phones, the About page, the
-  settings, the website, the brand kit, the admin dashboard and the Play listing, with both names in logos.
-  For search, the website and the Play listing also use the spellings «خرايط سوريا» and «خريطة سوريا».
-- **Google Play listing:** Arabic is the default language; new Arabic and English texts, and our own icon,
-  feature graphic and screenshots.
-- **Released:** backend (migration 012), website (privacy policy, SEO, link preview image) and both APKs.
+  - [ ] Picture-in-picture while driving (`DrivingPip`, released in 2026.11.29-3, tested on the emulator only):
+        leave the app during car navigation and check the window in portrait and landscape, its voice and stop
+        buttons, the green light on the card while recording, resizing it (pinch, double-tap), the one-line
+        notification while it shows, the full trip notification when it is closed or the phone is locked, and that
+        the map stays smooth and the battery use normal. Android does not let the navigation service go back to the
+        foreground with location access from the background, so the notification is reduced to one silent line
+        while the window shows instead of being removed.
 
 ## Ideas
 

@@ -6,6 +6,16 @@
   ],
   "versions": [
     {
+      "en": [
+        "Leave the app while driving and the map stays on screen in a small window, with the next turn, the time left and a green light while recording, and buttons to mute the voice or stop navigation",
+        "Landscape navigation: the help button and the recording light now stand next to the zoom buttons instead of under them"
+      ],
+      "ar": [
+        "عند الخروج من التطبيق أثناء القيادة تبقى الخريطة ظاهرة في نافذة صغيرة، مع المنعطف التالي والوقت المتبقي وضوء أخضر أثناء التسجيل، وأزرار لكتم الصوت أو إيقاف الملاحة",
+        "الملاحة بالوضع الأفقي: زر المساعدة وضوء التسجيل صارا بجانب أزرار التكبير بدلاً من أن تغطّيهما"
+      ]
+    },
+    {
       "version": "2026.11.28-7",
       "en": [
         "Before anything is sent to our server, the app shows what it collects and asks for your consent, at every sign-in",
