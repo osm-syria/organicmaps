@@ -64,6 +64,7 @@ import app.organicmaps.help.HelpActivity;
 import app.organicmaps.intent.Factory;
 import app.organicmaps.intent.IntentProcessor;
 import app.organicmaps.location.TrackRecordingService;
+import app.organicmaps.syria.DrivingPip;
 import app.organicmaps.syria.NarrationDialog;
 import app.organicmaps.syria.SyriaDefaults;
 import app.organicmaps.syria.SyriaLocale;
@@ -109,6 +110,7 @@ import app.organicmaps.sdk.location.SensorListener;
 import app.organicmaps.sdk.location.TrackRecorder;
 import app.organicmaps.sdk.maplayer.isolines.IsolinesState;
 import app.organicmaps.sdk.routing.RoutingController;
+import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.routing.RoutingOptions;
 import app.organicmaps.sdk.search.SearchEngine;
 import app.organicmaps.sdk.settings.RoadType;
@@ -219,6 +221,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private boolean mRemoveDisplayListener = true;
   private static int mLastUiMode = Configuration.UI_MODE_TYPE_UNDEFINED;
+  // Syria: the configuration the layout was inflated for, see onConfigurationChanged().
+  @Nullable
+  private Configuration mLayoutConfig;
+  @SuppressWarnings("NotNullFieldNotInitialized")
+  @NonNull
+  private DrivingPip mDrivingPip;
 
   public static Intent createShowMapIntent(@NonNull Context context, @Nullable String countryId)
   {
@@ -497,7 +505,30 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (carModeChanged)
       return;
 
-    recreate();
+    // Syria: the activity also handles size changes, so that picture-in-picture while driving (DrivingPip) does not
+    // recreate it. Out of picture-in-picture, a new size recreates it as before. Rotation still recreates it.
+    final boolean inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+    if (mLayoutConfig == null || newConfig.uiMode != mLayoutConfig.uiMode
+        || (!inPip
+            && (newConfig.orientation != mLayoutConfig.orientation
+                || newConfig.screenWidthDp != mLayoutConfig.screenWidthDp
+                || newConfig.screenHeightDp != mLayoutConfig.screenHeightDp)))
+      recreate();
+  }
+
+  @Override
+  protected void onUserLeaveHint()
+  {
+    super.onUserLeaveHint();
+    mDrivingPip.onUserLeaveHint();
+  }
+
+  @Override
+  public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, @NonNull Configuration newConfig)
+  {
+    super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+    mDrivingPip.onModeChanged(isInPictureInPictureMode);
+    updateBottomWidgetsOffset();
   }
 
   /**
@@ -595,6 +626,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       return;
     }
     mDisplayManager.addListener(DisplayType.Device, this);
+    mLayoutConfig = new Configuration(getResources().getConfiguration());
+    mDrivingPip = new DrivingPip(this, mDisplayManager::isCarDisplayUsed);
 
     final Intent intent = getIntent();
     final boolean isLaunchByDeepLink = intent != null && !intent.hasCategory(Intent.CATEGORY_LAUNCHER);
@@ -1073,6 +1106,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
     mNavigationController.refresh();
     refreshLightStatusBar();
+    mDrivingPip.update();
 
     MwmApplication.from(this).getSensorHelper().addListener(this);
   }
@@ -1122,12 +1156,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
     LocationState.nativeSetListener(this);
     MwmApplication.from(this).getLocationHelper().addListener(this);
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled() || RoutingController.get().isNavigating(), getWindow());
+    mDrivingPip.onStart();
   }
 
   @Override
   protected void onStop()
   {
     super.onStop();
+    mDrivingPip.onStop();
 
     Framework.nativeRemovePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.removeLoadingListener(this);
@@ -1313,6 +1349,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
     final View navBottomSheetNavBar = findViewById(R.id.nav_bottom_sheet_nav_bar);
     if (navBottomSheetLineFrame != null)
       offsetY = Math.max(offsetY, navBottomSheetLineFrame.getHeight() + navBottomSheetNavBar.getHeight());
+    // Syria: the panels are hidden in the picture-in-picture window, only the time left is at the bottom.
+    if (mDrivingPip.isInPip())
+      offsetY = mDrivingPip.getMapBottomOffset();
     if (mDisplayManager.isDeviceDisplayUsed())
     {
       mMapController.updateBottomWidgetsOffset(offsetX, offsetY);
@@ -1413,6 +1452,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mMapButtonsViewModel.setLayoutMode(MapButtonsController.LayoutMode.regular);
     refreshLightStatusBar();
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled(), getWindow());
+    mDrivingPip.update();
   }
 
   private void restoreRoutingUI(@NonNull MapButtonsController.LayoutMode layoutMode)
@@ -1437,6 +1477,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     refreshLightStatusBar();
     // Syria: offer to download a voice when directions cannot be spoken in the app language.
     VoicePrompt.onNavigationStarted(this);
+    mDrivingPip.update();
 
     // Don't start the background navigation service without fine location.
     if (!LocationUtils.checkFineLocationPermission(this))
@@ -1736,7 +1777,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (!routing.isNavigating())
       return;
 
-    mNavigationController.update(Framework.nativeGetRouteFollowingInfo());
+    final RoutingInfo info = Framework.nativeGetRouteFollowingInfo();
+    mNavigationController.update(info);
+    mDrivingPip.onRoutingInfo(info);
   }
 
   @Override

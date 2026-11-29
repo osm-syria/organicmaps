@@ -2,4 +2,6 @@
 <resources>
   <!-- Top of the help + traffic light stack (map_buttons_syria_stack): below the top panels in portrait. -->
   <dimen name="syria_buttons_top">@dimen/action_bar_extended_height</dimen>
+  <!-- Picture-in-picture while driving (DrivingPip): the map keeps this much at the bottom for the time left. -->
+  <dimen name="syria_pip_map_bottom_offset">40dp</dimen>
 </resources>

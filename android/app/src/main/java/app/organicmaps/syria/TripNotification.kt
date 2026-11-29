@@ -80,7 +80,7 @@ object TripNotification : NavigationService.TripNotificationDecorator {
         .setProgressEndIcon(IconCompat.createWithResource(context, R.drawable.ic_syria_trip_flag))
 
     /** "4 min" or "1 h 5 min", as on the navigation panel of the map. */
-    private fun formatTimeLeft(context: Context, seconds: Int): String {
+    fun formatTimeLeft(context: Context, seconds: Int): String {
         val totalMinutes = Utils.getRoutingMinutes(seconds)
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60

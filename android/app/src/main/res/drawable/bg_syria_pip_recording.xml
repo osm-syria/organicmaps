@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Housing of the small recording lamp in the picture-in-picture window (DrivingPip), like the traffic light
+     on the map (bg_syria_traffic_housing). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+  android:shape="oval">
+  <solid android:color="#212B30" />
+  <stroke
+    android:width="1dp"
+    android:color="#CFD8DC" />
+</shape>

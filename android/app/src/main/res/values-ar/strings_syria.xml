@@ -254,4 +254,9 @@
   <string name="syria_delete_account_stop_recording">أوقف التسجيل قبل حذف حسابك.</string>
   <string name="syria_delete_account_offline">لا يوجد اتصال بالخادم. اتصل بالإنترنت وحاول مجدداً.</string>
   <string name="syria_north">الشمال</string>
+  <string name="syria_pip_eta">%1$s · الوصول %2$s</string>
+  <string name="syria_pip_mute">كتم الصوت</string>
+  <string name="syria_pip_unmute">تشغيل الصوت</string>
+  <string name="syria_pip_stop">إيقاف الملاحة</string>
+  <string name="syria_pip_notification">الملاحة ظاهرة في النافذة العائمة</string>
 </resources>

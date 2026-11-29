@@ -3,4 +3,6 @@
   <!-- Landscape is short: the stack starts at the top, level with the layers button, so the traffic light
        stays clear of the zoom buttons. -->
   <dimen name="syria_buttons_top">0dp</dimen>
+  <!-- Picture-in-picture while driving: the time left is in the top row (layout-land/syria_pip_trip). -->
+  <dimen name="syria_pip_map_bottom_offset">8dp</dimen>
 </resources>

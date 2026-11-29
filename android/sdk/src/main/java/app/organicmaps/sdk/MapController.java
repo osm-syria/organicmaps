@@ -1,5 +1,7 @@
 package app.organicmaps.sdk;
 
+import android.app.Activity;
+import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.DefaultLifecycleObserver;
@@ -26,6 +28,8 @@ public class MapController implements DefaultLifecycleObserver
 
   @Nullable
   private Runnable mOnSurfaceDestroyedListener = null;
+  // Rendering goes on while the host is paused in a picture-in-picture window, until it stops.
+  private boolean mPauseDeferred = false;
 
   /**
    * Binds a map view to the initialized framework and its services.
@@ -125,16 +129,29 @@ public class MapController implements DefaultLifecycleObserver
   public void onResume(@NonNull LifecycleOwner owner)
   {
     Logger.d(TAG);
+    if (mPauseDeferred)
+    {
+      // Back to full screen from picture-in-picture: rendering never paused.
+      mPauseDeferred = false;
+      return;
+    }
     mMap.onResume();
   }
 
   /**
-   * Pauses rendering on an attached surface when the host pauses.
+   * Pauses rendering on an attached surface when the host pauses, or when it stops if it is paused in a
+   * picture-in-picture window, which still shows the map.
    */
   @Override
   public void onPause(@NonNull LifecycleOwner owner)
   {
     Logger.d(TAG);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && owner instanceof Activity activity
+        && activity.isInPictureInPictureMode())
+    {
+      mPauseDeferred = true;
+      return;
+    }
     mMap.onPause();
   }
 
@@ -145,6 +162,11 @@ public class MapController implements DefaultLifecycleObserver
   public void onStop(@NonNull LifecycleOwner owner)
   {
     Logger.d(TAG);
+    if (mPauseDeferred)
+    {
+      mPauseDeferred = false;
+      mMap.onPause();
+    }
     mMap.onStop();
   }
 

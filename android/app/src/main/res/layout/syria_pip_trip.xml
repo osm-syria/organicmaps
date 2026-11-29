@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The trip in the picture-in-picture window while driving (DrivingPip): the next turn on top, the time left and
+     the arrival time at the bottom. The window is small, so the texts are short and on one line.
+     layout-land has the low window of landscape, with everything in one row. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:padding="6dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="top"
+    android:background="@drawable/bg_syria_pip_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="6dp">
+
+    <ImageView
+      android:id="@+id/syria_pip_turn"
+      android:layout_width="32dp"
+      android:layout_height="32dp"
+      android:importantForAccessibility="no"
+      app:tint="@android:color/white" />
+
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="6dp"
+      android:layout_weight="1"
+      android:orientation="vertical">
+
+      <TextView
+        android:id="@+id/syria_pip_distance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="@android:color/white"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        tools:text="300 m" />
+
+      <TextView
+        android:id="@+id/syria_pip_street"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@android:color/white"
+        android:textSize="13sp"
+        tools:text="Al-Thawra Street" />
+    </LinearLayout>
+
+    <!-- Shown while a recording is running, like the green traffic light on the map. -->
+    <ImageView
+      android:id="@+id/syria_pip_recording"
+      android:layout_width="18dp"
+      android:layout_height="18dp"
+      android:layout_marginStart="6dp"
+      android:background="@drawable/bg_syria_pip_recording"
+      android:contentDescription="@string/syria_status_active"
+      android:padding="2dp"
+      android:src="@drawable/ic_syria_lamp_green"
+      android:visibility="gone"
+      tools:visibility="visible" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/syria_pip_eta"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|center_horizontal"
+    android:background="@drawable/bg_syria_pip_card"
+    android:maxLines="1"
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="3dp"
+    android:textColor="@android:color/white"
+    android:textSize="13sp"
+    tools:text="12 min · 21:40" />
+</FrameLayout>

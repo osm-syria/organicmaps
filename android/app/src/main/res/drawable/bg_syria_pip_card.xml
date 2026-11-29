@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background of the next turn and the time left in the picture-in-picture window (DrivingPip). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+  <solid android:color="#E61B5E20" />
+  <corners android:radius="8dp" />
+</shape>

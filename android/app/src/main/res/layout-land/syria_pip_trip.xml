@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The trip in the low picture-in-picture window of landscape (DrivingPip): the next turn, the time left and the
+     street in one row on top, to leave the road and the position arrow visible below. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:padding="4dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="top"
+    android:background="@drawable/bg_syria_pip_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="6dp"
+    android:paddingVertical="3dp">
+
+    <ImageView
+      android:id="@+id/syria_pip_turn"
+      android:layout_width="22dp"
+      android:layout_height="22dp"
+      android:importantForAccessibility="no"
+      app:tint="@android:color/white" />
+
+    <TextView
+      android:id="@+id/syria_pip_distance"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="4dp"
+      android:maxLines="1"
+      android:textColor="@android:color/white"
+      android:textSize="15sp"
+      android:textStyle="bold"
+      tools:text="300 m" />
+
+    <TextView
+      android:id="@+id/syria_pip_eta"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      android:maxLines="1"
+      android:textColor="@android:color/white"
+      android:textSize="12sp"
+      tools:text="12 min · 21:40" />
+
+    <TextView
+      android:id="@+id/syria_pip_street"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="@android:color/white"
+      android:textSize="12sp"
+      tools:text="Al-Thawra Street" />
+
+    <!-- Shown while a recording is running, like the green traffic light on the map. -->
+    <ImageView
+      android:id="@+id/syria_pip_recording"
+      android:layout_width="16dp"
+      android:layout_height="16dp"
+      android:layout_marginStart="6dp"
+      android:background="@drawable/bg_syria_pip_recording"
+      android:contentDescription="@string/syria_status_active"
+      android:padding="2dp"
+      android:src="@drawable/ic_syria_lamp_green"
+      android:visibility="gone"
+      tools:visibility="visible" />
+  </LinearLayout>
+</FrameLayout>

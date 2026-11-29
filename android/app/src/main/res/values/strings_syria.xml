@@ -289,4 +289,11 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_delete_account_offline">No connection to the server. Connect to the internet and try again.</string>
   <!-- The north button on the map (NorthButton), read by screen readers. -->
   <string name="syria_north">North</string>
+  <!-- Picture-in-picture window while driving (DrivingPip). %1$s: time left ("12 min"), %2$s: arrival time. -->
+  <string name="syria_pip_eta">%1$s · arrive %2$s</string>
+  <string name="syria_pip_mute">Mute the voice</string>
+  <string name="syria_pip_unmute">Turn the voice on</string>
+  <string name="syria_pip_stop">Stop navigation</string>
+  <!-- The navigation notification while the trip shows in the picture-in-picture window. -->
+  <string name="syria_pip_notification">Navigation is shown in the floating window</string>
 </resources>

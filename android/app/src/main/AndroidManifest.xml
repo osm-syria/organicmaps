@@ -443,7 +443,8 @@
         android:name="app.organicmaps.MwmActivity"
         android:theme="@style/MwmTheme.MainActivity"
         android:launchMode="singleTask"
-        android:configChanges="uiMode"
+        android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout"
+        android:supportsPictureInPicture="true"
         android:screenOrientation="fullUser"
         android:windowSoftInputMode="stateAlwaysHidden|adjustResize"/>
 

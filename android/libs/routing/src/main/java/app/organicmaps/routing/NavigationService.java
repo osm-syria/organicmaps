@@ -5,6 +5,8 @@ import static android.Manifest.permission.POST_NOTIFICATIONS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static app.organicmaps.sdk.util.Constants.Vendor.XIAOMI;
 
+import android.annotation.SuppressLint;
+import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -16,6 +18,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Build;
 import android.os.IBinder;
+import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
@@ -72,9 +75,45 @@ public class NavigationService extends Service implements LocationListener
   @Nullable
   private Bitmap mLastTurnBitmap;
 
+  // The running service, to change its notification.
+  @Nullable
+  private static NavigationService sInstance;
+  // Set while the app shows the trip itself, in a picture-in-picture window.
+  @Nullable
+  private static CharSequence sShortNotificationText;
+
   public static void setOrganicMaps(@NonNull OrganicMaps organicMaps)
   {
     sOrganicMaps = organicMaps;
+  }
+
+  /**
+   * Reduces the notification to one silent line with the given text while the app shows the trip itself in a
+   * picture-in-picture window, or restores it with null. The service keeps its notification, which Android requires,
+   * as it could not get location access again if it left the foreground in the background.
+   */
+  public static void setShortNotification(@Nullable CharSequence text)
+  {
+    if (TextUtils.equals(sShortNotificationText, text))
+      return;
+    sShortNotificationText = text;
+    final NavigationService service = sInstance;
+    if (service == null)
+      return;
+    Logger.i(TAG, "Short notification: " + (text != null));
+    if (text != null)
+      service.notify(new NotificationCompat.Builder(service, CHANNEL_ID)
+                         .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
+                         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                         .setOngoing(true)
+                         .setSilent(true)
+                         .setShowWhen(false)
+                         .setSmallIcon(app.organicmaps.branding.R.drawable.ic_splash)
+                         .setContentTitle(text)
+                         .setContentIntent(sOpenAppPendingIntent)
+                         .setPriority(NotificationCompat.PRIORITY_MIN)
+                         .build());
+    // Otherwise the next location update shows the whole trip again.
   }
 
   /** Adds trip details (progress, time and distance left, destination) to the navigation notification. */
@@ -195,6 +234,7 @@ public class NavigationService extends Service implements LocationListener
     Assert.always(sOrganicMaps != null, "OrganicMaps instance must be set before starting NavigationService");
 
     mPlayer = new MediaPlayerWrapper(getApplicationContext());
+    sInstance = this;
   }
 
   @Override
@@ -203,6 +243,8 @@ public class NavigationService extends Service implements LocationListener
     Logger.i(TAG);
 
     mNotificationBuilder = null;
+    sInstance = null;
+    sShortNotificationText = null;
     WearBridge.invalidateDetails();
     sOrganicMaps.getLocationHelper().removeListener(this);
     TtsPlayer.INSTANCE.stop();
@@ -363,9 +405,8 @@ public class NavigationService extends Service implements LocationListener
     if (routingInfo.shouldPlayWarningSignal())
       mPlayer.playback(R.raw.speed_cams_beep);
 
-    // Don't spend time on updating RemoteView if notifications are not allowed.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        && ActivityCompat.checkSelfPermission(this, POST_NOTIFICATIONS) != PERMISSION_GRANTED)
+    // Don't spend time on updating RemoteView if notifications are not allowed, or while the app shows the trip.
+    if (!canNotify() || sShortNotificationText != null)
       return;
 
     final NotificationCompat.Builder notificationBuilder = getNotificationBuilder(this)
@@ -395,6 +436,19 @@ public class NavigationService extends Service implements LocationListener
       notificationBuilder.extend(sCarNotificationExtender);
 
     // The notification object must be re-created for every update.
-    NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notificationBuilder.build());
+    notify(notificationBuilder.build());
+  }
+
+  private boolean canNotify()
+  {
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+        || ActivityCompat.checkSelfPermission(this, POST_NOTIFICATIONS) == PERMISSION_GRANTED;
+  }
+
+  @SuppressLint("MissingPermission")
+  private void notify(@NonNull Notification notification)
+  {
+    if (canNotify())
+      NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification);
   }
 }
