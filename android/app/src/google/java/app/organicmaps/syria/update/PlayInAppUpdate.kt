@@ -40,9 +40,12 @@ object PlayInAppUpdate {
                 if (activity.isFinishing || activity.isDestroyed) return@addOnSuccessListener
                 when {
                     info.installStatus() == InstallStatus.DOWNLOADED -> askToRestart(activity)
+
                     info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE -> Unit
+
                     info.updatePriority() >= IMMEDIATE_PRIORITY && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
                         start(activity, manager, info, AppUpdateType.IMMEDIATE)
+
                     info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) -> {
                         manager.registerListener(installListener)
                         start(activity, manager, info, AppUpdateType.FLEXIBLE)
@@ -60,6 +63,7 @@ object PlayInAppUpdate {
             if (activity.isFinishing || activity.isDestroyed) return@addOnSuccessListener
             when {
                 info.installStatus() == InstallStatus.DOWNLOADED -> askToRestart(activity)
+
                 // A required update that was left half-way continues.
                 info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS ->
                     start(activity, manager, info, AppUpdateType.IMMEDIATE)
@@ -70,12 +74,7 @@ object PlayInAppUpdate {
     private fun manager(activity: Activity): AppUpdateManager =
         manager ?: AppUpdateManagerFactory.create(activity.applicationContext).also { manager = it }
 
-    private fun start(
-        activity: Activity,
-        manager: AppUpdateManager,
-        info: AppUpdateInfo,
-        type: Int,
-    ) {
+    private fun start(activity: Activity, manager: AppUpdateManager, info: AppUpdateInfo, type: Int) {
         manager.startUpdateFlowForResult(info, activity, AppUpdateOptions.defaultOptions(type), REQUEST_CODE)
     }
 

@@ -296,4 +296,46 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_pip_stop">Stop navigation</string>
   <!-- The navigation notification while the trip shows in the picture-in-picture window. -->
   <string name="syria_pip_notification">Navigation is shown in the floating window</string>
+  <!-- Sending places to my other devices (places/SendToDevices) and the Incoming locations list. -->
+  <string name="syria_send_to_devices">Send to my devices</string>
+  <string name="syria_send_devices_title">Send this place to</string>
+  <string name="syria_send">Send</string>
+  <string name="syria_save">Save</string>
+  <string name="syria_send_devices_none">No other device is signed in with your phone number. Sign in on your other phone or tablet with the same number, then try again.</string>
+  <!-- %s: relative time, like "3 hours ago". -->
+  <string name="syria_send_devices_last_upload">Last upload: %s</string>
+  <string name="syria_send_devices_last_seen">Last connected: %s</string>
+  <string name="syria_just_now">just now</string>
+  <!-- Bookmarks screen, phone accounts: %s is a time like "3 minutes ago" or "just now". -->
+  <string name="syria_lists_sync_last">Your lists are synced with your account · last sync %s</string>
+  <string name="syria_lists_sync_never">Your lists sync with your account when you are online</string>
+  <string name="syria_send_devices_stale">Not connected for a while</string>
+  <string name="syria_send_devices_unknown">Device</string>
+  <!-- %s: the name of this device. -->
+  <string name="syria_send_devices_this">This device: %s · Change its name</string>
+  <string name="syria_send_devices_rename">Name this device</string>
+  <string name="syria_send_devices_rename_hint">Your other devices show this name for it.</string>
+  <string name="syria_send_devices_sent">Sent. It arrives in “Incoming locations” on the other device when it is online.</string>
+  <string name="syria_send_devices_offline">No internet connection. Try again when you are online.</string>
+  <string name="syria_send_devices_too_many">Too many places sent in the last hour. Try again later.</string>
+  <string name="syria_send_devices_failed">Could not send: %s</string>
+  <string name="syria_incoming_list">Incoming locations</string>
+  <string name="syria_incoming_channel">Places from my devices</string>
+  <!-- %s: the name of the device that sent the place. -->
+  <string name="syria_incoming_notification_title">New place from %s</string>
+  <string name="syria_incoming_notification_many">New places from your devices: %d</string>
+  <string name="syria_incoming_unnamed">Place from my device</string>
+  <!-- In the description of a received place. %1$s: device name, %2$s: date and time. -->
+  <string name="syria_incoming_description">Sent from %1$s on %2$s</string>
+  <!-- Name of a list changed on two devices: the other device's version. %1$s: list name, %2$s: device name. -->
+  <string name="syria_list_copy_name">%1$s (copy from %2$s)</string>
+  <!-- Anonymous and signed-out users: sharing places between devices needs a phone number (places/PhoneAccount). -->
+  <string name="syria_phone_account_title">Sign in with your phone number</string>
+  <string name="syria_phone_account_anonymous">To share places between your devices, and keep your favourite places when you change your phone, sign out and sign in again with your phone number. Your recordings already uploaded stay saved.</string>
+  <string name="syria_phone_account_signed_out">To share places between your devices, and keep your favourite places when you change your phone, sign in with your phone number.</string>
+  <string name="syria_phone_account_button">Sign in with your phone number</string>
+  <string name="syria_phone_account_later">Later</string>
+  <string name="syria_phone_account_close">Close</string>
+  <string name="syria_consent_places">With a phone number: your lists of places and tracks, and the places you send to your other devices</string>
+  <string name="syria_about_places">Signed in with your phone number, your lists of places and tracks are kept for your account and reach your other devices.</string>
 </resources>

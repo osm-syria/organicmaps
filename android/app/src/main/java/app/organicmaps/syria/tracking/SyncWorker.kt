@@ -17,6 +17,7 @@ import app.organicmaps.syria.ApiException
 import app.organicmaps.syria.SyriaPrefs
 import app.organicmaps.syria.SyriaStatus
 import app.organicmaps.syria.account.ConsentActivity
+import app.organicmaps.syria.places.PlacesSync
 import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -43,12 +44,15 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                     more = OutboxUploader.uploadRound(context, db)
                     SyriaStatus.setProgress(context, total - db.unsyncedCount(), total)
                 }
+                // Places from my other devices and the lists kept on the server (phone accounts only).
+                PlacesSync.run(context)
                 SyriaPrefs.setLastSyncAt(context, System.currentTimeMillis())
                 Result.success()
             } catch (e: ApiException) {
                 Logger.w(TAG, "Sync rejected: HTTP ${e.status} ${e.message}")
                 // A proxy in front of a stopped API answers 502-504: for the user that is the same as no server.
-                error = if (e.status in 502..504) SyriaPrefs.SYNC_ERROR_UNREACHABLE else "HTTP ${e.status}: ${e.message}"
+                error =
+                    if (e.status in 502..504) SyriaPrefs.SYNC_ERROR_UNREACHABLE else "HTTP ${e.status}: ${e.message}"
                 // 4xx answers will not change on retry (expired login, malformed batch); 5xx may.
                 if (e.status in 400..499) Result.failure() else retryOrFail()
             } catch (e: IOException) {

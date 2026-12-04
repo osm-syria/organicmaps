@@ -311,6 +311,47 @@ public enum BookmarkManager {
     return nativeCreateCategory(name);
   }
 
+  /** kml::kInvalidMarkGroupId, the largest unsigned 64-bit value, as a Java long. */
+  public static final long INVALID_CATEGORY_ID = -1;
+
+  /** Folder of the list files (one KML file per list). */
+  @NonNull
+  public static String getBookmarksDirectory()
+  {
+    return nativeGetBookmarksDirectory();
+  }
+
+  /** Full path of the file that keeps the list, null if there is no such list. */
+  @Nullable
+  public static String getCategoryFileName(long catId)
+  {
+    return nativeGetCategoryFileName(catId);
+  }
+
+  /** The list kept in the file at this full path, or {@link #INVALID_CATEGORY_ID}. */
+  public static long getCategoryByFileName(@NonNull String filePath)
+  {
+    return nativeGetCategoryByFileName(filePath);
+  }
+
+  /**
+   * Loads the list file at this full path in the bookmarks folder again after it was replaced on disk, or loads it
+   * as a new list. The list keeps its file, unlike {@link #loadBookmarksFile}, which imports a copy.
+   */
+  @MainThread
+  public static void reloadBookmarksFile(@NonNull String filePath)
+  {
+    nativeReloadBookmarksFile(filePath);
+  }
+
+  /** Adds a bookmark with this name and description to the list; returns its id. */
+  @MainThread
+  public static long addBookmarkToCategory(long catId, double lat, double lon, @NonNull String name,
+                                           @NonNull String description)
+  {
+    return nativeAddBookmarkToCategory(catId, lat, lon, name, description);
+  }
+
   public void showBookmarkOnMap(long bmkId)
   {
     nativeShowBookmarkOnMap(bmkId);
@@ -642,6 +683,19 @@ public enum BookmarkManager {
    * @return category Id
    */
   private native long nativeCreateCategory(@NonNull String name);
+
+  @NonNull
+  private static native String nativeGetBookmarksDirectory();
+
+  @Nullable
+  private static native String nativeGetCategoryFileName(long catId);
+
+  private static native long nativeGetCategoryByFileName(@NonNull String filePath);
+
+  private static native void nativeReloadBookmarksFile(@NonNull String filePath);
+
+  private static native long nativeAddBookmarkToCategory(long catId, double lat, double lon, @NonNull String name,
+                                                         @NonNull String description);
 
   private native void nativeShowBookmarkOnMap(long bmkId);
 

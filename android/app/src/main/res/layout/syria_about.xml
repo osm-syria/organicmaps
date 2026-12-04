@@ -139,6 +139,12 @@
       style="@style/SyriaAboutText"
       android:text="@string/syria_about_proposition_1" />
 
+  <!-- Lists kept for phone accounts; anonymous and signed-out users read why to sign in with their number. -->
+  <TextView
+      android:id="@+id/syria_about_places"
+      style="@style/SyriaAboutText"
+      android:text="@string/syria_about_places" />
+
   <TextView
       android:id="@+id/syria_about_website"
       style="@style/MwmWidget.TextView.Item"

@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import app.organicmaps.sdk.util.log.Logger
+import app.organicmaps.syria.places.PlacesSync
 import app.organicmaps.syria.tracking.SyncWorker
 import app.organicmaps.syria.tracking.TrackingDb
 import java.util.concurrent.Executors
@@ -79,7 +80,7 @@ object SyriaStatus {
             {
                 // An exception would cancel all later runs of a scheduled task.
                 try {
-                    tick(appContext)
+                    tick(appContext, cm)
                 } catch (e: RuntimeException) {
                     Logger.e(TAG, "Sync tick failed", e)
                 }
@@ -91,9 +92,17 @@ object SyriaStatus {
         if (SyriaPrefs.isLoggedIn(appContext)) SyncWorker.schedulePeriodic(appContext)
     }
 
-    /** One-minute sync: only when signed in, online, idle, and something waits (or the last attempt failed). */
-    private fun tick(context: Context) {
+    /**
+     * One-minute sync: only when signed in, online and idle. Fetches places from my other devices, and uploads
+     * when something waits (or the last attempt failed).
+     */
+    private fun tick(context: Context, cm: ConnectivityManager) {
+        // No callback comes when the network is unblocked for a just-started app: without this, the app stayed
+        // "offline" until the next network change.
+        updateOnline(context, cm)
         if (!SyriaPrefs.isLoggedIn(context) || syncing || lastOnline == false) return
+        // Places sent from my other devices arrive within a minute while the app runs.
+        PlacesSync.run(context)
         val waiting = TrackingDb.get(context).unsyncedCount() > 0 || SyriaPrefs.isLastSyncFailed(context)
         // Replaces a run that is waiting out a retry backoff, so a failed sync is retried every minute too.
         if (waiting) SyncWorker.syncNowManually(context)

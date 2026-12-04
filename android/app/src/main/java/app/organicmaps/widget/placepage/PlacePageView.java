@@ -64,6 +64,7 @@ import app.organicmaps.sdk.util.StringUtils;
 import app.organicmaps.sdk.util.concurrency.UiThread;
 import app.organicmaps.sdk.widget.placepage.CoordinatesFormatEntry;
 import app.organicmaps.sdk.widget.placepage.RouteInfo;
+import app.organicmaps.syria.places.SendToDevices;
 import app.organicmaps.util.SharingUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
@@ -163,6 +164,7 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
   private View mOsmDescriptionContainer;
   private TextView mTvOsmDescription;
   private MaterialButton mShareButton;
+  private MaterialButton mSendToDevicesButton;
   private MaterialButton closeButton;
 
   @Nullable
@@ -313,6 +315,8 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
 
     mShareButton = mPreview.findViewById(R.id.share_button);
     mShareButton.setOnClickListener(this::shareClickListener);
+    mSendToDevicesButton = mPreview.findViewById(R.id.syria_send_devices_button);
+    mSendToDevicesButton.setOnClickListener(v -> SendToDevices.show(requireActivity(), mMapObject));
 
     closeButton = mPreview.findViewById(R.id.close_button);
     closeButton.setOnClickListener((v) -> mPlacePageViewListener.onPlacePageRequestClose());
@@ -749,6 +753,9 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
     final boolean isTrackOrRecording = mMapObject.isTrack() || mMapObject.isTrackRecording();
     final boolean isRelationTrack = mMapObject.isTrack() && ((Track) mMapObject).isRelationTrack();
     UiUtils.hideIf(mMapObject.isTrackRecording() || isRelationTrack, mShareButton);
+    // A place, not a track: tracks reach my other devices with their list (ListSync).
+    UiUtils.hideIf(mMapObject.isTrackRecording() || mMapObject instanceof Track || isRelationTrack,
+                   mSendToDevicesButton);
     UiUtils.hideIf(isTrackOrRecording, mFrame.findViewById(R.id.ll__place_open_in), mDetailsTopSpace);
     updateLinksView();
     updateOpeningHoursView();

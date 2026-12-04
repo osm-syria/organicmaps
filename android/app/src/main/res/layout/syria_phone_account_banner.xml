@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On the bookmarks screen, for anonymous and signed-out users: why to sign in with a phone number
+     (PhoneAccount.bindBanner). Closed for good with the cross. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_marginStart="@dimen/margin_base"
+  android:layout_marginTop="@dimen/margin_half"
+  android:layout_marginEnd="@dimen/margin_base"
+  android:layout_marginBottom="@dimen/margin_quarter"
+  android:visibility="gone"
+  app:cardCornerRadius="12dp"
+  app:cardElevation="0dp"
+  app:strokeColor="@color/syria_brand_teal"
+  app:strokeWidth="1dp"
+  tools:visibility="visible">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/margin_base"
+    android:paddingTop="@dimen/margin_half"
+    android:paddingEnd="@dimen/margin_quarter"
+    android:paddingBottom="@dimen/margin_half">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+
+      <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginTop="4dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_syria_send_to_devices"
+        app:tint="@color/syria_brand_teal" />
+
+      <TextView
+        android:id="@+id/syria_phone_banner_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_half"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:textAlignment="viewStart"
+        android:textAppearance="?android:textAppearanceSmall"
+        android:textColor="?android:textColorPrimary"
+        tools:text="@string/syria_phone_account_anonymous" />
+
+      <ImageButton
+        android:id="@+id/syria_phone_banner_close"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/syria_phone_account_close"
+        android:src="@drawable/ic_close"
+        app:tint="?android:textColorSecondary" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/syria_phone_banner_button"
+      style="@style/Widget.MaterialComponents.Button.TextButton"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="end"
+      android:text="@string/syria_phone_account_button"
+      android:textColor="@color/syria_brand_teal" />
+  </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

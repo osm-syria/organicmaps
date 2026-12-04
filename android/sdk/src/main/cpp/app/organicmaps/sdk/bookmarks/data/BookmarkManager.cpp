@@ -569,6 +569,52 @@ Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeRemoveElevationAct
   frm()->GetBookmarkManager().SetElevationActivePointChangedCallback(nullptr);
 }
 
+// File-based access to the lists, as the iOS iCloud sync uses it (Syria Organic Maps: lists kept on the server).
+JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetBookmarksDirectory(JNIEnv * env,
+                                                                                                            jclass)
+{
+  return jni::ToJavaString(env, GetBookmarksDirectory());
+}
+
+JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetCategoryFileName(JNIEnv * env,
+                                                                                                          jclass,
+                                                                                                          jlong catId)
+{
+  auto const & bm = frm()->GetBookmarkManager();
+  auto const groupId = static_cast<kml::MarkGroupId>(catId);
+  if (!bm.HasBmCategory(groupId))
+    return nullptr;
+  return jni::ToJavaString(env, bm.GetCategoryFileName(groupId));
+}
+
+JNIEXPORT jlong JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetCategoryByFileName(
+    JNIEnv * env, jclass, jstring filePath)
+{
+  return static_cast<jlong>(frm()->GetBookmarkManager().GetCategoryByFileName(jni::ToNativeString(env, filePath)));
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeReloadBookmarksFile(JNIEnv * env,
+                                                                                                       jclass,
+                                                                                                       jstring filePath)
+{
+  frm()->GetBookmarkManager().ReloadBookmark(jni::ToNativeString(env, filePath));
+}
+
+JNIEXPORT jlong JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeAddBookmarkToCategory(
+    JNIEnv * env, jclass, jlong catId, jdouble lat, jdouble lon, jstring name, jstring description)
+{
+  kml::BookmarkData data;
+  data.m_point = mercator::FromLatLon(lat, lon);
+  kml::SetDefaultStr(data.m_name, jni::ToNativeString(env, name));
+  kml::SetDefaultStr(data.m_customName, jni::ToNativeString(env, name));
+  kml::SetDefaultStr(data.m_description, jni::ToNativeString(env, description));
+  data.m_color.m_predefinedColor = kml::PredefinedColor::Blue;
+  data.m_timestamp = kml::TimestampClock::now();
+  auto const * bookmark = frm()->GetBookmarkManager().GetEditSession().CreateBookmark(
+      std::move(data), static_cast<kml::MarkGroupId>(catId));
+  return static_cast<jlong>(bookmark->GetId());
+}
+
 JNIEXPORT jboolean JNICALL
 Java_app_organicmaps_sdk_widget_placepage_PlacePageButtonFactory_nativeHasRecentlyDeletedBookmark(JNIEnv *, jclass)
 {

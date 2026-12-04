@@ -6,6 +6,8 @@ import androidx.annotation.WorkerThread
 import app.organicmaps.BuildConfig
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -32,13 +34,12 @@ object ApiClient {
         get() = SyriaServer.apiUrl
 
     @JvmStatic
-    fun deviceJson(context: Context): JSONObject =
-        JSONObject()
-            .put("id", SyriaPrefs.deviceId(context))
-            .put("flavor", BuildConfig.FLAVOR)
-            .put("model", Build.MODEL)
-            .put("osVersion", Build.VERSION.RELEASE)
-            .put("appVersion", BuildConfig.VERSION_NAME)
+    fun deviceJson(context: Context): JSONObject = JSONObject()
+        .put("id", SyriaPrefs.deviceId(context))
+        .put("flavor", BuildConfig.FLAVOR)
+        .put("model", Build.MODEL)
+        .put("osVersion", Build.VERSION.RELEASE)
+        .put("appVersion", BuildConfig.VERSION_NAME)
 
     /** Starts a Telegram sign-in: open `botUrl`, then call [pollTelegram] with `loginId` and `pollSecret`. */
     @WorkerThread
@@ -134,6 +135,19 @@ object ApiClient {
         }
     }
 
+    /**
+     * Signs out right away, for a screen that goes on at once (the sign-in screen); the server is told in the
+     * background. The refresh token is read before the session is cleared, so it is revoked for sure.
+     */
+    fun logoutInBackground(context: Context) {
+        val refreshToken = SyriaPrefs.refreshToken(context)
+        SyriaPrefs.clearSession(context)
+        if (refreshToken == null) return
+        Thread {
+            runCatching { post("/auth/logout", JSONObject().put("refreshToken", refreshToken), null) }
+        }.start()
+    }
+
     /** Live location points (provider "live" on the server); not queued when this fails. */
     @WorkerThread
     fun sendLivePoints(context: Context, points: List<JSONObject>): JSONObject = authed(context) { token ->
@@ -144,6 +158,84 @@ object ApiClient {
     fun syncBatch(context: Context, batch: JSONObject): JSONObject = authed(context) { token ->
         post("/sync/batch", batch, token)
     }
+
+    // ---- places between devices and lists kept on the server (phone accounts only, else ApiException 403)
+
+    /** The devices signed in to this account (`devices`, the current one with `current` true). */
+    @WorkerThread
+    fun devices(context: Context): JSONObject = authed(context) { token ->
+        val url = url("me/devices").addQueryParameter("deviceId", SyriaPrefs.deviceId(context)).build()
+        execute(Request.Builder().url(url).get(), token)
+    }
+
+    /** Names a device of this account as the other devices show it; null goes back to the model. */
+    @WorkerThread
+    fun renameDevice(context: Context, deviceId: String, name: String?): JSONObject = authed(context) { token ->
+        val body = JSONObject().put("name", name ?: JSONObject.NULL).toString().toRequestBody(JSON)
+        execute(Request.Builder().url(url("me/devices").addPathSegment(deviceId).build()).patch(body), token)
+    }
+
+    @WorkerThread
+    fun sendPlace(context: Context, toDeviceIds: List<String>, place: JSONObject): JSONObject =
+        authed(context) { token ->
+            val body = JSONObject()
+                .put("deviceId", SyriaPrefs.deviceId(context))
+                .put("toDeviceIds", JSONArray(toDeviceIds))
+                .put("place", place)
+            post("/me/places/send", body, token)
+        }
+
+    /** Places sent to this device and not saved yet (`places`). */
+    @WorkerThread
+    fun incomingPlaces(context: Context): JSONObject = authed(context) { token ->
+        val url = url("me/places/incoming").addQueryParameter("deviceId", SyriaPrefs.deviceId(context)).build()
+        execute(Request.Builder().url(url).get(), token)
+    }
+
+    /** These places are saved here: the server deletes them. */
+    @WorkerThread
+    fun ackPlaces(context: Context, ids: List<String>): JSONObject = authed(context) { token ->
+        val body = JSONObject().put("deviceId", SyriaPrefs.deviceId(context)).put("ids", JSONArray(ids))
+        post("/me/places/incoming/ack", body, token)
+    }
+
+    /** The lists kept on the server, without their content (`lists`). */
+    @WorkerThread
+    fun lists(context: Context): JSONObject = authed(context) { token ->
+        execute(Request.Builder().url(url("me/lists").build()).get(), token)
+    }
+
+    @WorkerThread
+    fun listKml(context: Context, fileName: String): JSONObject = authed(context) { token ->
+        execute(Request.Builder().url(url("me/lists").addPathSegment(fileName).build()).get(), token)
+    }
+
+    /** Stores the list; ApiException 409 when another device changed it since [baseVersion]. */
+    @WorkerThread
+    fun putList(context: Context, fileName: String, baseVersion: Int?, kml: String): JSONObject =
+        authed(context) { token ->
+            val body = JSONObject()
+                .put("deviceId", SyriaPrefs.deviceId(context))
+                .put("baseVersion", baseVersion ?: JSONObject.NULL)
+                .put("kml", kml)
+            val request = Request.Builder()
+                .url(url("me/lists").addPathSegment(fileName).build())
+                .put(body.toString().toRequestBody(JSON))
+            execute(request, token)
+        }
+
+    @WorkerThread
+    fun deleteList(context: Context, fileName: String, baseVersion: Int): JSONObject = authed(context) { token ->
+        val url = url("me/lists")
+            .addPathSegment(fileName)
+            .addQueryParameter("deviceId", SyriaPrefs.deviceId(context))
+            .addQueryParameter("baseVersion", baseVersion.toString())
+            .build()
+        execute(Request.Builder().url(url).delete(), token)
+    }
+
+    /** A URL under the API, with [segments] ("me/lists") added and escaped. */
+    private fun url(segments: String): HttpUrl.Builder = baseUrl.toHttpUrl().newBuilder().addPathSegments(segments)
 
     private fun <T> authed(context: Context, call: (String) -> T): T {
         val token = SyriaPrefs.accessToken(context) ?: throw ApiException(401, "Not logged in")

@@ -1,17 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.recyclerview.widget.RecyclerView
+<LinearLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
-  android:id="@+id/recycler"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
-  android:clipToPadding="false"
-  android:paddingStart="@dimen/margin_base"
-  android:paddingEnd="@dimen/margin_base"
-  android:paddingTop="@dimen/margin_quarter"
-  android:scrollbarStyle="outsideOverlay"
-  android:scrollbars="vertical"
-  android:scrollbarSize="@dimen/scrollbar_size"
-  tools:listheader="@layout/item_bookmark_group_list_header"
-  tools:listitem="@layout/item_bookmark_category"
-  tools:listfooter="@layout/item_bookmark_button" />
+  android:orientation="vertical">
+
+  <!-- Syria: why to sign in with a phone number, for anonymous and signed-out users. -->
+  <include
+    android:id="@+id/syria_phone_banner"
+    layout="@layout/syria_phone_account_banner" />
+
+  <!-- Syria: when the lists were last synced with the server, for phone accounts (ListsSyncLine). -->
+  <TextView
+    android:id="@+id/syria_lists_sync"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/margin_base"
+    android:layout_marginTop="@dimen/margin_half"
+    android:layout_marginEnd="@dimen/margin_base"
+    android:drawablePadding="@dimen/margin_half"
+    android:gravity="center_vertical"
+    android:textAlignment="viewStart"
+    android:textAppearance="?android:textAppearanceSmall"
+    android:textColor="?android:textColorSecondary"
+    android:visibility="gone"
+    app:drawableStartCompat="@drawable/ic_syria_sync_done"
+    app:drawableTint="@color/syria_brand_teal"
+    tools:text="@string/syria_lists_sync_last"
+    tools:visibility="visible" />
+
+  <androidx.recyclerview.widget.RecyclerView
+    android:id="@+id/recycler"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:clipToPadding="false"
+    android:paddingStart="@dimen/margin_base"
+    android:paddingEnd="@dimen/margin_base"
+    android:paddingTop="@dimen/margin_quarter"
+    android:scrollbarStyle="outsideOverlay"
+    android:scrollbars="vertical"
+    android:scrollbarSize="@dimen/scrollbar_size"
+    tools:listheader="@layout/item_bookmark_group_list_header"
+    tools:listitem="@layout/item_bookmark_category"
+    tools:listfooter="@layout/item_bookmark_button" />
+</LinearLayout>

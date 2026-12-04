@@ -6,6 +6,24 @@
   ],
   "versions": [
     {
+      "en": [
+        "Send a place to your other devices signed in with the same phone number: tap the phone button next to share, see your devices with their last upload, and pick one",
+        "Places you receive go to a new list, Incoming locations, with a notification",
+        "Your lists of places and tracks are kept on the server for your account and stay the same on all your devices, also after you change your phone; the bookmarks screen shows when they were last synced",
+        "Anonymous and signed-out users see how to sign in with their phone number to use this",
+        "The consent screen now lists your places and tracks: it shows once more when you open the app",
+        "Fixed: just after it opened, the app could stay offline and wait to sync until the network changed"
+      ],
+      "ar": [
+        "أرسل موقعاً إلى أجهزتك الأخرى المسجّلة برقم هاتفك نفسه: اضغط زر الهاتف بجانب المشاركة، فترى أجهزتك مع آخر رفع لكلٍّ منها، واختر الجهاز",
+        "تصل المواقع التي تستقبلها إلى قائمة جديدة اسمها «المواقع الواردة»، مع إشعار",
+        "تُحفظ قوائم أماكنك ومساراتك على الخادم لحسابك وتبقى نفسها على كل أجهزتك، حتى بعد تغيير هاتفك، وتعرض شاشة الإشارات المرجعية وقت آخر مزامنة",
+        "يرى من دخل بلا رقم أو لم يسجّل الدخول كيف يسجّل الدخول برقم هاتفه ليستخدم ذلك",
+        "صارت شاشة الموافقة تذكر أماكنك ومساراتك: تظهر مرة أخرى عند فتح التطبيق",
+        "إصلاح: كان التطبيق أحياناً يبقى غير متصل بعد فتحه ولا يُزامِن حتى تتغيّر الشبكة"
+      ]
+    },
+    {
       "version": "2026.11.29-3",
       "en": [
         "Leave the app while driving and the map stays on screen in a small window, with the next turn, the time left and a green light while recording, and buttons to mute the voice or stop navigation",

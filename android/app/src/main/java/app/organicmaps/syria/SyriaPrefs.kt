@@ -29,6 +29,7 @@ object SyriaPrefs {
     private const val KEY_LAST_SYNC_FAILED = "last_sync_failed"
     private const val KEY_LAST_SYNC_ERROR = "last_sync_error"
     private const val KEY_LAST_SYNC_RESULT_AT = "last_sync_result_at"
+    private const val KEY_LISTS_SYNCED_AT = "lists_synced_at"
 
     /** Stored as the last sync error when the server could not be reached at all. */
     const val SYNC_ERROR_UNREACHABLE = "unreachable"
@@ -139,6 +140,7 @@ object SyriaPrefs {
             .remove(KEY_NAME)
             .remove(KEY_ANONYMOUS)
             .remove(KEY_CONSENT_VERSION)
+            .remove(KEY_LISTS_SYNCED_AT)
             .apply()
         loggedIn.postValue(false)
         SyriaStatus.refresh(context)
@@ -166,6 +168,7 @@ object SyriaPrefs {
             .remove(KEY_LAST_SYNC_FAILED)
             .remove(KEY_LAST_SYNC_ERROR)
             .remove(KEY_LAST_SYNC_RESULT_AT)
+            .remove(KEY_LISTS_SYNCED_AT)
             .commit()
     }
 
@@ -204,6 +207,13 @@ object SyriaPrefs {
             .putString(KEY_LAST_SYNC_ERROR, error)
             .putLong(KEY_LAST_SYNC_RESULT_AT, System.currentTimeMillis())
             .apply()
+    }
+
+    /** When the lists of places and tracks were last synced with the account (ListSync), 0 if never. */
+    fun listsSyncedAt(context: Context): Long = prefs(context).getLong(KEY_LISTS_SYNCED_AT, 0L)
+
+    fun setListsSyncedAt(context: Context, timeMs: Long) {
+        prefs(context).edit().putLong(KEY_LISTS_SYNCED_AT, timeMs).apply()
     }
 
     /** When the last sync attempt finished, successfully or not. */

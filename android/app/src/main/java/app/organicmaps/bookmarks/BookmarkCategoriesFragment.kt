@@ -25,6 +25,8 @@ import app.organicmaps.sdk.util.StorageUtils
 import app.organicmaps.sdk.util.concurrency.ThreadPool
 import app.organicmaps.sdk.util.concurrency.UiThread
 import app.organicmaps.sdk.util.log.Logger
+import app.organicmaps.syria.places.ListsSyncLine
+import app.organicmaps.syria.places.PhoneAccount
 import app.organicmaps.util.SharingUtils
 import app.organicmaps.util.Utils
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment
@@ -43,6 +45,8 @@ class BookmarkCategoriesFragment :
     private var selectedCategory: BookmarkCategory? = null
 
     private var importDialog: Dialog? = null
+
+    private lateinit var syriaListsSync: ListsSyncLine
 
     private val categoriesUpdatesListener = DataChangedListener {
         adapter.setItems(BookmarkManager.INSTANCE.categories)
@@ -87,16 +91,22 @@ class BookmarkCategoriesFragment :
         super.onViewCreated(view, savedInstanceState)
         recyclerView.addItemDecoration(CardSectionDividerDecoration(requireContext()))
         BookmarkManager.INSTANCE.addCategoriesUpdatesListener(categoriesUpdatesListener)
+        syriaListsSync = ListsSyncLine(view.findViewById(R.id.syria_lists_sync))
     }
 
     override fun onStart() {
         super.onStart()
         BookmarkManager.INSTANCE.addLoadingListener(this)
+        // Syria: anonymous and signed-out users read why to sign in with their phone number.
+        PhoneAccount.bindBanner(requireView().findViewById(R.id.syria_phone_banner), requireActivity())
+        // Syria: phone accounts see when their lists were last synced.
+        syriaListsSync.start()
     }
 
     override fun onStop() {
         super.onStop()
         BookmarkManager.INSTANCE.removeLoadingListener(this)
+        syriaListsSync.stop()
     }
 
     override fun onDestroyView() {

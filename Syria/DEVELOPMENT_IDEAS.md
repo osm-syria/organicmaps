@@ -15,6 +15,22 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
         (no account needed: "record without an account").
   - [ ] With a personal developer account: a closed test with at least 12 testers for 14 days.
   - [ ] Replace the French and Turkish store screenshots, which still show Organic Maps.
+  - [ ] When Play cannot answer, `PlayInAppUpdate` falls back to our server and offers the APK. Play does not allow
+        an app installed from Play to update itself any other way, so a Play install should then just wait.
+- [ ] **Release "Send to my devices" and the lists kept on the server** (in the repo, not released; tested on two
+      emulators signed in with the same phone number):
+  - [ ] Deploy in this order: the API (migration `013_device_places_and_lists.sql`, the `/me/devices`,
+        `/me/places` and `/me/lists` endpoints, the admin Overview card), the website (privacy policy of
+        3 December 2026, the two new cards and the new consent screenshot), then the APKs. Older apps keep working
+        against the new API.
+  - [ ] Add the lists of places and tracks, and the places sent between devices (phone accounts only), to the
+        Play data safety form.
+  - [ ] On the Pixel and a second phone signed in with the same number: send a place while the other phone is
+        offline, then the notification and «المواقع الواردة» when it is back online; a list made or changed on one
+        phone appears on the other; reinstall and sign in: the lists come back.
+  - [ ] The consent screen (version 2) shows once more to everyone signed in, at the next app start.
+  - [ ] A reinstalled or replaced phone signs in as a new device, and the old one stays in the device list. Let
+        users remove a device from the list (`DELETE /me/devices/:id`), or hide devices not seen for some months.
 - [ ] **Test on the Pixel** (the emulator was too slow for these):
   - [ ] Sign out and sign in again: the consent screen comes back and the admin Activity page shows a new
         `consent` row for that account.

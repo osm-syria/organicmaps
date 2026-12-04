@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.ConfigurationCompat
 import app.organicmaps.BuildConfig
 import app.organicmaps.R
+import app.organicmaps.syria.places.PhoneAccount
 import app.organicmaps.util.Utils
 
 /** The Syria Organic Maps part of the About page (layout/syria_about.xml). */
@@ -28,12 +29,16 @@ object SyriaAbout {
         val arabic = ConfigurationCompat.getLocales(root.resources.configuration)[0]?.language == "ar"
         val accent = ContextCompat.getColor(root.context, R.color.syria_brand_teal_light)
         root.findViewById<TextView>(R.id.syria_about_name).text = brandName(if (arabic) NAME_AR else NAME_EN, accent)
-        root.findViewById<TextView>(R.id.syria_about_name_other).text = brandName(if (arabic) NAME_EN else NAME_AR, accent)
+        root.findViewById<TextView>(R.id.syria_about_name_other).text =
+            brandName(if (arabic) NAME_EN else NAME_AR, accent)
         link(root, R.id.syria_about_website, BuildConfig.SYRIA_WEBSITE_URL)
         link(root, R.id.syria_about_community, COMMUNITY_URL)
         link(root, R.id.syria_about_source, SOURCE_URL)
         link(root, R.id.syria_about_privacy, BuildConfig.SYRIA_PRIVACY_URL)
         root.findViewById<View>(R.id.syria_about_versions).setOnClickListener { SyriaVersionHistory.show(it.context) }
+        if (!PhoneAccount.isSignedIn(root.context)) {
+            root.findViewById<TextView>(R.id.syria_about_places).setText(PhoneAccount.reason(root.context))
+        }
     }
 
     /** Colours the part after the first word: "سوريا" of «خرائط سوريا», "Organic Maps" of Syria Organic Maps. */
