@@ -11,18 +11,17 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
         Play's certificate to `assetlinks.json` so shared links keep opening the app.
   - [ ] Fill in the data safety form so it matches the consent screen and the privacy policy.
   - [ ] Account deletion link: `https://organicmaps.openstreetmap.sy/privacy.html#delete-account`.
+  - [ ] Developer contact email: `contact@omran.blog`, the same address as the privacy policy and the security
+        contact (`.well-known/security.txt`). It is not shown in the app.
   - [ ] Declare the location and data sync foreground services, and explain to reviewers how to try recording
         (no account needed: "record without an account").
   - [ ] With a personal developer account: a closed test with at least 12 testers for 14 days.
   - [ ] Replace the French and Turkish store screenshots, which still show Organic Maps.
   - [ ] When Play cannot answer, `PlayInAppUpdate` falls back to our server and offers the APK. Play does not allow
         an app installed from Play to update itself any other way, so a Play install should then just wait.
-- [ ] **Release "Send to my devices" and the lists kept on the server** (in the repo, not released; tested on two
-      emulators signed in with the same phone number):
-  - [ ] Deploy in this order: the API (migration `013_device_places_and_lists.sql`, the `/me/devices`,
-        `/me/places` and `/me/lists` endpoints, the admin Overview card), the website (privacy policy of
-        3 December 2026, the two new cards and the new consent screenshot), then the APKs. Older apps keep working
-        against the new API.
+- [ ] **"Send to my devices" and the lists kept on the server** (released in 2026.12.04-2 on 4 December 2026, with
+      the API migration `013_device_places_and_lists.sql` and the website; tested on two emulators signed in with
+      the same phone number):
   - [ ] Add the lists of places and tracks, and the places sent between devices (phone accounts only), to the
         Play data safety form.
   - [ ] On the Pixel and a second phone signed in with the same number: send a place while the other phone is
@@ -31,12 +30,11 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   - [ ] The consent screen (version 2) shows once more to everyone signed in, at the next app start.
   - [ ] A reinstalled or replaced phone signs in as a new device, and the old one stays in the device list. Let
         users remove a device from the list (`DELETE /me/devices/:id`), or hide devices not seen for some months.
-- [ ] **Release "New version shown in About"** (in the repo, not released; tested on the emulator against a local
-      `version.json` and `version_history.json`):
-  - [ ] `publish_release.py` now also uploads `apps/version_history.json`, made from the app's version history with
-        the release's version on its newest entry. Run it with `--dry-run` first: it stops when that entry is
-        missing. The first release with this feature shows the dot only from the release after it, since older apps
-        do not have it.
+- [ ] **"New version shown in About"** (released in 2026.12.04-2; tested on the emulator against a local
+      `version.json` and `version_history.json`). `publish_release.py` now also uploads `apps/version_history.json`,
+      made from the app's version history with the release's version on its newest entry; run it with `--dry-run`
+      first, it stops when that entry is missing. Users see the dot from the release after 2026.12.04-2, since older
+      apps do not have it.
   - [ ] On the Pixel, with the release after this one: the dot on the logo button of the map, the highlight in
         About, "What's new" and the download.
   - [ ] Once on Google Play: the highlight and the dot come from Play, and "Download and update" starts Play's update

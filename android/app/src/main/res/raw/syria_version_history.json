@@ -6,6 +6,7 @@
   ],
   "versions": [
     {
+      "version": "2026.12.04-2",
       "en": [
         "Send a place to your other devices signed in with the same phone number: tap the phone button next to share, see your devices with their last upload, and pick one",
         "Places you receive go to a new list, Incoming locations, with a notification",
