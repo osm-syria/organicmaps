@@ -238,6 +238,12 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_update_downloaded_title">Update downloaded</string>
   <string name="syria_update_downloaded_message">Restart the app to finish installing the new version.</string>
   <string name="syria_update_restart">Restart</string>
+  <!-- About: under the installed version when a newer one is out. %s: the new version, e.g. 2026.12.05-1. -->
+  <string name="syria_update_available">New version available: %s</string>
+  <string name="syria_update_required_version">Update required: %s</string>
+  <string name="syria_update_whats_new">See what\'s new and update</string>
+  <!-- Button in "What's new": downloads the new version (APK) or updates it through Google Play. -->
+  <string name="syria_update_install">Download and update</string>
   <!-- "Are you driving?" reminder (DrivingReminder) and the guide it opens on the recording screen. -->
   <string name="syria_driving_channel">Driving reminder</string>
   <string name="syria_driving_title">Are you driving?</string>

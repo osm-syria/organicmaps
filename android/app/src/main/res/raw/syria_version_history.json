@@ -12,6 +12,7 @@
         "Your lists of places and tracks are kept on the server for your account and stay the same on all your devices, also after you change your phone; the bookmarks screen shows when they were last synced",
         "Anonymous and signed-out users see how to sign in with their phone number to use this",
         "The consent screen now lists your places and tracks: it shows once more when you open the app",
+        "About shows when a new version is out, with what each version since yours brings and a button to download and update; a red dot on the logo button of the map points you to it",
         "Fixed: just after it opened, the app could stay offline and wait to sync until the network changed"
       ],
       "ar": [
@@ -20,6 +21,7 @@
         "تُحفظ قوائم أماكنك ومساراتك على الخادم لحسابك وتبقى نفسها على كل أجهزتك، حتى بعد تغيير هاتفك، وتعرض شاشة الإشارات المرجعية وقت آخر مزامنة",
         "يرى من دخل بلا رقم أو لم يسجّل الدخول كيف يسجّل الدخول برقم هاتفه ليستخدم ذلك",
         "صارت شاشة الموافقة تذكر أماكنك ومساراتك: تظهر مرة أخرى عند فتح التطبيق",
+        "تُظهر صفحة «حول» صدور إصدار جديد، مع ما يضيفه كل إصدار بعد إصدارك وزرّ للتنزيل والتحديث، وتدلّك عليه نقطة حمراء على زر الشعار في الخريطة",
         "إصلاح: كان التطبيق أحياناً يبقى غير متصل بعد فتحه ولا يُزامِن حتى تتغيّر الشبكة"
       ]
     },

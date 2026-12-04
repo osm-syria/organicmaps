@@ -3,10 +3,13 @@
 usage: python Syria/publish_release.py GOOGLE_APK HUAWEI_APK --notes-ar "…" --notes-en "…" [--min-google CODE]
                                        [--min-huawei CODE] [--dry-run]
 
-Reads versionCode/versionName from each APK (aapt2 from the Android SDK), uploads the APKs and apps/version.json
-to https://organicmaps.openstreetmap.sy/apps/ on the VPS (ssh alias "syria-vps"). Users on an older version see
-"New version available" with a Download button; below --min-* the update is required. Google Play installs use
-Play's own prompt instead, so a Play release needs no step here (but keep the APKs in step with it).
+Reads versionCode/versionName from each APK (aapt2 from the Android SDK), uploads the APKs, apps/version.json
+and apps/version_history.json to https://organicmaps.openstreetmap.sy/apps/ on the VPS (ssh alias "syria-vps").
+Users on an older version see "New version available" with a Download button; below --min-* the update is
+required. About > "What's new" shows every version after the installed one from version_history.json: the app's
+res/raw/syria_version_history.json, with this release's version on its entry without a version. Google Play
+installs use Play's own update instead (keep the APKs in step with it, and publish the history for its
+"What's new").
 """
 import argparse
 import json
@@ -20,6 +23,7 @@ from pathlib import Path
 SITE = "https://organicmaps.openstreetmap.sy"
 REMOTE_DIR = "/var/www/organicmaps-site/apps"
 HOST = "syria-vps"
+HISTORY = Path(__file__).resolve().parent.parent / "android/app/src/main/res/raw/syria_version_history.json"
 
 
 def aapt2() -> str:
@@ -39,6 +43,26 @@ def badging(apk: Path) -> tuple[int, str]:
     if not m:
         sys.exit(f"No version in {apk}")
     return int(m.group(1)), m.group(2)
+
+
+def core_version(name: str) -> str:
+    m = re.match(r"\d{4}\.\d{2}\.\d{2}-\d+", name)
+    if not m:
+        sys.exit(f"Unexpected version name {name}")
+    return m.group(0)
+
+
+def history(version: str) -> str:
+    """The app's version history for the website, with `version` on the entry of the build being released."""
+    data = json.loads(HISTORY.read_text(encoding="utf-8"))
+    data.pop("_comment", None)
+    for entry in data["versions"]:
+        if not entry.get("version"):
+            entry["version"] = version
+    names = [entry["version"] for entry in data["versions"]]
+    if names[0] != version or names.count(version) > 1:
+        sys.exit(f"The newest entry of {HISTORY.name} must be {version}, and only it: add or fix it before publishing")
+    return json.dumps(data, ensure_ascii=False, indent=2)
 
 
 def main() -> None:
@@ -65,16 +89,25 @@ def main() -> None:
 
     text = json.dumps(release, ensure_ascii=False, indent=2)
     print(text)
+    # Both builds come from the same commit: "2026.12.05-1" of "2026.12.05-1-Google".
+    version = core_version(release["google"]["versionName"])
+    if core_version(release["huawei"]["versionName"]) != version:
+        sys.exit("The two APKs are not the same version")
+    history_text = history(version)
     if a.dry_run:
+        print(history_text)
         return
     with tempfile.TemporaryDirectory() as tmp:
         version_file = Path(tmp) / "version.json"
         version_file.write_text(text + "\n", encoding="utf-8")
+        history_file = Path(tmp) / "version_history.json"
+        history_file.write_text(history_text + "\n", encoding="utf-8")
         subprocess.run(["ssh", HOST, f"mkdir -p {REMOTE_DIR}"], check=True)
-        # APKs first, version.json last: nobody is offered a file that is not there yet.
+        # APKs and the history first, version.json last: nobody is offered a file that is not there yet.
         for apk, remote_name in uploads:
             subprocess.run(["scp", "-q", str(apk), f"{HOST}:{REMOTE_DIR}/{remote_name}.tmp"], check=True)
             subprocess.run(["ssh", HOST, f"mv {REMOTE_DIR}/{remote_name}.tmp {REMOTE_DIR}/{remote_name}"], check=True)
+        subprocess.run(["scp", "-q", str(history_file), f"{HOST}:{REMOTE_DIR}/version_history.json"], check=True)
         subprocess.run(["scp", "-q", str(version_file), f"{HOST}:{REMOTE_DIR}/version.json"], check=True)
         subprocess.run(["ssh", HOST, f"chmod 644 {REMOTE_DIR}/*"], check=True)
     print(f"Published: {SITE}/apps/version.json")

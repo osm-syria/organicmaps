@@ -43,8 +43,14 @@ object SyriaServer {
 
     /** Latest app release for [app.organicmaps.syria.update.ServerUpdateCheck]: on the website, or the local map server. */
     val appVersionUrl: String
-        get() = (if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_WEBSITE_URL) +
-            "apps/version.json"
+        get() = appsUrl() + "version.json"
+
+    /** What is new in each published version, for [app.organicmaps.syria.update.UpdateStatus]. */
+    val appHistoryUrl: String
+        get() = appsUrl() + "version_history.json"
+
+    private fun appsUrl(): String =
+        (if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_WEBSITE_URL) + "apps/"
 
     private fun mapsUrl(): String = if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_MAPS_URL
 

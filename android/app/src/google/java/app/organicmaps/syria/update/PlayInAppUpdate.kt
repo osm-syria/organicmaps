@@ -1,7 +1,12 @@
 package app.organicmaps.syria.update
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import app.organicmaps.R
+import app.organicmaps.util.Utils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
@@ -21,6 +26,7 @@ import java.lang.ref.WeakReference
 object PlayInAppUpdate {
     private const val REQUEST_CODE = 0x5359
     private const val IMMEDIATE_PRIORITY = 4
+    private const val PLAY_STORE = "com.android.vending"
 
     private var checkedThisRun = false
     private var manager: AppUpdateManager? = null
@@ -37,13 +43,14 @@ object PlayInAppUpdate {
         val manager = manager(activity)
         manager.appUpdateInfo
             .addOnSuccessListener { info ->
+                UpdateStatus.onPlay(activity, offered(info), isRequired(info))
                 if (activity.isFinishing || activity.isDestroyed) return@addOnSuccessListener
                 when {
                     info.installStatus() == InstallStatus.DOWNLOADED -> askToRestart(activity)
 
                     info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE -> Unit
 
-                    info.updatePriority() >= IMMEDIATE_PRIORITY && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
+                    isRequired(info) && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
                         start(activity, manager, info, AppUpdateType.IMMEDIATE)
 
                     info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) -> {
@@ -71,8 +78,56 @@ object PlayInAppUpdate {
         }
     }
 
-    private fun manager(activity: Activity): AppUpdateManager =
-        manager ?: AppUpdateManagerFactory.create(activity.applicationContext).also { manager = it }
+    /** For About: the version code Play offers (null for none, also when Play cannot answer) and if it is required. */
+    fun availableUpdate(context: Context, result: (Long?, Boolean) -> Unit) {
+        manager(context).appUpdateInfo
+            .addOnSuccessListener { info -> result(offered(info), isRequired(info)) }
+            .addOnFailureListener { result(null, false) }
+    }
+
+    /** "Download and update" in About: Play's update, or the app's Play Store page when Play cannot start it. */
+    fun startUpdate(activity: Activity) {
+        val manager = manager(activity)
+        manager.appUpdateInfo
+            .addOnSuccessListener { info ->
+                if (activity.isFinishing || activity.isDestroyed) return@addOnSuccessListener
+                when {
+                    info.installStatus() == InstallStatus.DOWNLOADED -> askToRestart(activity)
+
+                    info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                        info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) && !isRequired(info) -> {
+                        manager.registerListener(installListener)
+                        start(activity, manager, info, AppUpdateType.FLEXIBLE)
+                    }
+
+                    info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                        info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
+                        start(activity, manager, info, AppUpdateType.IMMEDIATE)
+
+                    else -> openStore(activity)
+                }
+            }
+            .addOnFailureListener { openStore(activity) }
+    }
+
+    private fun offered(info: AppUpdateInfo): Long? {
+        if (info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE) return null
+        return info.availableVersionCode().toLong()
+    }
+
+    private fun isRequired(info: AppUpdateInfo): Boolean = info.updatePriority() >= IMMEDIATE_PRIORITY
+
+    private fun openStore(activity: Activity) {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${activity.packageName}"))
+        try {
+            activity.startActivity(market.setPackage(PLAY_STORE))
+        } catch (e: ActivityNotFoundException) {
+            Utils.openUrl(activity, "https://play.google.com/store/apps/details?id=${activity.packageName}")
+        }
+    }
+
+    private fun manager(context: Context): AppUpdateManager =
+        manager ?: AppUpdateManagerFactory.create(context.applicationContext).also { manager = it }
 
     private fun start(activity: Activity, manager: AppUpdateManager, info: AppUpdateInfo, type: Int) {
         manager.startUpdateFlowForResult(info, activity, AppUpdateOptions.defaultOptions(type), REQUEST_CODE)

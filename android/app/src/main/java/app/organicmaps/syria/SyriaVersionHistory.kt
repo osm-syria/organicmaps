@@ -33,17 +33,16 @@ object SyriaVersionHistory {
         val versions = JSONObject(json).getJSONArray("versions")
         return (0 until versions.length()).map { i ->
             val entry = versions.getJSONObject(i)
-            val name = entry.optString("version").ifEmpty { installed }
-            val date = requireNotNull(VERSION.find(name)) { "Version without a date: $name" }.groupValues
             val notes = entry.getJSONArray(language)
-            Version(
-                name,
-                date[1].toInt(),
-                date[2].toInt(),
-                date[3].toInt(),
-                (0 until notes.length()).map { notes.getString(it) },
-            )
+            val name = entry.optString("version").ifEmpty { installed }
+            version(name, (0 until notes.length()).map { notes.getString(it) })
         }
+    }
+
+    /** One version, dated by its name. */
+    fun version(name: String, notes: List<String>): Version {
+        val date = requireNotNull(VERSION.find(name)) { "Version without a date: $name" }.groupValues
+        return Version(name, date[1].toInt(), date[2].toInt(), date[3].toInt(), notes)
     }
 
     @JvmStatic
@@ -52,7 +51,16 @@ object SyriaVersionHistory {
         val installed = coreVersion(BuildConfig.VERSION_NAME)
         val versions = parse(json, installed, context.getString(R.string.syria_version_history_language))
         // A local build of a released commit repeats that version: badge only the newest entry.
-        val installedIndex = versions.indexOfFirst { it.name == installed }
+        val list = versionList(context, versions, versions.indexOfFirst { it.name == installed })
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.syria_version_history)
+            .setView(NestedScrollView(context).apply { addView(list) })
+            .setPositiveButton(R.string.close, null)
+            .show()
+    }
+
+    /** The versions on the brand's road, the one at [installedIndex] badged "This version". */
+    fun versionList(context: Context, versions: List<Version>, installedIndex: Int): LinearLayout {
         val inflater = LayoutInflater.from(context)
         val list = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -74,10 +82,6 @@ object SyriaVersionHistory {
             if (i == versions.lastIndex) item.findViewById<View>(R.id.syria_version_road).visibility = View.INVISIBLE
             list.addView(item)
         }
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.syria_version_history)
-            .setView(NestedScrollView(context).apply { addView(list) })
-            .setPositiveButton(R.string.close, null)
-            .show()
+        return list
     }
 }

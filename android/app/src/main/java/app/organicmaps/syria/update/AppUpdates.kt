@@ -12,11 +12,23 @@ import android.os.Build
 object AppUpdates {
     private const val PLAY_STORE = "com.android.vending"
 
+    @Volatile
+    private var fromPlay: Boolean? = null
+
     /** Once the map is ready: looks for a new version, at most every few hours. */
     @JvmStatic
     fun check(activity: Activity) {
         if (installedFromPlay(activity) && PlayInAppUpdate.check(activity)) return
+        // The dot on the map shows at once for a version found before.
+        UpdateStatus.load(activity)
         ServerUpdateCheck.check(activity)
+    }
+
+    /** "Download and update" in "what's new": the APK from our website, or Play's own update. */
+    @JvmStatic
+    fun install(activity: Activity, update: UpdateStatus.Update) {
+        val url = update.apkUrl
+        if (url == null) PlayInAppUpdate.startUpdate(activity) else ServerUpdateCheck.download(activity, url)
     }
 
     /** On every resume: an update Play downloaded in the background is offered for install. */
@@ -25,7 +37,13 @@ object AppUpdates {
         if (installedFromPlay(activity)) PlayInAppUpdate.onResume(activity)
     }
 
-    private fun installedFromPlay(context: Context): Boolean {
+    internal fun installedFromPlay(context: Context): Boolean {
+        val known = fromPlay
+        if (known != null) return known
+        return findInstaller(context).also { fromPlay = it }
+    }
+
+    private fun findInstaller(context: Context): Boolean {
         val installer = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName

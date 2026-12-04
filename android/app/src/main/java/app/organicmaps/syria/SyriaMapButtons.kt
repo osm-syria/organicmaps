@@ -13,7 +13,9 @@ import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
 import androidx.annotation.ColorRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import app.organicmaps.R
@@ -22,6 +24,7 @@ import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.LiveLocationService
 import app.organicmaps.syria.tracking.TrackingActivity
 import app.organicmaps.syria.tracking.TrackingEngine
+import app.organicmaps.syria.update.UpdateStatus
 
 /**
  * Recording button and internet indicator on the map. The button is a traffic light: green while recording,
@@ -63,6 +66,32 @@ object SyriaMapButtons {
         }
         frame.findViewById<ImageView>(R.id.syria_connectivity)?.let { icon ->
             SyriaStatus.online().observe(owner) { renderOnline(icon, it == true) }
+        }
+        frame.findViewById<View>(R.id.help_button)?.let { bindUpdateDot(owner, it) }
+    }
+
+    /** A dot on the logo button, which opens About, while a newer app version waits to be looked at. */
+    private fun bindUpdateDot(owner: LifecycleOwner, button: View) {
+        val context = button.context
+        val dot = requireNotNull(AppCompatResources.getDrawable(context, R.drawable.syria_update_dot))
+        val inset = context.resources.getDimensionPixelSize(R.dimen.margin_quarter)
+        val place = {
+            // At the top end corner, inside the button so nothing clips it.
+            val size = dot.intrinsicWidth
+            val left = if (button.layoutDirection == View.LAYOUT_DIRECTION_RTL) inset else button.width - inset - size
+            dot.setBounds(left, inset, left + size, inset + size)
+        }
+        button.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
+        UpdateStatus.dot().observe(owner) { show ->
+            button.overlay.remove(dot)
+            if (show == true) {
+                place()
+                button.overlay.add(dot)
+            }
+            ViewCompat.setStateDescription(
+                button,
+                if (show == true) context.getString(R.string.syria_update_title) else null,
+            )
         }
     }
 

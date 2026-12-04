@@ -213,6 +213,10 @@
   <string name="syria_update_downloaded_title">تم تنزيل التحديث</string>
   <string name="syria_update_downloaded_message">أعد تشغيل التطبيق لإكمال تثبيت الإصدار الجديد.</string>
   <string name="syria_update_restart">إعادة التشغيل</string>
+  <string name="syria_update_available">يتوفر إصدار جديد: %s</string>
+  <string name="syria_update_required_version">التحديث مطلوب: %s</string>
+  <string name="syria_update_whats_new">اطّلع على الجديد وحدّث التطبيق</string>
+  <string name="syria_update_install">تنزيل وتحديث</string>
   <string name="syria_driving_channel">تذكير القيادة</string>
   <string name="syria_driving_title">هل تقود؟</string>
   <string name="syria_driving_text">ساعدنا على فهم حركة المرور بتشغيل التسجيل.</string>

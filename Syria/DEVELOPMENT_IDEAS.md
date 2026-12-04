@@ -31,6 +31,16 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   - [ ] The consent screen (version 2) shows once more to everyone signed in, at the next app start.
   - [ ] A reinstalled or replaced phone signs in as a new device, and the old one stays in the device list. Let
         users remove a device from the list (`DELETE /me/devices/:id`), or hide devices not seen for some months.
+- [ ] **Release "New version shown in About"** (in the repo, not released; tested on the emulator against a local
+      `version.json` and `version_history.json`):
+  - [ ] `publish_release.py` now also uploads `apps/version_history.json`, made from the app's version history with
+        the release's version on its newest entry. Run it with `--dry-run` first: it stops when that entry is
+        missing. The first release with this feature shows the dot only from the release after it, since older apps
+        do not have it.
+  - [ ] On the Pixel, with the release after this one: the dot on the logo button of the map, the highlight in
+        About, "What's new" and the download.
+  - [ ] Once on Google Play: the highlight and the dot come from Play, and "Download and update" starts Play's update
+        (`PlayInAppUpdate.startUpdate`). This part could not be tried without a Play install.
 - [ ] **Test on the Pixel** (the emulator was too slow for these):
   - [ ] Sign out and sign in again: the consent screen comes back and the admin Activity page shows a new
         `consent` row for that account.
