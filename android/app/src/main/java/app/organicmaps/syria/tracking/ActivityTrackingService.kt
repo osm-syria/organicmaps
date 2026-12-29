@@ -22,7 +22,6 @@ import app.organicmaps.R
 import app.organicmaps.sdk.location.LocationHelper
 import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationUtils
-import app.organicmaps.sdk.location.TrackRecorder
 import app.organicmaps.sdk.util.log.Logger
 import java.util.UUID
 import org.json.JSONObject
@@ -112,7 +111,8 @@ class ActivityTrackingService : Service(), LocationListener {
         db.insertSegment(Segment(segmentId, sessionId, 0, now, null))
         backgroundMode = BackgroundMode.current(this)
         logEvent("tracking_start", BackgroundMode.payload(this, backgroundMode!!))
-        mirrorMapLine(true)
+        MapLine.clearBeforeTrip(this)
+        MapLine.follow(this, on = true)
         SyncWorker.schedulePeriodic(this)
         stillWatch.reset()
         DrivingReminder.cancel(this)
@@ -129,7 +129,7 @@ class ActivityTrackingService : Service(), LocationListener {
         db.updateSessionStatus(sessionId, TrackingDb.STATUS_PAUSED, null)
         persistProgress()
         logEvent("tracking_pause", null)
-        mirrorMapLine(false)
+        MapLine.follow(this, on = false)
         SyncWorker.enqueueNow(this)
     }
 
@@ -145,7 +145,7 @@ class ActivityTrackingService : Service(), LocationListener {
         logEvent("tracking_resume", null)
         stillWatch.reset()
         checkBackgroundMode(force = true)
-        mirrorMapLine(true)
+        MapLine.follow(this, on = true)
     }
 
     /** [reason]: who ended the trip, [Session.STOP_REASON_USER] or [Session.STOP_REASON_NOT_MOVING]. */
@@ -164,7 +164,7 @@ class ActivityTrackingService : Service(), LocationListener {
             .put("points", result.pointCount)
             .put("reason", reason)
         db.insertEvent(TrackEvent(UUID.randomUUID().toString(), "tracking_stop", now, sessionId, payload.toString()))
-        saveMapLine()
+        MapLine.discard(this)
         SyncWorker.enqueueNow(this)
         Logger.i(TAG, "Session $sessionId stopped: ${result.distanceM} m, ${result.movingTimeS} s")
     }
@@ -190,7 +190,7 @@ class ActivityTrackingService : Service(), LocationListener {
                 lastFix = lastFix,
             ),
         )
-        if (activeSegment != null) mirrorMapLine(true)
+        if (activeSegment != null) MapLine.follow(this, on = true)
         // Android killed the process and restarted the service: a likely gap in the route.
         backgroundMode = BackgroundMode.current(this)
         logEvent("tracking_restored", BackgroundMode.payload(this, backgroundMode!!).put("status", engine.status.name))
@@ -270,20 +270,6 @@ class ActivityTrackingService : Service(), LocationListener {
 
     private fun logEvent(type: String, payload: JSONObject?) {
         db.insertEvent(TrackEvent(UUID.randomUUID().toString(), type, now(), engine.sessionId, payload?.toString()))
-    }
-
-    /** Organic Maps' own recorder only draws the live line; our outbox is the record of truth. */
-    private fun mirrorMapLine(on: Boolean) {
-        if (!MwmApplication.from(this).organicMaps.arePlatformAndCoreInitialized()) return
-        val enabled = TrackRecorder.nativeIsTrackRecordingEnabled()
-        if (on && !enabled) TrackRecorder.nativeStartTrackRecording()
-        if (!on && enabled) TrackRecorder.nativeStopTrackRecording()
-    }
-
-    /** Keeps the route as a bookmark track so the user can look at it later in Organic Maps. */
-    private fun saveMapLine() {
-        if (!MwmApplication.from(this).organicMaps.arePlatformAndCoreInitialized()) return
-        if (!TrackRecorder.saveAndStop()) TrackRecorder.nativeDiscardTrackRecording()
     }
 
     private fun batteryPercent(): Int? {

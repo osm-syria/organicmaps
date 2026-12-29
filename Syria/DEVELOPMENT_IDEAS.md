@@ -4,12 +4,13 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 
 ## Next steps
 
-- [ ] **Publish on Google Play.** Ready in the repo: account deletion, consent, and the store listing in Arabic
+- [ ] **1. Publish on Google Play.** Ready in the repo: account deletion, consent, and the store listing in Arabic
       (the default language) and English, with the icon, feature graphic and phone screenshots
       (`android/app/src/fdroid/play/listings/`, made by `python Syria/brand/play_graphics.py`). Still to do:
   - [ ] Create the app in the Play Console and upload our signing key (`c218901b…`) to Play App Signing, or add
         Play's certificate to `assetlinks.json` so shared links keep opening the app.
-  - [ ] Fill in the data safety form so it matches the consent screen and the privacy policy.
+  - [ ] Fill in the data safety form so it matches the consent screen and the privacy policy, including the lists
+        of places and tracks and the places sent between devices (phone accounts only).
   - [ ] Account deletion link: `https://organicmaps.openstreetmap.sy/privacy.html#delete-account`.
   - [ ] Developer contact email: `contact@omran.blog`, the same address as the privacy policy and the security
         contact (`.well-known/security.txt`). It is not shown in the app.
@@ -19,41 +20,232 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   - [ ] Replace the French and Turkish store screenshots, which still show Organic Maps.
   - [ ] When Play cannot answer, `PlayInAppUpdate` falls back to our server and offers the APK. Play does not allow
         an app installed from Play to update itself any other way, so a Play install should then just wait.
-- [ ] **"Send to my devices" and the lists kept on the server** (released in 2026.12.04-2 on 4 December 2026, with
-      the API migration `013_device_places_and_lists.sql` and the website; tested on two emulators signed in with
-      the same phone number):
-  - [ ] Add the lists of places and tracks, and the places sent between devices (phone accounts only), to the
-        Play data safety form.
-  - [ ] On the Pixel and a second phone signed in with the same number: send a place while the other phone is
-        offline, then the notification and «المواقع الواردة» when it is back online; a list made or changed on one
-        phone appears on the other; reinstall and sign in: the lists come back.
-  - [ ] The consent screen (version 2) shows once more to everyone signed in, at the next app start.
-  - [ ] A reinstalled or replaced phone signs in as a new device, and the old one stays in the device list. Let
-        users remove a device from the list (`DELETE /me/devices/:id`), or hide devices not seen for some months.
-- [ ] **"New version shown in About"** (released in 2026.12.04-2; tested on the emulator against a local
-      `version.json` and `version_history.json`). `publish_release.py` now also uploads `apps/version_history.json`,
-      made from the app's version history with the release's version on its newest entry; run it with `--dry-run`
-      first, it stops when that entry is missing. Users see the dot from the release after 2026.12.04-2, since older
-      apps do not have it.
-  - [ ] On the Pixel, with the release after this one: the dot on the logo button of the map, the highlight in
-        About, "What's new" and the download.
-  - [ ] Once on Google Play: the highlight and the dot come from Play, and "Download and update" starts Play's update
-        (`PlayInAppUpdate.startUpdate`). This part could not be tried without a Play install.
-- [ ] **Test on the Pixel** (the emulator was too slow for these):
-  - [ ] Sign out and sign in again: the consent screen comes back and the admin Activity page shows a new
-        `consent` row for that account.
-  - [ ] "Delete account" against the production server.
-  - [ ] Navigation in portrait and landscape: the north button at the top of the start column, clear of the
-        other buttons; in landscape the help button and the recording light next to the zoom buttons.
-  - [ ] The map pans and turns as smoothly as before the north button.
-  - [ ] Retake the store screenshot of the recording screen with a recording in progress.
-  - [ ] Picture-in-picture while driving (`DrivingPip`, released in 2026.11.29-3, tested on the emulator only):
-        leave the app during car navigation and check the window in portrait and landscape, its voice and stop
-        buttons, the green light on the card while recording, resizing it (pinch, double-tap), the one-line
-        notification while it shows, the full trip notification when it is closed or the phone is locked, and that
-        the map stays smooth and the battery use normal. Android does not let the navigation service go back to the
-        foreground with location access from the background, so the notification is reduced to one silent line
-        while the window shows instead of being removed.
+  - [ ] Once installed from Play: the dot on the logo button and the highlight in About come from Play, and
+        "Download and update" starts Play's update (`PlayInAppUpdate.startUpdate`). Not tried yet.
+- [ ] **2. Fix: stop saving recorded trips as tracks on the map** (found while testing on the ground, December 2026).
+
+  Prompt:
+
+  > When a user records a trip, leaves the app, and comes back after the recording stopped (stopped by hand or by
+  > the 10-minute auto stop), the route is saved as a track in the bookmark lists and stays on the map. Stop saving
+  > it. The trip is already kept in the recordings page, and a saved track also goes up with the lists kept on the
+  > server.
+  >
+  > - **Keep:** the line drawn on the map while recording (`ActivityTrackingService.mirrorMapLine`).
+  > - **Every stop discards the line:** `ActivityTrackingService.saveMapLine` saves it with
+  >   `TrackRecorder.saveAndStop()`. Replace it with `TrackRecorder.nativeDiscardTrackRecording()`.
+  > - **Find the "leave and come back" path first, and reproduce it before fixing.** A likely cause:
+  >   - When the map engine is not running at the stop, `saveMapLine` and `mirrorMapLine` return early. For example,
+  >     Android restarted only the recording service.
+  >   - The engine then restores its own recording at the next start.
+  >   - `MwmActivity` (the check after the map is ready, "Activity tracking drives the recorder itself") then hands it
+  >     to Organic Maps' own recorder (`startTrackRecording`), or saves it (`saveAndStopTrackRecording`).
+  >
+  >   Fix: when our recording is not active there, discard the engine's recording, and do not start or save it. When
+  >   ours is active, keep the line.
+  > - **Existing tracks:** leave tracks already saved in the users' lists alone. Users can delete them.
+  >
+  > Tests:
+  >
+  > - Unit-test whatever logic can be split out.
+  > - Test on the user's phone over Wi-Fi debugging (`adb pair` / `adb connect`), not on the emulator, with the app in
+  >   Arabic:
+  >   - stop by hand inside the app;
+  >   - stop from the notification while the app is in the background;
+  >   - the auto stop while the app is in the background, then come back;
+  >   - stop after the app's process was killed during the recording (`adb shell am kill`).
+  >
+  >   Each time: no new track in the bookmark lists or on the map, the trip in the recordings page and synced, and the
+  >   line still drawn during the next recording.
+  > - Record the steps and results in `Syria/screenshots/no-saved-tracks/TESTING.md`. Save Arabic screenshots next to
+  >   it and send them as you go.
+  > - Add a "Fixed" line to the version history in English and Arabic.
+- [ ] **3. Show a recorded trip on a map, with direction and speed** (asked after testing on the ground, December
+      2026).
+
+  Prompt:
+
+  > In the recordings page (`TrackingActivity`), tapping a recording only shows its figures in a text dialog. Show
+  > the trip on a map in a popup instead, in the same style as the trip map of the admin panel (`syria-om-api`:
+  > `admin/src/components/map/RouteMap.tsx` and `speed.ts`).
+  >
+  > - **Speed colours:** the line is drawn in the traffic colours of the speed bands: 0–10 km/h `#C1272D`, 10–30
+  >   `#E07A2E`, 30–60 `#D4A72C`, 60+ `#1E9E5A`.
+  >   - Each stretch takes the band of its average speed.
+  >   - A point's speed is the phone's own speed, or distance over time from the previous point when it has none.
+  >   - The line breaks at a pause (a new segment) and at a gap of more than 60 s.
+  > - **Direction:** arrows every 70 screen pixels along the line, pointing the way the trip went, even at every zoom.
+  > - **Start, end and legend:** start and end markers, and a speed legend in km/h.
+  > - **Tapping the line** shows the speed at the nearest point. The admin shows it on hover.
+  > - **The popup:**
+  >   - nearly full screen;
+  >   - the trip's date as its title;
+  >   - its figures: distance, total and moving time, average speed, whether it was stopped automatically, and its
+  >     sync state;
+  >   - Close, and Delete for a finished trip (as today).
+  >
+  >   It opens zoomed to the whole trip, and pinch and pan work.
+  > - **Data:** the points come from the phone (`TrackingDb`: segments and points with time and speed), so it also
+  >   works offline and for trips not synced yet. A trip with fewer than 2 points shows its figures and a short note
+  >   instead of the map.
+  > - **Suggested way:**
+  >   - Leaflet in a WebView, with Leaflet and the page bundled in the app's assets (no CDN), and the drawing code of
+  >     `RouteMap.tsx` and `speed.ts` ported to plain JavaScript, so it looks the same as the admin.
+  >   - The background is OpenStreetMap tiles when online, with their attribution and the app's name in requests.
+  >   - Offline, the coloured line and arrows still show, on a plain background.
+  >   - Organic Maps' own map would work offline, but it draws a track in one colour without arrows: drawing these
+  >     would mean changing the shared C++ renderer.
+  > - **Right to left:** Arabic text and the legend read right to left. The arrows follow the trip, not the language.
+  > - **Look:** light and dark theme, portrait and landscape.
+  >
+  > Tests:
+  >
+  > - Unit-test the speed bands, the breaks, and the speed from distance and time.
+  > - Test on the user's phone over Wi-Fi debugging, not on the emulator, with the app in Arabic:
+  >   - a real trip recorded on that phone, with slow and fast stretches and a pause;
+  >   - a trip not synced yet;
+  >   - a trip with one point;
+  >   - offline;
+  >   - dark theme and landscape.
+  > - Record the steps and results in `Syria/screenshots/trip-map/TESTING.md`. Save Arabic screenshots next to it
+  >   and send them as you go.
+  > - Add a line to the version history in English and Arabic, and a card with a screenshot on the website.
+- [ ] **4. Syria search, in the style of Google Maps.**
+
+  Prompt:
+
+  > Build a new search for Syria Organic Maps in our own code (`syria/search/`), in the style of Google Maps.
+  >
+  > - **Engine:** run it on Organic Maps' search engine (`SearchEngine` in the SDK, the C++ engine in
+  >   `libs/search`), so it keeps working offline and keeps the map data's names in every language. Copy only what
+  >   is needed from Organic Maps' screen (`search/SearchFragment`, `SearchAdapter`, `CategoriesAdapter`), and leave
+  >   that screen in the code: route point picking still needs it, and it keeps merges from Organic Maps simple.
+  > - **Where search opens today:** `MwmActivity.showSearch` and the search button of the bottom menu. Organic Maps'
+  >   screen should only show for route point picking.
+  > - **Build it in steps, each one usable on its own:**
+  >   1. the box, the categories and the new screen;
+  >   2. understanding the query;
+  >   3. regular expressions and the filters.
+  >
+  > The box on the map:
+  >
+  > - A wide, rounded search box across the top of the map, always shown on the map screen, with the hint «ابحث
+  >   هنا» / "Search here", and a microphone and a clear button at its end.
+  > - The microphone uses Android's speech recognition, Arabic first. Hide it when the phone has none (some Huawei
+  >   phones). Say in the privacy policy that the phone's speech service, often Google's, may receive the voice.
+  > - Tapping the box opens the search screen.
+  > - The buttons now at the top (north button, connection light, recording light, `SyriaMapButtons`) move below the
+  >   box and the categories.
+  > - Hide the box during navigation and in picture-in-picture.
+  >
+  > Categories:
+  >
+  > - A row of chips under the box, scrolling sideways, with an icon and a name. The ones most used in Syria come
+  >   first: fuel, bakery, pharmacy, hospital, restaurant, ATM and money exchange, mosque, hotel, car repair. Check
+  >   each type exists in `data/categories.txt` and has its Arabic name.
+  > - The last chip, «المزيد» / "More", opens the full grid of categories (`DisplayedCategories`).
+  > - Tapping a chip searches that category around the map view at once: pins on the map and the list in the bottom
+  >   sheet.
+  > - The full grid also shows in the search screen while the box is empty.
+  >
+  > The search screen:
+  >
+  > - Full screen, with the box at the top and a back arrow.
+  > - **While the box is empty:** recent searches (`SearchRecents`, each one removable), then the category grid.
+  > - **While typing,** results come as you type, from three sources:
+  >   - the map (the engine's results);
+  >   - places in the user's lists (search in bookmarks);
+  >   - recent searches.
+  > - **Each result row:** its icon, name, type, address, distance and direction from the user, and "open now" when
+  >   the map has opening hours.
+  > - **The search key or "Show on map"** shows all the results on the map.
+  >
+  > Results on the map:
+  >
+  > - **Pins and bottom sheet:** pins for the results, and a bottom sheet with the list. It can be dragged down to a
+  >   bar, to half the screen, or to full screen.
+  > - **"Search this area":** a button that shows after the map is moved, and searches the new view.
+  > - **Filter chips over the list:**
+  >   - open now;
+  >   - nearest first;
+  >   - within 1, 5 or 20 km.
+  > - **Tapping a result** opens the place page that exists today.
+  >
+  > Understanding the query:
+  >
+  > Use regular expressions in a small Kotlin parser that runs before the engine, as plain functions so it can be
+  > unit-tested.
+  >
+  > - **Arabic spellings:** first check what the engine already folds (`libs/indexer/search_string_utils.cpp`,
+  >   `libs/base/normalize_unicode.cpp`), then add only what is missing:
+  >   - أ إ آ ٱ → ا;
+  >   - ة and ه at the end of a word;
+  >   - ى and ي;
+  >   - ؤ and ئ;
+  >   - harakat and tatweel (ـ);
+  >   - Arabic-Indic digits → 0–9;
+  >   - an optional ال.
+  >
+  >   What has to match inside the map index belongs in the C++ engine, with tests in `indexer_tests`, because it
+  >   changes search in every language.
+  > - **Common abbreviations:** a small table, for example «ش.» = شارع and «د.» = دكتور.
+  > - **Coordinates and links** go straight to the point:
+  >   - "33.51, 36.29", with Arabic digits and the Arabic comma «،»;
+  >   - degrees, minutes and seconds with N/E or ش/ق;
+  >   - plus codes;
+  >   - `geo:` links, and links from Google Maps, OpenStreetMap and our own shared links.
+  >
+  >   The engine and the link parser already read some of these: reuse them and add the missing ones.
+  > - **Near a place:** «صيدلية قرب ساحة الأمويين», «بالقرب من», «جنب» and "near": find the place first, then
+  >   search the category around it.
+  > - **In a city:** «مطاعم في حلب»: the category inside that city.
+  > - **Open now and distance:** «مفتوح الآن» / "open now" and «ضمن 2 كم» / "within 2 km" become the filters above.
+  > - **Phone numbers:** a number finds the places with that phone.
+  > - **Regular expressions for advanced users:** a query between slashes, such as `/^مطعم.*(الشام|دمشق)$/`, is a
+  >   real regular expression.
+  >   - It filters the names of the places around the map view and of the user's saved places. The engine's index
+  >     cannot be searched with a regular expression.
+  >   - Limit its length and run time, off the main thread, so a bad pattern cannot freeze the app.
+  >   - A pattern that does not compile shows a short error.
+  > - **Debug commands:** keep `?dark`, `?debug-info` and the others (`HiddenCommand`) working.
+  >
+  > Keep:
+  >
+  > - The `SearchLogger` calls (query, number of results, chosen result), under the same consent rules.
+  > - Searches opened from links of other apps (`showSearch(query, locale, isSearchOnMap)`).
+  > - Route point picking: keep Organic Maps' screen there, and move it to the new search in a later step.
+  >
+  > Look and speed:
+  >
+  > - Arabic and right to left first: the chips start from the right, and the microphone sits on the left.
+  > - Light and dark theme, portrait and landscape. In landscape the box is narrower and does not cover the side
+  >   buttons.
+  > - Material 3 and the app's colours.
+  > - Typing stays smooth:
+  >   - wait about 250 ms after the last key;
+  >   - cancel the previous search (`cancelInteractiveSearch`);
+  >   - keep the parser to a few milliseconds.
+  >
+  > Tests:
+  >
+  > - **Unit tests for the parser:** every rule, with Arabic and English examples, Arabic digits, a regular
+  >   expression that does not compile, and a slow one.
+  > - **On the user's phone over Wi-Fi debugging,** not on the emulator, with the app in Arabic:
+  >   - real queries: names in different spellings, «صيدلية قرب …», coordinates in several formats, a shared link,
+  >     a regular expression;
+  >   - offline;
+  >   - the chips and the bottom sheet;
+  >   - picking a route point;
+  >   - the microphone;
+  >   - dark theme and landscape.
+  >
+  >   Run the same queries in the old search first. Note any that now give worse results.
+  > - Record the steps and results in `Syria/screenshots/syria-search/TESTING.md`. Save Arabic screenshots next to
+  >   it and send them as you go.
+  > - Add a line to the version history in English and Arabic, and a card with a screenshot on the website.
+- [ ] **5. Let users remove an old device from "Send to my devices".** A reinstalled or replaced phone signs in as a new
+      device, and the old one stays in the list. Add `DELETE /me/devices/:id` and a remove action in the device
+      picker, or hide devices not seen for some months.
 
 ## Ideas
 

@@ -6,6 +6,14 @@
   ],
   "versions": [
     {
+      "en": [
+        "Fixed: a recorded trip was also saved as a track in your lists and stayed on the map after it stopped; now it is kept only in the recordings page"
+      ],
+      "ar": [
+        "إصلاح: كانت الرحلة المسجّلة تُحفظ أيضاً كمسار في قوائمك وتبقى على الخريطة بعد إيقافها؛ صارت تُحفظ في صفحة التسجيلات فقط"
+      ]
+    },
+    {
       "version": "2026.12.04-2",
       "en": [
         "Send a place to your other devices signed in with the same phone number: tap the phone button next to share, see your devices with their last upload, and pick one",

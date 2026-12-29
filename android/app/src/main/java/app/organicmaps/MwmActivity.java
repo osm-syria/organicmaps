@@ -72,7 +72,7 @@ import app.organicmaps.syria.SyriaPrefs;
 import app.organicmaps.syria.VoicePrompt;
 import app.organicmaps.syria.account.ConsentActivity;
 import app.organicmaps.syria.account.LoginActivity;
-import app.organicmaps.syria.tracking.ActivityTrackingService;
+import app.organicmaps.syria.tracking.MapLine;
 import app.organicmaps.syria.tracking.TrackingActivity;
 import app.organicmaps.syria.update.AppUpdates;
 import app.organicmaps.maplayer.MapButtonsController;
@@ -259,9 +259,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       mSearchPageViewModel.setSearchEnabled(true, restored);
     }
 
-    // Activity tracking drives the recorder itself; the stock recording UI must not take it over.
-    if (TrackRecorder.nativeIsTrackRecordingEnabled() && !ActivityTrackingService.isActive()
-        && !startTrackRecording())
+    // The line of our trip recording must not be taken over by the stock recording UI, nor saved as a track.
+    if (!MapLine.atAppStart(this) && TrackRecorder.nativeIsTrackRecordingEnabled() && !startTrackRecording())
     {
       // The user has revoked location permissions in the system settings, causing the app to
       // restart while recording was active. Save the recorded data and stop the recording.
