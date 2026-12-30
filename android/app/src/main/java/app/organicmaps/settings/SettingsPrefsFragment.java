@@ -214,6 +214,12 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
 
   private void initSyriaPrefsCallbacks()
   {
+    final TwoStatePreference searchPref = getPreference(getString(R.string.pref_syria_advanced_search));
+    searchPref.setChecked(SyriaPrefs.isAdvancedSearch(requireContext()));
+    searchPref.setOnPreferenceChangeListener((preference, newValue) -> {
+      SyriaPrefs.setAdvancedSearch(requireContext(), (Boolean) newValue);
+      return true;
+    });
     final TwoStatePreference logPref = getPreference(getString(R.string.pref_syria_log_map_updates));
     logPref.setChecked(SyriaPrefs.isLogMapUpdates(requireContext()));
     logPref.setOnPreferenceChangeListener((preference, newValue) -> {

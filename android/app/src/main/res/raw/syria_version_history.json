@@ -6,6 +6,22 @@
   ],
   "versions": [
     {
+      "en": [
+        "New search, in the style of Google Maps: a wide box at the top of the map with a microphone, and chips for fuel, bakery, pharmacy, hospital, restaurants, ATM, money exchange, mosque, hotel and car repair",
+        "Results come as you type, from the map, your lists and your recent searches, with the distance and direction; Show on map puts them in a sheet you can drag, with filters for open now, nearest first and within 1, 5 or 20 km, and Search this area after the map moves",
+        "The search understands «صيدلية قرب ساحة الأمويين», «مطاعم في حلب», «مفتوح الآن», «ضمن 2 كم», coordinates with Arabic digits, shared links, and patterns between slashes such as /^مطعم.*الشام$/",
+        "Results outside Syria are marked with a red Outside Syria badge, in the list and on the place page, and come after those in Syria",
+        "Settings > Advanced search turns it off to go back to the classic search button"
+      ],
+      "ar": [
+        "بحث جديد على طريقة خرائط Google: مربع عريض أعلى الخريطة مع ميكروفون، وأزرار للوقود والمخبز والصيدلية والمستشفى والمطاعم والصراف الآلي والصرافة والمسجد والفندق وتصليح السيارات",
+        "تظهر النتائج أثناء الكتابة من الخريطة وقوائمك وعمليات البحث الأخيرة، مع المسافة والاتجاه؛ و«عرض على الخريطة» يضعها في لوحة يمكن سحبها، مع فلاتر: مفتوح الآن، الأقرب أولاً، وضمن 1 أو 5 أو 20 كم، وزر «ابحث في هذه المنطقة» بعد تحريك الخريطة",
+        "يفهم البحث «صيدلية قرب ساحة الأمويين» و«مطاعم في حلب» و«مفتوح الآن» و«ضمن 2 كم» والإحداثيات بالأرقام العربية والروابط المشتركة، والأنماط بين خطين مائلين مثل /^مطعم.*الشام$/",
+        "النتائج خارج سوريا عليها شارة حمراء «خارج سوريا» في القائمة وفي صفحة المكان، وتأتي بعد النتائج داخل سوريا",
+        "الإعدادات > البحث المتقدم: يمكن إيقافه للعودة إلى زر البحث الكلاسيكي"
+      ]
+    },
+    {
       "version": "2026.12.30-2",
       "en": [
         "Tap a recorded trip to see it on a map: the line is coloured by speed with arrows for the direction, and tapping it shows the speed and time at that point; the window also shows the distance, average speed and times, and can delete a stopped trip",

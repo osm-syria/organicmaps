@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A recent search, a suggestion or "Show on map" in the Syria search list. -->
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:background="?attr/selectableItemBackground"
+  android:gravity="center_vertical"
+  android:minHeight="52dp"
+  android:orientation="horizontal"
+  android:paddingStart="@dimen/margin_base">
+
+  <ImageView
+    android:id="@+id/syria_text_icon"
+    android:layout_width="24dp"
+    android:layout_height="24dp"
+    android:importantForAccessibility="no"
+    app:tint="?attr/iconTint"
+    tools:src="@drawable/ic_search_recent" />
+
+  <TextView
+    android:id="@+id/syria_text"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/margin_base"
+    android:layout_marginEnd="@dimen/margin_base"
+    android:layout_weight="1"
+    android:ellipsize="end"
+    android:singleLine="true"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/MwmTextAppearance.Body1"
+    tools:text="صيدلية" />
+
+  <ImageButton
+    android:id="@+id/syria_text_remove"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/syria_search_remove_recent"
+    android:src="@drawable/ic_syria_search_close"
+    android:visibility="gone"
+    app:tint="?attr/iconTint"
+    tools:visibility="visible" />
+</LinearLayout>

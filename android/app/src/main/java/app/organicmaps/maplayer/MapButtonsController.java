@@ -35,6 +35,7 @@ import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.search.SearchPageViewModel;
 import app.organicmaps.syria.SyriaMapButtons;
+import app.organicmaps.syria.SyriaPrefs;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
@@ -64,6 +65,8 @@ public class MapButtonsController extends Fragment
   @Nullable
   private MyPositionButton mNavMyPosition;
   private SearchWheel mSearchWheel;
+  // The last visibility asked for the search button, to apply again when the advanced search setting changes.
+  private boolean mSearchButtonShown = true;
   private BadgeDrawable mBadgeDrawable;
   // Map updates can show up while the map is open (MapManager.nativeCheckForUpdates).
   private int mStorageSlot = 0;
@@ -227,7 +230,15 @@ public class MapButtonsController extends Fragment
       if (mNavMyPosition != null)
         mNavMyPosition.showButton(show);
       break;
-    case search: mSearchWheel.show(show);
+    case search:
+    {
+      mSearchButtonShown = show;
+      // Syria: the advanced search has its box on the map instead; navigation keeps the button.
+      final boolean visible = show && !(SyriaPrefs.isAdvancedSearch(buttonView.getContext()) && !isInNavigationMode());
+      mSearchWheel.show(visible);
+      UiUtils.showIf(visible, buttonView);
+      break;
+    }
     case bookmarks:
     case menu: UiUtils.showIf(show, buttonView); break;
     case trackRecordingStatus:
@@ -490,6 +501,8 @@ public class MapButtonsController extends Fragment
         view, WindowInsetUtils.PaddingInsetsListener.allSides(WindowInsetsCompat.Type.systemBars()
                                                               | WindowInsetsCompat.Type.displayCutout()));
     SyriaMapButtons.bind(getViewLifecycleOwner(), view);
+    SyriaPrefs.advancedSearch(requireContext())
+        .observe(getViewLifecycleOwner(), enabled -> showButton(mSearchButtonShown, MapButtons.search));
   }
 
   @Override

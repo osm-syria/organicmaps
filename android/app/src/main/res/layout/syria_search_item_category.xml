@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A cell of the category grid in the Syria search. -->
+<TextView
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:background="?attr/selectableItemBackground"
+  android:drawablePadding="@dimen/margin_quarter"
+  android:ellipsize="end"
+  android:gravity="center_horizontal"
+  android:maxLines="2"
+  android:minHeight="88dp"
+  android:paddingHorizontal="@dimen/margin_quarter"
+  android:paddingTop="@dimen/margin_half"
+  android:textAppearance="@style/MwmTextAppearance.Body4"
+  tools:drawableTop="@drawable/ic_category_fuel"
+  tools:text="وقود" />

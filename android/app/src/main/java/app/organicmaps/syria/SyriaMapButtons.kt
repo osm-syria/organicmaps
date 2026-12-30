@@ -18,8 +18,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import app.organicmaps.MwmActivity
 import app.organicmaps.R
 import app.organicmaps.syria.account.LoginActivity
+import app.organicmaps.syria.search.SyriaSearchBar
 import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.LiveLocationService
 import app.organicmaps.syria.tracking.TrackingActivity
@@ -51,10 +53,25 @@ object SyriaMapButtons {
         }
         val activity = frame.context.findActivity()
         frame.findViewById<View>(R.id.syria_live_indicator)?.let { live ->
-            LiveLocationService.running().observe(owner) { live.visibility = if (it == true) View.VISIBLE else View.GONE }
+            LiveLocationService.running().observe(owner) {
+                live.visibility = if (it ==
+                    true
+                ) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
+            }
             live.setOnClickListener {
                 val context = it.context
-                val screen = if (SyriaPrefs.isLoggedIn(context)) TrackingActivity::class.java else LoginActivity::class.java
+                val screen = if (SyriaPrefs.isLoggedIn(
+                        context,
+                    )
+                ) {
+                    TrackingActivity::class.java
+                } else {
+                    LoginActivity::class.java
+                }
                 context.startActivity(Intent(context, screen))
             }
         }
@@ -68,6 +85,8 @@ object SyriaMapButtons {
             SyriaStatus.online().observe(owner) { renderOnline(icon, it == true) }
         }
         frame.findViewById<View>(R.id.help_button)?.let { bindUpdateDot(owner, it) }
+        val search = (activity as? MwmActivity)?.syriaSearch
+        if (search != null) SyriaSearchBar.attach(owner, frame, activity, search)
     }
 
     /** A dot on the logo button, which opens About, while a newer app version waits to be looked at. */
@@ -103,9 +122,11 @@ object SyriaMapButtons {
     fun placeBelowTopPanel(frame: View?, margin: Int, statusButton: View?) {
         val stack = frame?.findViewById<View>(R.id.syria_buttons_stack) ?: return
         val params = stack.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val defaultTop = frame.resources.getDimensionPixelSize(R.dimen.syria_buttons_top)
         // Organic Maps' own recording status button sits at that margin when it is shown.
         val status = statusButton?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0
+        // Right below the search box and its chips when they are shown, and the status button.
+        val bar = SyriaSearchBar.offset(frame)
+        val defaultTop = if (bar > 0) bar + status else frame.resources.getDimensionPixelSize(R.dimen.syria_buttons_top)
         val top = if (margin < 0) defaultTop else maxOf(defaultTop, margin + status)
         if (params.topMargin == top) return
         params.topMargin = top

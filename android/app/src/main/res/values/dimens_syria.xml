@@ -4,4 +4,11 @@
   <dimen name="syria_buttons_top">@dimen/action_bar_extended_height</dimen>
   <!-- Picture-in-picture while driving (DrivingPip): the map keeps this much at the bottom for the time left. -->
   <dimen name="syria_pip_map_bottom_offset">40dp</dimen>
+  <!-- Syria search box (syria_search_bar, syria_search_screen). -->
+  <dimen name="syria_search_box_height">48dp</dimen>
+  <dimen name="syria_search_box_radius">24dp</dimen>
+  <!-- In landscape the box is narrower and centred, so it does not cover the side buttons. -->
+  <dimen name="syria_search_bar_width">0dp</dimen>
+  <!-- The results sheet dragged down to a bar: its title and filters still show. -->
+  <dimen name="syria_search_sheet_peek">112dp</dimen>
 </resources>

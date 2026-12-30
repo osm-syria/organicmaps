@@ -72,6 +72,7 @@ import app.organicmaps.syria.SyriaPrefs;
 import app.organicmaps.syria.VoicePrompt;
 import app.organicmaps.syria.account.ConsentActivity;
 import app.organicmaps.syria.account.LoginActivity;
+import app.organicmaps.syria.search.SyriaSearchScreen;
 import app.organicmaps.syria.tracking.MapLine;
 import app.organicmaps.syria.tracking.TrackingActivity;
 import app.organicmaps.syria.update.AppUpdates;
@@ -186,6 +187,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private RoutingPlanViewModel mRoutingPlanViewModel;
   private PlacePageViewModel mPlacePageViewModel;
   private SearchPageViewModel mSearchPageViewModel;
+  @Nullable
+  private SyriaSearchScreen mSyriaSearch;
   private MapButtonsViewModel mMapButtonsViewModel;
   private MapButtonsController.LayoutMode mPreviousMapLayoutMode;
 
@@ -430,7 +433,31 @@ public class MwmActivity extends BaseMwmFragmentActivity
       runViewportOnlySearch(query, locale);
       return;
     }
+    // Syria: our own search, except for picking a route point and during navigation, which keep Organic Maps' one.
+    final RoutingController routing = RoutingController.get();
+    if (mSyriaSearch != null && SyriaPrefs.isAdvancedSearch(this) && !routing.isWaitingPoiPick()
+        && !routing.isNavigating())
+    {
+      mSyriaSearch.open(query, locale);
+      return;
+    }
+    showOrganicMapsSearch(query, locale);
+  }
+
+  public void showOrganicMapsSearch(@NonNull String query)
+  {
+    showOrganicMapsSearch(query, null);
+  }
+
+  private void showOrganicMapsSearch(@NonNull String query, @Nullable String locale)
+  {
     mSearchPageViewModel.setSearchEnabled(true, new SearchRequest(query, locale));
+  }
+
+  @Nullable
+  public SyriaSearchScreen getSyriaSearch()
+  {
+    return mSyriaSearch;
   }
 
   private void runViewportOnlySearch(@NonNull String query, @Nullable String locale)
@@ -581,6 +608,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mPlacePageViewModel = new ViewModelProvider(this).get(PlacePageViewModel.class);
     mSearchPageViewModel = new ViewModelProvider(this).get(SearchPageViewModel.class);
     mMapButtonsViewModel = new ViewModelProvider(this).get(MapButtonsViewModel.class);
+    // Before the map buttons, which put its box on the map.
+    mSyriaSearch = new SyriaSearchScreen(this, this::showOrganicMapsSearch);
     TrackRecordingService.isRecording().observe(this, recording -> {
       // Recording can also be started from the widget or stopped from the notification.
       final boolean uiShown = Boolean.TRUE.equals(mMapButtonsViewModel.getTrackRecorderState().getValue());
@@ -1221,7 +1250,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     final RoutingController routingController = RoutingController.get();
     return (closeBottomSheet(MAIN_MENU_ID) || closeBottomSheet(LAYERS_MENU_ID) || collapseNavMenu() || closePlacePage()
-            || closePositionChooser() || closeSearchFragment() || routingController.resetToPlanningStateIfNavigating()
+            || closePositionChooser() || closeSearchFragment()
+            || (mSyriaSearch != null && mSyriaSearch.onBackPressed()) || routingController.resetToPlanningStateIfNavigating()
             || routingController.cancel());
   }
 

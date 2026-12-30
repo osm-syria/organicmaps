@@ -65,6 +65,7 @@ import app.organicmaps.sdk.util.concurrency.UiThread;
 import app.organicmaps.sdk.widget.placepage.CoordinatesFormatEntry;
 import app.organicmaps.sdk.widget.placepage.RouteInfo;
 import app.organicmaps.syria.places.SendToDevices;
+import app.organicmaps.syria.search.OutsideSyria;
 import app.organicmaps.util.SharingUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
@@ -111,6 +112,7 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
   private TextView mTvTitle;
   private ImageView mIvTitleChevron;
   private TextView mTvSecondaryTitle;
+  private TextView mOutsideSyriaBadge;
   private TextView mTvSubtitle;
   private ArrowView mAvDirection;
   private TextView mTvDistance;
@@ -286,6 +288,7 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
     mIvTitleChevron = mPreview.findViewById(R.id.iv__title_chevron);
     mIvTitleChevron.setOnClickListener(this);
     mTvSecondaryTitle = mPreview.findViewById(R.id.tv__secondary_title);
+    mOutsideSyriaBadge = mPreview.findViewById(R.id.syria_outside_badge);
     mTvSecondaryTitle.setOnLongClickListener(this);
     mTvSecondaryTitle.setOnClickListener(this);
     mToolbar = mFrame.findViewById(R.id.toolbar);
@@ -540,6 +543,11 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
       mToolbar.setTitle(mMapObject.getTitle());
     setTextAndColorizeSubtitle();
     UiUtils.setTextAndHideIfEmpty(mTvAddress, mMapObject.getAddress());
+    // Syria: a place of the same name in a neighbouring country must not pass for the one in Syria.
+    if (mMapObject.isMyPosition() || mMapObject.isTrack() || mMapObject.isTrackRecording())
+      UiUtils.hide(mOutsideSyriaBadge);
+    else
+      OutsideSyria.bindBadge(mOutsideSyriaBadge, mMapObject.getLat(), mMapObject.getLon());
 
     refreshCategoryPreview();
 

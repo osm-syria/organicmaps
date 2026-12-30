@@ -24,6 +24,7 @@ object SyriaPrefs {
     private const val KEY_PHONE = "phone"
     private const val KEY_NAME = "display_name"
     private const val KEY_LOG_MAP_UPDATES = "log_map_updates"
+    private const val KEY_ADVANCED_SEARCH = "advanced_search"
     private const val KEY_LOCALE_APPLIED = "default_locale_applied"
     private const val KEY_LAST_SYNC = "last_sync_at"
     private const val KEY_LAST_SYNC_FAILED = "last_sync_failed"
@@ -49,6 +50,7 @@ object SyriaPrefs {
     private const val DEVICE_SECRET_BYTES = 32
 
     private val loggedIn = MutableLiveData<Boolean>()
+    private val advancedSearch = MutableLiveData<Boolean>()
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -170,6 +172,23 @@ object SyriaPrefs {
             .remove(KEY_LAST_SYNC_RESULT_AT)
             .remove(KEY_LISTS_SYNCED_AT)
             .commit()
+    }
+
+    /** The Syria search (box on the map) instead of Organic Maps' search button and screen. On by default. */
+    @JvmStatic
+    fun isAdvancedSearch(context: Context): Boolean = prefs(context).getBoolean(KEY_ADVANCED_SEARCH, true)
+
+    @JvmStatic
+    fun setAdvancedSearch(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ADVANCED_SEARCH, enabled).apply()
+        advancedSearch.value = enabled
+    }
+
+    /** [isAdvancedSearch], for the map screen to follow a change made in the settings. */
+    @JvmStatic
+    fun advancedSearch(context: Context): LiveData<Boolean> {
+        if (advancedSearch.value == null) advancedSearch.value = isAdvancedSearch(context)
+        return advancedSearch
     }
 
     @JvmStatic

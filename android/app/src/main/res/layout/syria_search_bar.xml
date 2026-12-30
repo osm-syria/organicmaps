@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Syria search box and category chips across the top of the map (SyriaSearchBar). -->
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/syria_search_bar"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical">
+
+  <com.google.android.material.card.MaterialCardView
+    android:id="@+id/syria_search_box"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/syria_search_box_height"
+    android:layout_marginHorizontal="@dimen/margin_half"
+    android:layout_marginTop="@dimen/margin_half"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/bg_cards"
+    app:cardCornerRadius="@dimen/syria_search_box_radius"
+    app:cardElevation="4dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="@dimen/margin_base">
+
+      <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_search"
+        app:tint="@color/syria_brand_teal" />
+
+      <TextView
+        android:id="@+id/syria_search_box_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_base"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:hint="@string/syria_search_hint"
+        android:singleLine="true"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/MwmTextAppearance.Body1" />
+
+      <ImageButton
+        android:id="@+id/syria_search_box_mic"
+        android:layout_width="@dimen/syria_search_box_height"
+        android:layout_height="@dimen/syria_search_box_height"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/syria_search_voice"
+        android:src="@drawable/ic_syria_search_mic"
+        app:tint="?attr/iconTint" />
+    </LinearLayout>
+  </com.google.android.material.card.MaterialCardView>
+
+  <HorizontalScrollView
+    android:id="@+id/syria_search_chips_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/margin_half"
+    android:scrollbars="none">
+
+    <com.google.android.material.chip.ChipGroup
+      android:id="@+id/syria_search_chips"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:chipSpacingHorizontal="@dimen/margin_half"
+      app:singleLine="true" />
+  </HorizontalScrollView>
+</LinearLayout>

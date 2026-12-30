@@ -102,6 +102,26 @@
         tools:background="#300000F0"
         tools:text="Subtitle, very very very very very very very long" />
 
+      <!-- Syria: places outside the app's Syria border (OutsideSyria). -->
+      <TextView
+        android:id="@+id/syria_outside_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_quarter"
+        android:background="@drawable/syria_outside_badge_bg"
+        android:drawablePadding="@dimen/margin_quarter"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:text="@string/syria_search_outside"
+        android:textAppearance="@style/MwmTextAppearance.Body4"
+        android:textColor="@color/syria_outside_red"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_syria_search_flag"
+        app:drawableTint="@color/syria_outside_red"
+        tools:visibility="visible" />
+
       <TextView
         android:id="@+id/tv__address"
         android:textAlignment="viewStart"

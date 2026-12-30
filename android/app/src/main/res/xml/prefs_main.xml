@@ -42,6 +42,14 @@
       android:persistent="false"
       android:order="2" />
     <SwitchPreferenceCompat
+      android:key="@string/pref_syria_advanced_search"
+      android:title="@string/syria_pref_advanced_search"
+      android:summary="@string/syria_pref_advanced_search_summary"
+      app:singleLineTitle="false"
+      android:persistent="false"
+      android:defaultValue="true"
+      android:order="3" />
+    <SwitchPreferenceCompat
       android:key="@string/pref_syria_log_map_updates"
       android:title="@string/syria_pref_log_map_updates"
       android:summary="@string/syria_pref_log_map_updates_summary"
