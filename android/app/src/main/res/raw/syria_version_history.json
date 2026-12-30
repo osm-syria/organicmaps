@@ -6,6 +6,7 @@
   ],
   "versions": [
     {
+      "version": "2026.12.30-2",
       "en": [
         "Tap a recorded trip to see it on a map: the line is coloured by speed with arrows for the direction, and tapping it shows the speed and time at that point; the window also shows the distance, average speed and times, and can delete a stopped trip",
         "When a new map of Syria is out, the map shows its date and size once, with an Update button. It no longer downloads by itself when the app starts",

@@ -83,6 +83,22 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   >   - within 1, 5 or 20 km.
   > - **Tapping a result** opens the place page that exists today.
   >
+  > Results outside Syria:
+  >
+  > - **A red flag on every result outside Syria:** a red badge with a flag icon and «خارج سوريا» / "Outside Syria"
+  >   on the result row, a red pin on the map, and the same badge on the place page it opens. Users must not think a
+  >   town of the same name in Lebanon, Turkey or Iraq is the one in Syria.
+  > - **Inside or outside:** check the point against the app's Syria border (`MapManager.nativeFindCountry`, which
+  >   reads `data/packed_polygons.bin`, Syria only: it gives `Syria` inside and nothing outside). Do it once per
+  >   result, off the main thread, and cache it, so typing stays smooth.
+  > - **Where they come from:** only the World map covers other countries (cities, countries, seas), but also
+  >   coordinates, shared links and the user's saved places can be outside. All of them get the flag.
+  > - **Order:** results in Syria come first; results outside follow, under a small heading «خارج سوريا».
+  > - **Near the border:** check places right on the border (the Lebanese and Turkish borders, Al-Tanf, the
+  >   Golan) follow the app's map border, and show the user the border cases before deciding anything there.
+  > - Light and dark theme: the red must stay readable on both, and the flag must not rely on colour alone (icon and
+  >   text).
+  >
   > Understanding the query:
   >
   > Use regular expressions in a small Kotlin parser that runs before the engine, as plain functions so it can be
@@ -147,6 +163,8 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   >     a regular expression;
   >   - offline;
   >   - the chips and the bottom sheet;
+  >   - results outside Syria: a city name that exists in a neighbouring country too, a capital such as «بيروت»,
+  >     coordinates and a shared link outside Syria, a saved place abroad, and places right on the border;
   >   - picking a route point;
   >   - the microphone;
   >   - dark theme and landscape.
@@ -464,6 +482,43 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   > each target from the list, one sent at night (waits until 08:00), one expired, a phone with notifications off,
   > and the counts in the panel. Record them in `Syria/screenshots/admin-notifications/TESTING.md`, with screenshots
   > of the panel and the phone. Add a version history line in English and Arabic.
+- [ ] **12. Devices with the app, and how many have the latest version, on the dashboard.**
+
+  Prompt:
+
+  > On the admin panel's overview page (`syria-om-api/admin/src/pages/Overview.tsx`), replace the "Devices" number
+  > with a card that shows how many devices have the app and how many of them have the latest version.
+  >
+  > Start by checking what the server knows today, and say it in the card's hint:
+  >
+  > - `devices` has one row per install that signed in (phone, Telegram, PIN) or records anonymously. Its
+  >   `app_version` is saved at sign-in; `sync_batches.app_version` has the version of every sync. Use the newer of
+  >   the two, so a device that updated the app without signing in again is counted on its new version.
+  > - Installs that never signed in are not known to the server at all. Show them as "not counted" rather than
+  >   guessing. Optionally, propose (do not build without the user's yes) an anonymous daily "hello" from the
+  >   app with only a random install id, the app version and the build (Play, APK, Huawei), so they can be
+  >   counted too. It would need a line in the privacy policy and the Play data safety form.
+  >
+  > The card:
+  >
+  > - **Devices with the app:** devices seen in the last 30 days (`last_seen_at` or their last sync), with the
+  >   total ever registered in small text. Do not count devices of deleted accounts.
+  > - **On the latest version:** "N of M (P%)", with a progress bar. The latest version is the one in
+  >   `apps/version.json` on the website (the same file the app reads), per build: Google and Huawei have
+  >   different version codes. Compare version names (`2026.12.30-1`), not codes.
+  > - **Versions in use:** the top versions with their device counts (for example "2026.12.30-1: 12,
+  >   2026.12.04-2: 30, older: 5"), and a link to the devices list filtered by version.
+  > - Arabic and English, light and dark, like the other cards. Numbers in the locale's digits.
+  >
+  > Also add a filter by app version to the devices list, so an admin can see who is still on an old version
+  > (links with item 11, notifications to "app older than").
+  >
+  > API: one endpoint (`GET /admin/devices/versions` or added to `/admin/stats`), with tests for the counting
+  > rules: 30 days, deleted accounts, the newer of the two versions, a device with no version.
+  >
+  > Tests on the local Docker API with seeded devices on several versions and builds, then on the VPS data
+  > (read-only). Record them in `Syria/screenshots/admin-devices-versions/TESTING.md`, with screenshots of the card
+  > in Arabic and English.
 
 ## Ideas
 
