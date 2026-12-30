@@ -35,6 +35,7 @@ import app.organicmaps.intent.Factory;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.downloader.CountryItem;
 import app.organicmaps.sdk.downloader.MapManager;
+import app.organicmaps.sdk.downloader.UpdateInfo;
 import app.organicmaps.sdk.location.LocationListener;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.ConnectionState;
@@ -373,10 +374,17 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
     }
   }
 
-  /** Syria is the home region: it is queued after the World maps without waiting for a location fix. */
+  /**
+   * Syria is the home region: it is queued after the World maps without waiting for a location fix.
+   * A newer version of a Syria map already on disk is left to the map notice and "Update all", which ask before
+   * using mobile data: this screen opens on every cold start.
+   */
   private void presetSyriaDownload()
   {
     if (MapManager.nativeGetStatus(SYRIA_COUNTRY_ID) == CountryItem.STATUS_DONE)
+      return;
+    final UpdateInfo update = MapManager.nativeGetUpdateInfo(SYRIA_COUNTRY_ID);
+    if (update != null && update.filesCount > 0)
       return;
     mCurrentCountry = SYRIA_COUNTRY_ID;
     mChbDownloadCountry.setChecked(true);

@@ -49,6 +49,10 @@ object SyriaServer {
     val appHistoryUrl: String
         get() = appsUrl() + "version_history.json"
 
+    /** The newest map data version we publish, for [app.organicmaps.syria.update.MapUpdateNotice]. */
+    val mapsDataVersionUrl: String
+        get() = mapsUrl() + "data_version.json"
+
     private fun appsUrl(): String =
         (if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_WEBSITE_URL) + "apps/"
 

@@ -210,6 +210,8 @@
   <string name="syria_update_message">الإصدار %s من التطبيق جاهز. ستبقى خرائطك وتسجيلاتك وإعداداتك كما هي.</string>
   <string name="syria_update_download">تنزيل</string>
   <string name="syria_update_later">لاحقاً</string>
+  <string name="syria_map_update_message">صدرت خريطة جديدة لسوريا: %1$s، بحجم %2$s.</string>
+  <string name="syria_map_update_button">تحديث</string>
   <string name="syria_update_downloaded_title">تم تنزيل التحديث</string>
   <string name="syria_update_downloaded_message">أعد تشغيل التطبيق لإكمال تثبيت الإصدار الجديد.</string>
   <string name="syria_update_restart">إعادة التشغيل</string>

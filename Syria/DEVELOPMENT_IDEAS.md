@@ -22,94 +22,6 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
         an app installed from Play to update itself any other way, so a Play install should then just wait.
   - [ ] Once installed from Play: the dot on the logo button and the highlight in About come from Play, and
         "Download and update" starts Play's update (`PlayInAppUpdate.startUpdate`). Not tried yet.
-- [ ] **2. Fix: stop saving recorded trips as tracks on the map** (found while testing on the ground, December 2026).
-
-  Prompt:
-
-  > When a user records a trip, leaves the app, and comes back after the recording stopped (stopped by hand or by
-  > the 10-minute auto stop), the route is saved as a track in the bookmark lists and stays on the map. Stop saving
-  > it. The trip is already kept in the recordings page, and a saved track also goes up with the lists kept on the
-  > server.
-  >
-  > - **Keep:** the line drawn on the map while recording (`ActivityTrackingService.mirrorMapLine`).
-  > - **Every stop discards the line:** `ActivityTrackingService.saveMapLine` saves it with
-  >   `TrackRecorder.saveAndStop()`. Replace it with `TrackRecorder.nativeDiscardTrackRecording()`.
-  > - **Find the "leave and come back" path first, and reproduce it before fixing.** A likely cause:
-  >   - When the map engine is not running at the stop, `saveMapLine` and `mirrorMapLine` return early. For example,
-  >     Android restarted only the recording service.
-  >   - The engine then restores its own recording at the next start.
-  >   - `MwmActivity` (the check after the map is ready, "Activity tracking drives the recorder itself") then hands it
-  >     to Organic Maps' own recorder (`startTrackRecording`), or saves it (`saveAndStopTrackRecording`).
-  >
-  >   Fix: when our recording is not active there, discard the engine's recording, and do not start or save it. When
-  >   ours is active, keep the line.
-  > - **Existing tracks:** leave tracks already saved in the users' lists alone. Users can delete them.
-  >
-  > Tests:
-  >
-  > - Unit-test whatever logic can be split out.
-  > - Test on the user's phone over Wi-Fi debugging (`adb pair` / `adb connect`), not on the emulator, with the app in
-  >   Arabic:
-  >   - stop by hand inside the app;
-  >   - stop from the notification while the app is in the background;
-  >   - the auto stop while the app is in the background, then come back;
-  >   - stop after the app's process was killed during the recording (`adb shell am kill`).
-  >
-  >   Each time: no new track in the bookmark lists or on the map, the trip in the recordings page and synced, and the
-  >   line still drawn during the next recording.
-  > - Record the steps and results in `Syria/screenshots/no-saved-tracks/TESTING.md`. Save Arabic screenshots next to
-  >   it and send them as you go.
-  > - Add a "Fixed" line to the version history in English and Arabic.
-- [ ] **3. Show a recorded trip on a map, with direction and speed** (asked after testing on the ground, December
-      2026).
-
-  Prompt:
-
-  > In the recordings page (`TrackingActivity`), tapping a recording only shows its figures in a text dialog. Show
-  > the trip on a map in a popup instead, in the same style as the trip map of the admin panel (`syria-om-api`:
-  > `admin/src/components/map/RouteMap.tsx` and `speed.ts`).
-  >
-  > - **Speed colours:** the line is drawn in the traffic colours of the speed bands: 0–10 km/h `#C1272D`, 10–30
-  >   `#E07A2E`, 30–60 `#D4A72C`, 60+ `#1E9E5A`.
-  >   - Each stretch takes the band of its average speed.
-  >   - A point's speed is the phone's own speed, or distance over time from the previous point when it has none.
-  >   - The line breaks at a pause (a new segment) and at a gap of more than 60 s.
-  > - **Direction:** arrows every 70 screen pixels along the line, pointing the way the trip went, even at every zoom.
-  > - **Start, end and legend:** start and end markers, and a speed legend in km/h.
-  > - **Tapping the line** shows the speed at the nearest point. The admin shows it on hover.
-  > - **The popup:**
-  >   - nearly full screen;
-  >   - the trip's date as its title;
-  >   - its figures: distance, total and moving time, average speed, whether it was stopped automatically, and its
-  >     sync state;
-  >   - Close, and Delete for a finished trip (as today).
-  >
-  >   It opens zoomed to the whole trip, and pinch and pan work.
-  > - **Data:** the points come from the phone (`TrackingDb`: segments and points with time and speed), so it also
-  >   works offline and for trips not synced yet. A trip with fewer than 2 points shows its figures and a short note
-  >   instead of the map.
-  > - **Suggested way:**
-  >   - Leaflet in a WebView, with Leaflet and the page bundled in the app's assets (no CDN), and the drawing code of
-  >     `RouteMap.tsx` and `speed.ts` ported to plain JavaScript, so it looks the same as the admin.
-  >   - The background is OpenStreetMap tiles when online, with their attribution and the app's name in requests.
-  >   - Offline, the coloured line and arrows still show, on a plain background.
-  >   - Organic Maps' own map would work offline, but it draws a track in one colour without arrows: drawing these
-  >     would mean changing the shared C++ renderer.
-  > - **Right to left:** Arabic text and the legend read right to left. The arrows follow the trip, not the language.
-  > - **Look:** light and dark theme, portrait and landscape.
-  >
-  > Tests:
-  >
-  > - Unit-test the speed bands, the breaks, and the speed from distance and time.
-  > - Test on the user's phone over Wi-Fi debugging, not on the emulator, with the app in Arabic:
-  >   - a real trip recorded on that phone, with slow and fast stretches and a pause;
-  >   - a trip not synced yet;
-  >   - a trip with one point;
-  >   - offline;
-  >   - dark theme and landscape.
-  > - Record the steps and results in `Syria/screenshots/trip-map/TESTING.md`. Save Arabic screenshots next to it
-  >   and send them as you go.
-  > - Add a line to the version history in English and Arabic, and a card with a screenshot on the website.
 - [ ] **4. Syria search, in the style of Google Maps.**
 
   Prompt:
@@ -432,6 +344,126 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   >
   > Record them in `Syria/screenshots/download-progress/TESTING.md`, with screenshots. Add a version history line in
   > English and Arabic.
+- [ ] **10. One clear "Directions" button on a selected place.**
+
+  Prompt:
+
+  > When a place is selected, its page shows "Route from" («الطريق من هنا») and "Route to" («الطريق إلى») side by
+  > side with the bookmark button. Users on the ground do not see which one to tap: almost everyone wants to go *to*
+  > the place, from where they are.
+  >
+  > Redesign the buttons of the place page on Android (`PlacePageController` builds the list,
+  > `PlacePageButtons` / `PlacePageButtonFactory` draw it):
+  >
+  > - **Remove "Route from"** from the place page, for places, bookmarks and tracks.
+  > - **Rename "Route to" to "Directions"** («الاتجاهات»), and make it the main button: first in reading order, filled
+  >   with the app's colour, wider than the others, as in Google Maps. Use our own string in `strings_syria.xml`,
+  >   not the Organic Maps one.
+  > - **"Directions" starts from my location** and builds the route at once, as "Route to" does now. When the location
+  >   is unknown or off, open the route planner with this place as the destination and the start empty, with a
+  >   clear hint to choose a start («اختر نقطة الانطلاق»): that is where "Route from" lives now.
+  > - **Choosing another start stays possible** in the route planner: tapping the start field lets the user pick a
+  >   place on the map or from search. Check this works without the place page's "Route from".
+  > - **While a route is being planned,** keep what the planner needs: "Add stop", and filling an empty start or end
+  >   (`isWaitingStopPick`, `ROUTE_APPEND`, `ROUTE_REPLACE`). Only the plain "Route from" goes.
+  > - **The other buttons** (save to my places, share, more) stay, smaller and after "Directions".
+  > - **Android Auto** keeps its own screens: do not change them.
+  > - Update the unit tests of `PlacePageButtons` (`isPrimary`, `addTrackButtons`) and add one for the new order.
+  >
+  > Tests on the emulator (`Syria_Lite`) in Arabic, then English, light and dark, portrait and landscape:
+  > - a place from the map, a search result, a bookmark, a track;
+  > - "Directions" with location on (route built from my location) and off (planner opens, asks for a start);
+  > - changing the start in the planner;
+  > - "Add stop" while a route is shown.
+  >
+  > Record them in `Syria/screenshots/directions-button/TESTING.md`, with before and after screenshots. Add a version
+  > history line in English and Arabic.
+- [ ] **11. Notifications from the admin panel to all or chosen users.**
+
+  Prompt:
+
+  > Let admins write a notification in the admin panel (`syria-om-api/admin`) and send it to all users or to a
+  > chosen group, with a button that opens a given page of the app.
+  >
+  > **Delivery.** The app has no push service (Firebase is only used for crash reports), and it should stay that
+  > way for privacy and for the APK and Huawei builds. The app fetches its messages itself:
+  >
+  > - Every install asks `GET /notifications` when it opens and in the periodic work (`SyncWorker`, every 15
+  >   minutes), with what it already received. Installs that never signed in ask anonymously, without an id.
+  > - Filters on what the server knows (account, sign-in type, `devices`) are applied on the server.
+  > - Filters on what only the phone knows (install date, battery setting, map version, notification permission)
+  >   are sent with the message as rules and checked on the phone. Nothing about those installs reaches the
+  >   server.
+  > - The app shows it as an Android notification on its own channel («رسائل التطبيق», "App messages"), which users can
+  >   turn off in Android settings and in the app settings. Each message is shown once per install.
+  >
+  > **Writing a notification** (a new "Notifications" page in the admin panel):
+  >
+  > - Title and text in Arabic and in English. The phone shows the one for the app's language; Arabic when the
+  >   English text is empty. Show a live preview of an Android notification, right to left for Arabic.
+  > - Up to two buttons, plus what a tap on the notification itself opens. For each, a label in both languages
+  >   and a target chosen from a list (below). Some targets ask for a value: a search text, a place, a link.
+  > - When: now, or a date and time (Damascus time). Until when it can still be shown, by default 7 days: a phone
+  >   that was off for a week does not get an old message.
+  > - Before sending: the number of matching users or devices the server can count (for rules checked on the
+  >   phone: "up to N installs"), a "Send to my devices" test, then a confirmation with the count. Sending twice
+  >   by mistake must not be possible.
+  >
+  > **Filters**, combined with AND, each with a short explanation in the panel:
+  >
+  > - **Everyone,** or **chosen users** picked from the users list (search by name, phone, Telegram).
+  > - **Sign-in:** phone number, Telegram, PIN, anonymous recording account, not signed in at all.
+  > - **Install date** (first start of the app): before, after, between; or "installed in the last N days" for
+  >   a welcome or a tip after the first week.
+  > - **Last opened:** not opened for N days, to bring back users who stopped.
+  > - **Battery setting:** "Unrestricted" or not (links with item 7).
+  > - **App version:** older than a given version, for "please update" messages. **Build:** Play, APK from the
+  >   website, Huawei.
+  > - **Map on the phone:** older than the published map (links with the map update message).
+  > - **Trips:** never recorded a trip, recorded at least N, recording right now (never interrupt a recording
+  >   with a message that is not about it).
+  > - **Devices:** Android version, car screens (Android Auto, or a model name such as BYD).
+  > - **Language of the app:** Arabic, English.
+  > - **Governorate** of recent trips, only for users who agreed to trip recording. Say in the panel where the
+  >   governorate comes from.
+  > - **Saved filters:** an admin can name a set of filters and reuse it.
+  >
+  > **Targets of a button** (a fixed list kept in the app and the API, so a target the app does not know is never
+  > sent; the panel shows the list with a short description and the app version that first has it):
+  >
+  > - The map; the map at a place (coordinates and name); search with a given text; a search category.
+  > - Download maps; update maps.
+  > - Trip recording; my recorded trips.
+  > - My places and lists; incoming locations; send to my devices.
+  > - Settings; the battery setting (item 7); the notifications setting.
+  > - Sign in; my account.
+  > - About; version history; download the new version.
+  > - Privacy policy; a page of the website; any web link (opened in the browser, after a check that it is
+  >   `https`).
+  >
+  > Use the app's existing deep links (`om://`) where they exist, and add `om://syria/<target>` for the others.
+  > An older app that receives a target it does not know opens the map.
+  >
+  > **Afterwards:** a list of sent notifications with who sent it, when, the filters and, per notification, how
+  > many installs received it, showed it, and opened each button (counts only, sent by the app with its next
+  > sync). An admin can cancel a notification that has not reached everyone yet.
+  >
+  > **Limits:** at most one notification a day per install (the panel warns when a user already got one), none
+  > between 22:00 and 08:00 Damascus time (they wait until the morning), and no notification to blocked users.
+  >
+  > Also:
+  >
+  > - Android 13 and newer: ask for the notification permission when it helps (it is already asked for incoming
+  >   places), and do not count installs that refused it as "showed".
+  > - A migration for notifications, their targets and the counts; API tests for the filters and limits; unit
+  >   tests in the app for the rules checked on the phone and for each target.
+  > - Update the privacy policy (website) and the Play data safety form if what is sent changes.
+  >
+  > Tests on the local Docker API and the emulator (`Syria_Lite`) in Arabic, then English: a notification to
+  > everyone, to a chosen user, to "not signed in", and with a phone rule (install date, battery setting). Then
+  > each target from the list, one sent at night (waits until 08:00), one expired, a phone with notifications off,
+  > and the counts in the panel. Record them in `Syria/screenshots/admin-notifications/TESTING.md`, with screenshots
+  > of the panel and the phone. Add a version history line in English and Arabic.
 
 ## Ideas
 

@@ -75,6 +75,7 @@ import app.organicmaps.syria.account.LoginActivity;
 import app.organicmaps.syria.tracking.MapLine;
 import app.organicmaps.syria.tracking.TrackingActivity;
 import app.organicmaps.syria.update.AppUpdates;
+import app.organicmaps.syria.update.MapUpdateNotice;
 import app.organicmaps.maplayer.MapButtonsController;
 import app.organicmaps.maplayer.MapButtonsViewModel;
 import app.organicmaps.maplayer.ToggleMapLayerFragment;
@@ -269,6 +270,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
     // New map data is published on our server without an app update.
     MapManager.nativeCheckForUpdates();
+    MapUpdateNotice.watch(this);
     // A new app version: Google Play's prompt, or our server's for other installs.
     AppUpdates.check(this);
     SyriaDefaults.applyOnce(this);

@@ -235,6 +235,9 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_update_message">Version %s of the app is ready. Your maps, recordings and settings stay as they are.</string>
   <string name="syria_update_download">Download</string>
   <string name="syria_update_later">Later</string>
+  <!-- A newer map of Syria is published on our server. %1$s: its date, %2$s: download size. -->
+  <string name="syria_map_update_message">A new map of Syria is out: %1$s, %2$s.</string>
+  <string name="syria_map_update_button">Update</string>
   <string name="syria_update_downloaded_title">Update downloaded</string>
   <string name="syria_update_downloaded_message">Restart the app to finish installing the new version.</string>
   <string name="syria_update_restart">Restart</string>
