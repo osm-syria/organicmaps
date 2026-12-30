@@ -297,4 +297,10 @@
   <string name="syria_phone_account_close">إغلاق</string>
   <string name="syria_consent_places">برقم الهاتف: قوائم أماكنك ومساراتك، والمواقع التي ترسلها إلى أجهزتك الأخرى</string>
   <string name="syria_about_places">عند تسجيل الدخول برقم هاتفك، تُحفظ قوائم أماكنك ومساراتك لحسابك وتصل إلى أجهزتك الأخرى.</string>
+  <string name="syria_trip_average_speed">متوسط السرعة</string>
+  <string name="syria_trip_kmh">%1$d كم/س</string>
+  <string name="syria_trip_speed_legend">السرعة (كم/س)</string>
+  <string name="syria_trip_too_short">نقاط هذه الرحلة أقل من أن تُرسم على الخريطة.</string>
+  <string name="syria_trip_map_hint">اضغط على الخط لترى السرعة عنده.</string>
+  <string name="syria_trip_map_unavailable">تعذّر عرض الخريطة. أغلق الرحلة وافتحها مرة أخرى.</string>
 </resources>

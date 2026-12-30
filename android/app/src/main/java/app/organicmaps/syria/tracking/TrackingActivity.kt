@@ -3,6 +3,7 @@ package app.organicmaps.syria.tracking
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -595,41 +596,8 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         }.start()
     }
 
-    private fun totalSeconds(session: Session): Long {
-        val end = session.endedAt ?: System.currentTimeMillis()
-        return (end - session.startedAt).coerceAtLeast(0) / 1000
-    }
-
-    private fun startedText(session: Session): String {
-        val date = Date(session.startedAt)
-        return DateFormat.getMediumDateFormat(this).format(date) + " " + DateFormat.getTimeFormat(this).format(date)
-    }
-
-    private fun showSession(session: Session) {
-        val km = ActivityTrackingService.formatKm(this, session.distanceM)
-        val syncState =
-            getString(if (session.synced) R.string.syria_sync_status_synced else R.string.syria_sync_status_pending)
-        val message = buildString {
-            append(getString(R.string.syria_distance)).append(": ").append(km).append('\n')
-            append(getString(R.string.syria_total_time)).append(": ")
-                .append(SyriaFormat.duration(this@TrackingActivity, totalSeconds(session))).append('\n')
-            append(getString(R.string.syria_moving_time)).append(": ")
-                .append(SyriaFormat.duration(this@TrackingActivity, session.movingTimeS)).append('\n')
-            append(getString(R.string.syria_points)).append(": ").append(session.pointCount).append('\n')
-            if (session.isAutoStopped) append(getString(R.string.syria_auto_stopped_detail)).append('\n')
-            append(syncState)
-        }
-        val builder = MaterialAlertDialogBuilder(this)
-            .setTitle(startedText(session))
-            .setMessage(message)
-            .setPositiveButton(android.R.string.ok, null)
-        if (session.status == TrackingDb.STATUS_STOPPED) {
-            builder.setNegativeButton(R.string.syria_delete) { _, _ -> confirmDelete(session) }
-        }
-        builder.show()
-    }
-
-    private fun confirmDelete(session: Session) {
+    /** Also from the trip popup ([TripDialog]). */
+    fun confirmDelete(session: Session) {
         MaterialAlertDialogBuilder(this)
             .setMessage(R.string.syria_delete_confirm)
             .setNegativeButton(R.string.syria_cancel, null)
@@ -660,7 +628,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         override fun onBindViewHolder(holder: SessionHolder, position: Int) {
             val session = items[position]
             val context = this@TrackingActivity
-            holder.title.text = startedText(session)
+            holder.title.text = startedText(context, session)
             holder.subtitle.text = ActivityTrackingService.formatKm(context, session.distanceM) + " · " +
                 getString(R.string.syria_points) + " " + session.pointCount +
                 if (session.isAutoStopped) " · " + getString(R.string.syria_status_auto_stopped) else ""
@@ -682,7 +650,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
             }
             holder.stateIcon.setImageResource(icon)
             holder.stateIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, color))
-            holder.itemView.setOnClickListener { showSession(session) }
+            holder.itemView.setOnClickListener { TripDialog.show(this@TrackingActivity, session.id) }
         }
     }
 
@@ -702,5 +670,16 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         private const val SCREEN_ALPHA = 0x1F
         private const val DISABLED_ALPHA = 0.3f
         private const val SPIN_MS = 1000L
+
+        fun totalSeconds(session: Session): Long {
+            val end = session.endedAt ?: System.currentTimeMillis()
+            return (end - session.startedAt).coerceAtLeast(0) / 1000
+        }
+
+        fun startedText(context: Context, session: Session): String {
+            val date = Date(session.startedAt)
+            return DateFormat.getMediumDateFormat(context).format(date) + " " +
+                DateFormat.getTimeFormat(context).format(date)
+        }
     }
 }

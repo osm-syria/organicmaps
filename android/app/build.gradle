@@ -79,7 +79,9 @@ android {
     buildConfigField 'String', 'SYRIA_MAPS_URL', '"https://organicmaps.openstreetmap.sy/mapdata/"'
     // Local development server (Docker Compose in syria-om-api); override with -PsyriaLocalHost=<LAN IP>.
     def syriaLocalHost = project.findProperty('syriaLocalHost') ?: '192.168.0.31'
-    buildConfigField 'String', 'SYRIA_LOCAL_API_URL', "\"http://${syriaLocalHost}:3000\""
+    // -PsyriaLocalApiPort=<port> when the compose file publishes the API elsewhere (port 3000 taken).
+    def syriaLocalApiPort = project.findProperty('syriaLocalApiPort') ?: '3000'
+    buildConfigField 'String', 'SYRIA_LOCAL_API_URL', "\"http://${syriaLocalHost}:${syriaLocalApiPort}\""
     buildConfigField 'String', 'SYRIA_LOCAL_MAPS_URL', "\"http://${syriaLocalHost}:8080/\""
     // The server choice in Settings: debug builds, and release builds made with -PsyriaDevSettings (test APKs).
     buildConfigField 'boolean', 'SYRIA_DEV_SETTINGS', project.hasProperty('syriaDevSettings') ? 'true' : 'false'

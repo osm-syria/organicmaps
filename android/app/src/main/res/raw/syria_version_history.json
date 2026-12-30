@@ -7,9 +7,11 @@
   "versions": [
     {
       "en": [
+        "Tap a recorded trip to see it on a map: the line is coloured by speed with arrows for the direction, and tapping it shows the speed and time at that point; the window also shows the distance, average speed and times, and can delete a stopped trip",
         "Fixed: a recorded trip was also saved as a track in your lists and stayed on the map after it stopped; now it is kept only in the recordings page"
       ],
       "ar": [
+        "اضغط على رحلة مسجّلة لتراها على الخريطة: الخط ملوّن حسب السرعة مع أسهم للاتجاه، والضغط عليه يُظهر السرعة والوقت عند تلك النقطة؛ وتعرض النافذة أيضاً المسافة ومتوسط السرعة والأوقات، ويمكن منها حذف رحلة متوقفة",
         "إصلاح: كانت الرحلة المسجّلة تُحفظ أيضاً كمسار في قوائمك وتبقى على الخريطة بعد إيقافها؛ صارت تُحفظ في صفحة التسجيلات فقط"
       ]
     },

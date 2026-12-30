@@ -246,6 +246,192 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 - [ ] **5. Let users remove an old device from "Send to my devices".** A reinstalled or replaced phone signs in as a new
       device, and the old one stays in the list. Add `DELETE /me/devices/:id` and a remove action in the device
       picker, or hide devices not seen for some months.
+- [ ] **6. Check the monthly map update on the server.** The published Syria map is still the one of 19 November
+      2026, and users got no notice of a newer one.
+
+  Prompt:
+
+  > Find out why the Syria map on the server has not changed since 19 November 2026, fix it, and make sure users
+  > see the next update. Look first, change nothing until the cause is clear, and ask before publishing a map.
+  >
+  > The pipeline: `maps-pipeline/` in `syria-om-api` (README, "Monthly update from Organic Maps").
+  > - `update-maps.sh` → `update_from_om.py` takes the newest map version from Organic Maps' `data/countries.json`.
+  > - It downloads `World.mwm`, `WorldCoasts.mwm` and `Syria.mwm` from `cdn.organicmaps.app`, and checks their size
+  >   and hash.
+  > - It publishes them in `out/maps/<v>/`, then bumps `out/countries.json` and `out/data_version.json`.
+  > - It runs from the `syria-maps-update.timer` systemd timer: the first Friday of the month at 03:00 Damascus
+  >   time, so 4 December 2026 was a run day.
+  >
+  > Checks on the VPS (`ssh syria-vps`; run the script as `sudo -u syriaom`):
+  >
+  > - **Timer:**
+  >   - `systemctl list-timers syria-maps-update.timer` and `systemctl status syria-maps-update.service`: is it
+  >     installed and enabled, and when did it last and next run?
+  >   - The server's time zone (`timedatectl`).
+  >   - Whether the deploy of 4 December, the same day, replaced the unit files or the repo.
+  > - **Log:** `journalctl -u syria-maps-update.service --since 2026-11-15`. Look for the exit code. Exit code 3
+  >   ("NOT PUBLISHED") means Organic Maps' `types.txt` no longer matches `app-types.txt`: then the map needs an app
+  >   built from newer Organic Maps code first, as the README says.
+  > - **Upstream:** what Organic Maps has released since (`--dry-run`), and what the server publishes:
+  >   - `out/data_version.json` and `out/countries.json`;
+  >   - the folders in `out/maps/`;
+  >   - what `https://organicmaps.openstreetmap.sy/data_version.json` answers through nginx.
+  > - **Files and disk:** ownership and permissions of `maps-pipeline/out` (user `syriaom`), and free disk space.
+  >
+  > If there is a new version and it is safe (the types match):
+  > - publish it;
+  > - add the version bundled in the APKs to `pinned-versions.txt` if it is missing;
+  > - check a phone or the emulator downloads it.
+  >
+  > If the types differ, say what changed upstream, and what releasing an app on newer Organic Maps code involves.
+  >
+  > The app side: users did not get a notice.
+  >
+  > - **What the app does today:** it checks for new map data at start (`MapManager.nativeCheckForUpdates` in
+  >   `MwmActivity`) and only shows a badge on the menu button (`MapButtonsController.updateMenuBadge`).
+  > - **Make sure it works:** check, on the emulator with a server version newer than the downloaded map, that the
+  >   badge appears and "Update all" downloads it.
+  > - **Then add a clearer notice:**
+  >   - a short message on the map when a newer Syria map is out, with its date and size and an "Update" button,
+  >     shown once per version;
+  >   - optionally an Android notification while the app is closed, from the periodic sync work.
+  > - **The admin panel:** show the published map version and the date of the last update run, with a warning when
+  >   a run failed or did not publish. Send a Telegram message to the admin when a run fails.
+  >
+  > Record the findings and the fix in `Syria/screenshots/map-update/TESTING.md`, with screenshots in Arabic from
+  > the emulator. Add a version history line for the app part.
+- [ ] **7. Show users that "Unrestricted" battery use is needed.**
+
+  Prompt:
+
+  > Android often stops or slows apps in the background. Trips then have gaps, live location stops, and the sync
+  > waits. Show users clearly that the app needs battery use set to "Unrestricted", and help them set it.
+  >
+  > What exists:
+  > - `BackgroundMode` (`syria/tracking/BackgroundMode.kt`) reads the setting (unrestricted, optimized, restricted)
+  >   and opens the right settings screen (`openSettings`).
+  > - The recordings page has a battery card coloured by the setting, with a "Fix" button.
+  > - The setting goes to the server with every trip start and stop (`tracking_start`, `tracking_stop`).
+  > - Organic Maps shows a one-time warning before its own recording (`Utils.showBatteryOptimizationWarningIfNeeded`).
+  >
+  > Add:
+  >
+  > - **When it matters:** before the first trip recording, live location or navigation while the setting is not
+  >   unrestricted, show a short dialog in Arabic and English:
+  >   - why: gaps in the trip, live location stopping;
+  >   - a picture of the setting to choose;
+  >   - "Open settings" and "Not now".
+  >
+  >   Ask again at most once a week, and never once it is unrestricted.
+  > - **On the map:** a small amber mark on the recording button while the setting is not unrestricted. Tapping it
+  >   opens the recordings page at the battery card.
+  > - **Where to set it, by phone:** Samsung, Xiaomi, Huawei, Oppo and others have their own extra switches (auto
+  >   start, sleeping apps, app launch).
+  >   - Add short steps per maker, with a button to their screen when it can be opened.
+  >   - Fall back to the app's info screen.
+  >   - Use dontkillmyapp.com as the source, and test on what we can.
+  > - **After coming back from the settings:** read the setting again and say "Done" when it changed.
+  > - **The admin panel:** the share of users and trips by battery setting, and the trips' gaps next to it, so we see
+  >   whether the notice helps.
+  >
+  > Tests:
+  >
+  > - Unit-test the rules: when to ask, how often, never once unrestricted.
+  > - On the emulator in Arabic:
+  >   - each setting;
+  >   - the dialog before a recording;
+  >   - the mark on the map;
+  >   - coming back from the settings;
+  >   - dark theme and landscape.
+  > - Record the steps and results in `Syria/screenshots/battery-notice/TESTING.md`, with screenshots. Add a version
+  >   history line in English and Arabic, and a sentence on the website.
+- [ ] **8. Give the repository the identity of Syria Organic Maps.**
+
+  Prompt:
+
+  > The repository (`github.com/osm-syria/organicmaps`) still presents itself as Organic Maps: the README, its store
+  > badges and screenshots, and the GitHub "About" section. Make it present Syria Organic Maps. Keep a clear
+  > reference to Organic Maps, which it is built on.
+  >
+  > The README:
+  >
+  > - **Top:** the Syria Organic Maps logo (`Syria/brand/`), its name, and a short description in English and Arabic:
+  >   offline maps of Syria built on OpenStreetMap, with its own features:
+  >   - trip recording that keeps working in the background;
+  >   - sign-in with a phone number;
+  >   - lists kept on the server;
+  >   - sending places to your devices;
+  >   - live location;
+  >   - updates from the website;
+  >   - full Arabic, right to left.
+  > - **Download:** the website `https://organicmaps.openstreetmap.sy`, with the APK links, and Google Play once
+  >   published.
+  > - **Screenshots:** our own store screenshots, in Arabic (`android/app/src/fdroid/play/listings/ar/`), instead
+  >   of the Organic Maps ones.
+  > - **Built on Organic Maps:**
+  >   - a section that links to `github.com/organicmaps/organicmaps` and `organicmaps.app`;
+  >   - what we keep from it (the offline engine, search, routing), and that the map data comes from Organic Maps'
+  >     monthly releases;
+  >   - the licence (Apache 2.0) and the original copyright notices, unchanged.
+  > - **Organic Maps' own text:** move what only fits Organic Maps (its store badges, sponsors, community channels,
+  >   donation links) out of the README, or under "Organic Maps" in that section, so nobody takes them for ours.
+  > - **Where things are:** the backend repo (`syria-om-api`, if public), `Syria/` (release script, website, brand,
+  >   screenshots, ideas), and `docs/INSTALL.md` for building.
+  > - **Privacy and contact:** the privacy policy on the website, and `contact@omran.blog` for security reports
+  >   (`.well-known/security.txt`).
+  >
+  > Other documents:
+  >
+  > - Add `Syria/README.md` on how a release is made and deployed (APKs, `version.json`, version history,
+  >   website), from what exists today. Do not copy any secret: passwords and keys stay where they are.
+  > - Check the `CONTRIBUTING.md`, the issue templates and `.github/` texts. Where they send people to Organic Maps'
+  >   channels for problems with this app, point them here instead. Keep Organic Maps' own docs (code style,
+  >   commit messages, translations) as they are: we follow them.
+  > - Do not change files that come unchanged from Organic Maps where it would make merges from upstream harder,
+  >   unless they speak for this app to users.
+  >
+  > The GitHub "About" section (`gh repo edit osm-syria/organicmaps`, after showing the user the exact text):
+  >
+  > - **Description:** a short English line such as "Syria Organic Maps: offline maps and navigation for Syria,
+  >   built on Organic Maps and OpenStreetMap".
+  > - **Website:** `https://organicmaps.openstreetmap.sy`.
+  > - **Topics:** for example `syria`, `offline-maps`, `openstreetmap`, `organic-maps`, `android`, `navigation`,
+  >   `arabic`.
+  >
+  > Show the user the new README rendered (or a preview) before committing. Changing the GitHub settings is public:
+  > ask before running `gh repo edit`.
+- [ ] **9. Always show the download percentage on the first start.**
+
+  Prompt:
+
+  > On the first start after installing, the download screen (`DownloadResourcesLegacyActivity`,
+  > `activity_download_resources.xml`) shows the welcome card, then the download texts and the percentage
+  > (`download_percent`), all inside a scrolling area. The progress bar and the button stay pinned at the bottom.
+  >
+  > On smaller screens, and with the long Arabic welcome text, the percentage is below the fold: users do not see
+  > that the download is moving.
+  >
+  > - **When the download starts,** by the button or by itself, scroll the page down smoothly so the percentage and
+  >   the text above it are in view.
+  > - **Keep it in view while the download runs.** If the user scrolls up to read the welcome text, do not pull the
+  >   page back down at every percent: only scroll again when they have not touched the page for a few seconds, or
+  >   not at all.
+  > - **Also show the percentage next to the pinned progress bar** (for example "81%" at its end, or on the button,
+  >   «توقيف مؤقت ٨١٪»), so it is always visible whatever the scroll.
+  > - **Read the same way in Arabic and English,** right to left. Digits follow the app's language, as elsewhere on
+  >   this screen.
+  > - **Do not change** the download itself, nor the "Do you want to download Syria?" choice.
+  >
+  > Tests on the emulator (the light one, `Syria_Lite`, 720×1560) in Arabic and English, from a fresh install:
+  > - the page scrolls to the percentage when the download starts;
+  > - the percentage stays visible to the end;
+  > - scrolling up during the download is respected;
+  > - pause and resume;
+  > - landscape;
+  > - a tall screen where nothing needs scrolling.
+  >
+  > Record them in `Syria/screenshots/download-progress/TESTING.md`, with screenshots. Add a version history line in
+  > English and Arabic.
 
 ## Ideas
 

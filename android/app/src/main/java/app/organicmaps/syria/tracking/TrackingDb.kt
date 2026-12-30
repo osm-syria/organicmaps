@@ -247,6 +247,11 @@ class TrackingDb private constructor(private val appContext: Context) :
         changed()
     }
 
+    /** The trip's points in recording order; they stay on the phone until the trip is deleted. */
+    fun pointsOf(sessionId: String): List<TrackPoint> =
+        readableDatabase.query("point", null, "session_id = ?", arrayOf(sessionId), null, null, "recorded_at")
+            .use { c -> c.mapAll { it.toPoint() } }
+
     fun lastPoint(segmentId: String): TrackPoint? =
         readableDatabase.query("point", null, "segment_id = ?", arrayOf(segmentId), null, null, "recorded_at DESC", "1")
             .use { c -> if (c.moveToFirst()) c.toPoint() else null }

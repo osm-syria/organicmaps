@@ -344,4 +344,10 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_phone_account_close">Close</string>
   <string name="syria_consent_places">With a phone number: your lists of places and tracks, and the places you send to your other devices</string>
   <string name="syria_about_places">Signed in with your phone number, your lists of places and tracks are kept for your account and reach your other devices.</string>
+  <string name="syria_trip_average_speed">Average speed</string>
+  <string name="syria_trip_kmh">%1$d km/h</string>
+  <string name="syria_trip_speed_legend">Speed (km/h)</string>
+  <string name="syria_trip_too_short">This trip has too few points to draw on a map.</string>
+  <string name="syria_trip_map_hint">Tap the line to see the speed there.</string>
+  <string name="syria_trip_map_unavailable">The map could not be shown. Close and open the trip again.</string>
 </resources>

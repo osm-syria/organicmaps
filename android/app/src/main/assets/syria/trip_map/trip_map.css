@@ -1,0 +1,110 @@
+/* The trip map of the admin panel (syria-om-api admin/src/styles/app.css), for the phone. */
+html,
+body,
+#map {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: sans-serif;
+}
+/* Offline, the tiles do not load: the line and arrows stay readable on this plain background. */
+#map {
+  background: #e9ebee;
+}
+.dark #map {
+  background: #1d2026;
+}
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+.dark .leaflet-control-attribution {
+  background: rgba(29, 32, 38, 0.8);
+  color: #c9cfd8;
+}
+.dark .leaflet-control-attribution a {
+  color: #7fc8bf;
+}
+.map-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c1272d;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #404e5e;
+}
+.map-pin.start {
+  background: #0c7c70;
+}
+.route-arrow {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(33, 36, 42, 0.45));
+}
+.route-arrow circle {
+  fill: #006560;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.route-arrow path {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.speed-legend {
+  position: absolute;
+  z-index: 500;
+  top: 10px;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #21242a;
+  font: 500 12px sans-serif;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+}
+.dark .speed-legend {
+  background: rgba(29, 32, 38, 0.94);
+  color: #eceef1;
+}
+.speed-legend .bands {
+  display: flex;
+  gap: 8px;
+}
+.speed-legend .bands span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.speed-legend i {
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+}
+.leaflet-tooltip.speed-tip {
+  display: grid;
+  text-align: center;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: #21242a;
+  color: #c9cfd8;
+  font: 12px sans-serif;
+}
+.leaflet-tooltip.speed-tip > div {
+  display: grid;
+}
+.leaflet-tooltip.speed-tip b {
+  color: #fff;
+  font: 600 14px sans-serif;
+}
+.leaflet-tooltip-top.speed-tip::before {
+  border-top-color: #21242a;
+}
+.leaflet-tooltip-bottom.speed-tip::before {
+  border-bottom-color: #21242a;
+}

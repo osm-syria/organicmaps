@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The trip's map; its height is set in code from the screen's. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical">
+
+  <FrameLayout
+    android:id="@+id/trip_map_frame"
+    android:layout_width="match_parent"
+    android:layout_height="300dp"
+    android:layout_marginTop="@dimen/margin_half"
+    android:background="@drawable/syria_trip_map_frame">
+
+    <WebView
+      android:id="@+id/trip_map"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone" />
+
+    <TextView
+      android:id="@+id/trip_map_note"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:gravity="center"
+      android:padding="@dimen/margin_base"
+      android:textAppearance="?android:textAppearanceSmall"
+      android:visibility="gone" />
+  </FrameLayout>
+
+  <TextView
+    android:id="@+id/trip_map_hint"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/margin_quarter"
+    android:text="@string/syria_trip_map_hint"
+    android:textAppearance="?android:textAppearanceSmall"
+    android:visibility="gone" />
+</LinearLayout>
