@@ -101,10 +101,15 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     if (buttons == null)
       return;
     final boolean needsStart = needsStart(RoutingController.get());
+    final boolean planning = RoutingController.get().isPlanning();
     List<PlacePageButton> shownButtons = collectButtons(buttons);
     mButtonsContainer.removeAllViews();
     for (PlacePageButton button : shownButtons)
-      mButtonsContainer.addView(createButton(button, isPrimary(button.getType(), buttons, needsStart)));
+    {
+      final boolean primary = isPrimary(button.getType(), buttons, needsStart);
+      mButtonsContainer.addView(isDirections(button.getType(), primary, planning) ? createDirectionsButton()
+                                                                                    : createButton(button, primary));
+    }
   }
 
   // A followed track has no route marks: its missing start point is not a step left to plan.
@@ -120,19 +125,35 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     return buttons.contains(ButtonType.TRACK_NAVIGATE) ? defaultMax + 1 : defaultMax;
   }
 
-  // The track actions in the iOS bar order. Navigate never falls into More: with it the bar fits
+  // The track actions: Directions first, as on a place. Navigate never falls into More: with it the bar fits
   // defaultMax + 1 actions (see getMaxButtons()), so index defaultMax - 1 is its last slot ahead of More.
   static void addTrackButtons(@NonNull List<ButtonType> buttons, int defaultMax, boolean stopAllowed,
-                              boolean canNavigate)
+                              boolean canNavigate, boolean startNeeded)
   {
-    buttons.add(ButtonType.ROUTE_FROM);
-    if (stopAllowed)
-      buttons.add(ButtonType.ROUTE_ADD);
-    buttons.add(ButtonType.BOOKMARK_SAVE);
-    buttons.add(ButtonType.ROUTE_TO);
+    addRoutingButtons(buttons, startNeeded, stopAllowed, ButtonType.BOOKMARK_SAVE);
     if (canNavigate)
       buttons.add(Math.min(buttons.size(), defaultMax - 1), ButtonType.TRACK_NAVIGATE);
     buttons.add(ButtonType.TRACK_DELETE);
+  }
+
+  // Syria Organic Maps: Directions (ROUTE_TO) comes first and starts from my location. "Route from" is only offered
+  // while a planned route still has no start, as the way to fill it; otherwise the planner changes the start.
+  static void addRoutingButtons(@NonNull List<ButtonType> buttons, boolean startNeeded, boolean stopAllowed,
+                                @NonNull ButtonType bookmark)
+  {
+    if (startNeeded)
+      buttons.add(ButtonType.ROUTE_FROM);
+    buttons.add(ButtonType.ROUTE_TO);
+    if (stopAllowed)
+      buttons.add(ButtonType.ROUTE_ADD);
+    buttons.add(bookmark);
+  }
+
+  // The filled, wide Directions button: outside route planning, where Route to sets the destination instead.
+  @VisibleForTesting
+  static boolean isDirections(@NonNull ButtonType type, boolean primary, boolean planning)
+  {
+    return type == ButtonType.ROUTE_TO && primary && !planning;
   }
 
   @VisibleForTesting
@@ -147,6 +168,15 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
       case ROUTE_TO -> !needsStart && !buttons.contains(ButtonType.ROUTE_ADD);
       default -> false;
     };
+  }
+
+  private View createDirectionsButton()
+  {
+    View parent = LayoutInflater.from(requireContext())
+                      .inflate(R.layout.syria_place_page_directions, mButtonsContainer, false);
+    parent.findViewById(R.id.syria_directions)
+        .setOnClickListener((view) -> mItemListener.onPlacePageButtonClick(ButtonType.ROUTE_TO));
+    return parent;
   }
 
   private View createButton(@NonNull final PlacePageButton current, boolean isPrimary)

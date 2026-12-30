@@ -28,6 +28,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.organicmaps.R
@@ -41,7 +42,6 @@ import app.organicmaps.syria.SyriaTutorial
 import app.organicmaps.syria.account.ConsentActivity
 import app.organicmaps.syria.account.LoginActivity
 import app.organicmaps.util.UiUtils
-import app.organicmaps.util.Utils
 import app.organicmaps.util.WindowInsetUtils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -158,7 +158,8 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         batteryStatus = findViewById(R.id.tracking_battery_status)
         batteryHint = findViewById(R.id.tracking_battery_hint)
         batteryFix = findViewById(R.id.tracking_battery_fix)
-        batteryFix.setOnClickListener { BackgroundMode.openSettings(this) }
+        batteryFix.setOnClickListener { BatteryNotice.openSettings(this) }
+        showMakerSteps()
         syncIcon = findViewById(R.id.tracking_sync_icon)
         syncStatus = findViewById(R.id.tracking_sync_status)
         syncLast = findViewById(R.id.tracking_sync_last)
@@ -221,6 +222,28 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         ActivityTrackingService.resumeIfNeeded(this)
         // Once, not again after a rotation.
         if (drivingGuide && savedInstanceState == null) root.post { showDrivingGuide() }
+        if (savedInstanceState == null) scrollToBatteryIfAsked()
+    }
+
+    /** The extra steps of phone makers that stop apps beyond Android's battery setting. */
+    private fun showMakerSteps() {
+        val maker = PhoneMaker.current()
+        if (maker == PhoneMaker.OTHER) return
+        findViewById<TextView>(R.id.tracking_battery_maker).apply {
+            setText(maker.steps)
+            visibility = View.VISIBLE
+        }
+        findViewById<View>(R.id.tracking_battery_maker_open).apply {
+            visibility = View.VISIBLE
+            setOnClickListener { BatteryNotice.openMakerSettings(this@TrackingActivity) }
+        }
+    }
+
+    /** Opened from the amber mark on the map's recording button: show the battery card. */
+    private fun scrollToBatteryIfAsked() {
+        if (!intent.getBooleanExtra(EXTRA_BATTERY, false)) return
+        val scroll = findViewById<NestedScrollView>(R.id.tracking_scroll)
+        scroll.post { scroll.smoothScrollTo(0, batteryCard.top) }
     }
 
     /** From the "Are you driving?" reminder: spotlights Start, then live location, skipping what is already on. */
@@ -256,6 +279,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         loadHistory()
         // Also when coming back from the battery settings.
         renderBattery()
+        BatteryNotice.onResume(this)
         // Live location that was on when the app was closed starts again here.
         LiveLocationService.startIfEnabled(this)
     }
@@ -295,6 +319,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
     private fun enableLive() {
         LiveLocationService.enable(this)
         Toast.makeText(this, R.string.syria_live_enabled, Toast.LENGTH_LONG).show()
+        BatteryNotice.askIfNeeded(this)
         renderLiveToggle()
     }
 
@@ -351,7 +376,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
 
     private fun startTracking() {
         ActivityTrackingService.start(this)
-        Utils.showBatteryOptimizationWarningIfNeeded(this)
+        BatteryNotice.askIfNeeded(this)
     }
 
     private fun confirmStop() {
@@ -665,6 +690,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
     companion object {
         /** Opened from the driving reminder: highlight the start and live location buttons. */
         const val EXTRA_DRIVING_GUIDE = "driving_guide"
+        const val EXTRA_BATTERY = "battery"
         private const val PAGE_SIZE = 10
         private const val CARD_ALPHA = 0x33
         private const val SCREEN_ALPHA = 0x1F

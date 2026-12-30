@@ -353,4 +353,28 @@
   <string name="syria_category_mosque">مسجد</string>
   <string name="syria_category_car_repair">تصليح سيارات</string>
   <string name="syria_category_car_repair_query">محل صيانة السيارات</string>
+  <!-- Place page: the main button, from my location to the place. -->
+  <string name="syria_directions">الاتجاهات</string>
+  <!-- Route planner: hints in the empty start and destination slots. -->
+  <string name="syria_choose_start">اختر نقطة الانطلاق</string>
+  <string name="syria_choose_destination">اختر الوجهة</string>
+  <!-- Battery notice (BatteryNotice): before a recording, live location or navigation while battery use is not Unrestricted. -->
+  <string name="syria_battery_notice_title">اسمح للتطبيق بالعمل والشاشة مطفأة</string>
+  <string name="syria_battery_notice_message">قد يوقف أندرويد التطبيق عند إطفاء الشاشة، فتظهر فجوات في رحلتك ويتوقف الموقع المباشر. في استخدام التطبيق للبطارية، اختر «غير مقيَّد»:</string>
+  <string name="syria_battery_setting_title">استخدام التطبيق للبطارية</string>
+  <string name="syria_battery_option_unrestricted">غير مقيَّد</string>
+  <string name="syria_battery_option_optimized">محسَّن</string>
+  <string name="syria_battery_option_restricted">مقيَّد</string>
+  <string name="syria_battery_open_settings">فتح الإعدادات</string>
+  <!-- Toast after coming back from the settings, with syria_battery_unrestricted or another status. -->
+  <string name="syria_battery_done">تم. %1$s</string>
+  <!-- Map recording button, while battery use is not Unrestricted (spoken). -->
+  <string name="syria_battery_mark">استخدام البطارية ليس «غير مقيَّد»</string>
+  <!-- Battery card and notice: the phone maker's own switches (dontkillmyapp.com). -->
+  <string name="syria_battery_maker_open">إعدادات الهاتف</string>
+  <string name="syria_battery_steps_samsung">في هواتف سامسونج أيضاً: الإعدادات › البطارية › حدود الاستخدام في الخلفية › التطبيقات التي لا تدخل في وضع السكون أبداً، وأضف خرائط سوريا.</string>
+  <string name="syria_battery_steps_xiaomi">في هواتف شاومي وريدمي وبوكو أيضاً: فعّل «التشغيل التلقائي» للتطبيق، واختر «بلا قيود» في موفّر البطارية الخاص به.</string>
+  <string name="syria_battery_steps_huawei">في هواتف هواوي وهونر أيضاً: البطارية › تشغيل التطبيقات، أوقف «الإدارة التلقائية» للتطبيق، وأبقِ التشغيل التلقائي والتشغيل الثانوي والعمل في الخلفية مفعّلة.</string>
+  <string name="syria_battery_steps_oppo">في هواتف أوبو وريلمي وون بلس أيضاً: في استخدام التطبيق للبطارية، اسمح بالنشاط في الخلفية وبالتشغيل التلقائي.</string>
+  <string name="syria_battery_steps_vivo">في هواتف فيفو أيضاً: البطارية › استهلاك الطاقة في الخلفية، واسمح للتطبيق باستهلاك مرتفع في الخلفية.</string>
 </resources>

@@ -5,6 +5,7 @@
   <color name="syria_sync_green">#2E7D32</color>
   <color name="syria_sync_orange">#E65100</color>
   <color name="syria_sync_red">#C62828</color>
+  <color name="syria_battery_amber">#FFA000</color>
   <!-- Lamps of the traffic-light recording icon (same in both themes; also tint the recording screen). -->
   <color name="syria_traffic_red">#FF3B30</color>
   <color name="syria_traffic_green">#34C759</color>

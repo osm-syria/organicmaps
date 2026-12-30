@@ -219,6 +219,27 @@
               android:layout_height="wrap_content"
               android:textAlignment="viewStart"
               android:textAppearance="?android:textAppearanceSmall" />
+
+            <!-- The phone maker's own switches, which the app cannot read (PhoneMaker). -->
+            <TextView
+              android:id="@+id/tracking_battery_maker"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="@dimen/margin_half"
+              android:textAlignment="viewStart"
+              android:textAppearance="?android:textAppearanceSmall"
+              android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+              android:id="@+id/tracking_battery_maker_open"
+              style="@style/Widget.MaterialComponents.Button.TextButton"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:minHeight="0dp"
+              android:paddingStart="0dp"
+              android:paddingEnd="0dp"
+              android:text="@string/syria_battery_maker_open"
+              android:visibility="gone" />
           </LinearLayout>
 
           <com.google.android.material.button.MaterialButton

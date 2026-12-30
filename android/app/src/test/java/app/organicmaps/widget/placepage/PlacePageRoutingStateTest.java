@@ -38,7 +38,7 @@ public class PlacePageRoutingStateTest
       for (RoadWarningMarkType warning : List.of(RoadWarningMarkType.TOLL, RoadWarningMarkType.UNKNOWN))
       {
         when(point.getRoadWarningMarkType()).thenReturn(warning);
-        assertEquals(List.of(ButtonType.ROUTE_FROM, ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO), buttons(point));
+        assertEquals(List.of(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE), buttons(point));
       }
     }
   }
@@ -53,13 +53,31 @@ public class PlacePageRoutingStateTest
       final Track track = mock(Track.class);
       when(track.isTrack()).thenReturn(true);
       when(track.getRoadWarningMarkType()).thenReturn(RoadWarningMarkType.UNKNOWN);
-      assertEquals(List.of(ButtonType.ROUTE_FROM, ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO,
-                           ButtonType.TRACK_NAVIGATE, ButtonType.TRACK_DELETE),
+      assertEquals(List.of(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE, ButtonType.TRACK_NAVIGATE,
+                           ButtonType.TRACK_DELETE),
                    buttons(track));
       when(routing.isNavigating()).thenReturn(true);
       assertEquals(
-          List.of(ButtonType.ROUTE_FROM, ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO, ButtonType.TRACK_DELETE),
+          List.of(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE, ButtonType.TRACK_DELETE),
           buttons(track));
+    }
+  }
+
+  @Test
+  public void routeFromOnlyWhilePlanningWithoutAStart() throws ReflectiveOperationException
+  {
+    final RoutingController routing = mock(RoutingController.class);
+    try (MockedStatic<RoutingController> singleton = mockStatic(RoutingController.class))
+    {
+      singleton.when(RoutingController::get).thenReturn(routing);
+      final MapObject point = mock(MapObject.class);
+      when(point.getRoadWarningMarkType()).thenReturn(RoadWarningMarkType.UNKNOWN);
+      when(routing.isPlanning()).thenReturn(true);
+      assertEquals(List.of(ButtonType.ROUTE_FROM, ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE), buttons(point));
+      when(routing.getStartPoint()).thenReturn(mock(MapObject.class));
+      assertEquals(List.of(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE), buttons(point));
+      when(routing.isStopPointAllowed()).thenReturn(true);
+      assertEquals(List.of(ButtonType.ROUTE_TO, ButtonType.ROUTE_ADD, ButtonType.BOOKMARK_SAVE), buttons(point));
     }
   }
 

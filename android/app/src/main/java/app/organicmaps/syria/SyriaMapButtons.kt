@@ -23,6 +23,7 @@ import app.organicmaps.R
 import app.organicmaps.syria.account.LoginActivity
 import app.organicmaps.syria.search.SyriaSearchBar
 import app.organicmaps.syria.tracking.ActivityTrackingService
+import app.organicmaps.syria.tracking.BackgroundMode
 import app.organicmaps.syria.tracking.LiveLocationService
 import app.organicmaps.syria.tracking.TrackingActivity
 import app.organicmaps.syria.tracking.TrackingEngine
@@ -48,6 +49,7 @@ object SyriaMapButtons {
         frame.findViewById<ImageView>(R.id.syria_north_button)?.let { NorthButton.bind(it) }
         frame.findViewById<ImageView>(R.id.syria_recording_button)?.let { button ->
             owner.lifecycle.addObserver(Pulse(button))
+            owner.lifecycle.addObserver(BatteryMark(button))
             renderRecording(button, null)
             ActivityTrackingService.state().observe(owner) { renderRecording(button, it?.status) }
         }
@@ -155,6 +157,38 @@ object SyriaMapButtons {
                 TrackingEngine.Status.IDLE -> R.string.syria_status_idle
             },
         )
+    }
+
+    /**
+     * Amber mark on the recording button while battery use is not Unrestricted; read again whenever the map
+     * comes back (after the settings, for example). The button then opens the recordings page at the battery card.
+     */
+    private class BatteryMark(private val button: View) : DefaultLifecycleObserver {
+        private val dot = requireNotNull(AppCompatResources.getDrawable(button.context, R.drawable.syria_battery_dot))
+
+        init {
+            button.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
+        }
+
+        override fun onResume(owner: LifecycleOwner) {
+            val show = BackgroundMode.current(button.context) != BackgroundMode.UNRESTRICTED
+            button.overlay.remove(dot)
+            if (show) {
+                place()
+                button.overlay.add(dot)
+            }
+            ViewCompat.setStateDescription(
+                button,
+                if (show) button.context.getString(R.string.syria_battery_mark) else null,
+            )
+        }
+
+        /** At the top end corner, over the housing, so nothing clips it. */
+        private fun place() {
+            val size = dot.intrinsicWidth
+            val left = if (button.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0 else button.width - size
+            dot.setBounds(left, 0, left + size, size)
+        }
     }
 
     /** Slow "breathing" of the light; runs only while the map is visible. */

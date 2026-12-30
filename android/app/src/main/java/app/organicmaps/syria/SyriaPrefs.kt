@@ -25,7 +25,6 @@ object SyriaPrefs {
     private const val KEY_NAME = "display_name"
     private const val KEY_LOG_MAP_UPDATES = "log_map_updates"
     private const val KEY_ADVANCED_SEARCH = "advanced_search"
-    private const val KEY_LOCALE_APPLIED = "default_locale_applied"
     private const val KEY_LAST_SYNC = "last_sync_at"
     private const val KEY_LAST_SYNC_FAILED = "last_sync_failed"
     private const val KEY_LAST_SYNC_ERROR = "last_sync_error"
@@ -35,6 +34,7 @@ object SyriaPrefs {
     /** Stored as the last sync error when the server could not be reached at all. */
     const val SYNC_ERROR_UNREACHABLE = "unreachable"
     private const val KEY_APP_LANGUAGE = "app_language"
+    private const val KEY_BATTERY_NOTICE_AT = "battery_notice_asked_at"
     private const val KEY_ROUTE_OPTIMIZATION_DEFAULT = "route_optimization_default_applied"
     private const val KEY_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked"
     private const val KEY_TUTORIAL_DONE = "tutorial_done"
@@ -200,14 +200,6 @@ object SyriaPrefs {
     }
 
     @JvmStatic
-    fun isDefaultLocaleApplied(context: Context): Boolean = prefs(context).getBoolean(KEY_LOCALE_APPLIED, false)
-
-    @JvmStatic
-    fun markDefaultLocaleApplied(context: Context) {
-        prefs(context).edit().putBoolean(KEY_LOCALE_APPLIED, true).apply()
-    }
-
-    @JvmStatic
     fun lastSyncAt(context: Context): Long = prefs(context).getLong(KEY_LAST_SYNC, 0L)
 
     @JvmStatic
@@ -242,7 +234,10 @@ object SyriaPrefs {
     @JvmStatic
     fun lastSyncError(context: Context): String? = prefs(context).getString(KEY_LAST_SYNC_ERROR, null)
 
-    /** Language tag of the UI the user last saw, to notice a change made in the system settings. */
+    /**
+     * Language the user chose ("ar" or "en"), kept here too because Android can lose its own copy
+     * (seen after a restart and after an update). Older versions kept the last language seen here.
+     */
     @JvmStatic
     fun appLanguage(context: Context): String? = prefs(context).getString(KEY_APP_LANGUAGE, null)
 
@@ -354,5 +349,14 @@ object SyriaPrefs {
     @JvmStatic
     fun markRouteOptimizationDefaultApplied(context: Context) {
         prefs(context).edit().putBoolean(KEY_ROUTE_OPTIMIZATION_DEFAULT, true).apply()
+    }
+
+    /** When the battery notice was last shown (BatteryNotice), 0 when never. */
+    @JvmStatic
+    fun batteryNoticeAskedAt(context: Context): Long = prefs(context).getLong(KEY_BATTERY_NOTICE_AT, 0L)
+
+    @JvmStatic
+    fun setBatteryNoticeAskedAt(context: Context, time: Long) {
+        prefs(context).edit().putLong(KEY_BATTERY_NOTICE_AT, time).apply()
     }
 }

@@ -15,18 +15,37 @@
     android:textAppearance="?fontBody2"
     android:visibility="gone"
     tools:visibility="visible"/>
-  <com.google.android.material.progressindicator.LinearProgressIndicator
-    android:id="@+id/progressbar"
-    style="@style/Widget.MaterialComponents.LinearProgressIndicator"
+  <!-- Syria Organic Maps: the percentage at the end of the bar, visible whatever the scroll above. -->
+  <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/margin_base_plus"
     android:layout_marginTop="@dimen/margin_base"
     android:layout_marginEnd="@dimen/margin_base_plus"
     android:layout_marginBottom="@dimen/margin_base"
-    android:indeterminate="false"
-    app:indicatorColor="?android:colorAccent"
-    app:trackColor="@color/bg_routing_progress"/>
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+      android:id="@+id/progressbar"
+      style="@style/Widget.MaterialComponents.LinearProgressIndicator"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:indeterminate="false"
+      app:indicatorColor="?android:colorAccent"
+      app:trackColor="@color/bg_routing_progress"/>
+    <TextView
+      android:id="@+id/progress_percent"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/margin_half"
+      android:minEms="2"
+      android:gravity="end"
+      android:textAppearance="?fontBody2"
+      android:textColor="?android:colorAccent"
+      android:textStyle="bold"
+      tools:text="81%"/>
+  </LinearLayout>
   <Button
     android:id="@+id/btn_download_resources"
     style="@style/MwmWidget.Button.Primary"

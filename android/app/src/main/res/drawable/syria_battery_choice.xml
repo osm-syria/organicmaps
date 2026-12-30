@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The choice to make in the battery notice's drawing of the setting. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#260C7C70" />
+  <corners android:radius="8dp" />
+</shape>

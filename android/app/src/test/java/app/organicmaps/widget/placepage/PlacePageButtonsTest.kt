@@ -19,19 +19,62 @@ class PlacePageButtonsTest {
         stopAllowed: Boolean,
         canNavigate: Boolean = true,
         prefix: List<ButtonType> = emptyList(),
+        startNeeded: Boolean = false,
     ): List<ButtonType> {
         val buttons = prefix.toMutableList()
-        PlacePageButtons.addTrackButtons(buttons, defaultMax, stopAllowed, canNavigate)
+        PlacePageButtons.addTrackButtons(buttons, defaultMax, stopAllowed, canNavigate, startNeeded)
+        return buttons
+    }
+
+    private fun placeButtons(
+        startNeeded: Boolean,
+        stopAllowed: Boolean,
+        bookmark: ButtonType = ButtonType.BOOKMARK_SAVE,
+    ): List<ButtonType> {
+        val buttons = mutableListOf<ButtonType>()
+        PlacePageButtons.addRoutingButtons(buttons, startNeeded, stopAllowed, bookmark)
         return buttons
     }
 
     @Test
-    fun trackBarFollowsTheIosOrder() {
+    fun directionsComesFirstOnAPlace() {
+        assertEquals(listOf(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE), placeButtons(false, stopAllowed = false))
+        assertEquals(
+            listOf(ButtonType.ROUTE_TO, ButtonType.ROUTE_ADD, ButtonType.BOOKMARK_DELETE),
+            placeButtons(false, stopAllowed = true, bookmark = ButtonType.BOOKMARK_DELETE),
+        )
+    }
+
+    @Test
+    fun routeFromOnlyFillsAMissingStart() {
+        for (stopAllowed in listOf(false, true)) {
+            assertFalse(ButtonType.ROUTE_FROM in placeButtons(false, stopAllowed))
+            assertFalse(ButtonType.ROUTE_FROM in trackButtons(4, stopAllowed))
+            assertEquals(ButtonType.ROUTE_FROM, placeButtons(true, stopAllowed).first())
+            assertEquals(ButtonType.ROUTE_FROM, trackButtons(4, stopAllowed, startNeeded = true).first())
+        }
+        val buttons = placeButtons(true, stopAllowed = false)
+        assertEquals(listOf(ButtonType.ROUTE_FROM, ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE), buttons)
+        assertEquals(listOf(ButtonType.ROUTE_FROM), primaries(buttons, true))
+    }
+
+    @Test
+    fun directionsIsFilledOnlyOutsidePlanning() {
+        assertTrue(PlacePageButtons.isDirections(ButtonType.ROUTE_TO, true, false))
+        assertFalse(PlacePageButtons.isDirections(ButtonType.ROUTE_TO, true, true))
+        // On a track page Navigate is the primary action, so Directions is a plain button there.
+        assertFalse(PlacePageButtons.isDirections(ButtonType.ROUTE_TO, false, false))
+        for (type in ButtonType.entries - ButtonType.ROUTE_TO) {
+            assertFalse(type.toString(), PlacePageButtons.isDirections(type, true, false))
+        }
+    }
+
+    @Test
+    fun trackBarStartsWithDirections() {
         assertEquals(
             listOf(
-                ButtonType.ROUTE_FROM,
-                ButtonType.BOOKMARK_SAVE,
                 ButtonType.ROUTE_TO,
+                ButtonType.BOOKMARK_SAVE,
                 ButtonType.TRACK_NAVIGATE,
                 ButtonType.TRACK_DELETE,
             ),
@@ -39,11 +82,10 @@ class PlacePageButtonsTest {
         )
         assertEquals(
             listOf(
-                ButtonType.ROUTE_FROM,
+                ButtonType.ROUTE_TO,
                 ButtonType.ROUTE_ADD,
                 ButtonType.BOOKMARK_SAVE,
                 ButtonType.TRACK_NAVIGATE,
-                ButtonType.ROUTE_TO,
                 ButtonType.TRACK_DELETE,
             ),
             trackButtons(4, stopAllowed = true),
@@ -56,10 +98,9 @@ class PlacePageButtonsTest {
         val withoutNavigate = trackButtons(4, stopAllowed = true, canNavigate = false)
         assertEquals(
             listOf(
-                ButtonType.ROUTE_FROM,
+                ButtonType.ROUTE_TO,
                 ButtonType.ROUTE_ADD,
                 ButtonType.BOOKMARK_SAVE,
-                ButtonType.ROUTE_TO,
                 ButtonType.TRACK_DELETE,
             ),
             withoutNavigate,
@@ -69,31 +110,27 @@ class PlacePageButtonsTest {
 
     @Test
     fun navigateStaysAheadOfMoreBehindBack() {
-        val expected =
-            mapOf(
-                false to
-                    Pair(
-                        listOf(
-                            ButtonType.BACK,
-                            ButtonType.ROUTE_FROM,
-                            ButtonType.BOOKMARK_SAVE,
-                            ButtonType.TRACK_NAVIGATE,
-                        ),
-                        listOf(ButtonType.ROUTE_TO, ButtonType.TRACK_DELETE),
-                    ),
-                true to
-                    Pair(
-                        listOf(ButtonType.BACK, ButtonType.ROUTE_FROM, ButtonType.ROUTE_ADD, ButtonType.TRACK_NAVIGATE),
-                        listOf(ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO, ButtonType.TRACK_DELETE),
-                    ),
-            )
-        for ((stopAllowed, bar) in expected) {
-            val buttons = trackButtons(4, stopAllowed, prefix = listOf(ButtonType.BACK))
-            // The bar shows maxButtons - 1 actions ahead of More when they do not all fit.
-            val shown = PlacePageButtons.getMaxButtons(buttons, 4) - 1
-            assertEquals(bar.first, buttons.take(shown))
-            assertEquals(bar.second, buttons.drop(shown))
-        }
+        // Without stops all five actions fit.
+        val short = trackButtons(4, stopAllowed = false, prefix = listOf(ButtonType.BACK))
+        assertEquals(
+            listOf(
+                ButtonType.BACK,
+                ButtonType.ROUTE_TO,
+                ButtonType.BOOKMARK_SAVE,
+                ButtonType.TRACK_NAVIGATE,
+                ButtonType.TRACK_DELETE,
+            ),
+            short,
+        )
+        assertEquals(short.size, PlacePageButtons.getMaxButtons(short, 4))
+        // The bar shows maxButtons - 1 actions ahead of More when they do not all fit.
+        val buttons = trackButtons(4, stopAllowed = true, prefix = listOf(ButtonType.BACK))
+        val shown = PlacePageButtons.getMaxButtons(buttons, 4) - 1
+        assertEquals(
+            listOf(ButtonType.BACK, ButtonType.ROUTE_TO, ButtonType.ROUTE_ADD, ButtonType.TRACK_NAVIGATE),
+            buttons.take(shown),
+        )
+        assertEquals(listOf(ButtonType.BOOKMARK_SAVE, ButtonType.TRACK_DELETE), buttons.drop(shown))
     }
 
     @Test
@@ -114,26 +151,26 @@ class PlacePageButtonsTest {
         // A followed track has no route marks, so its start point is always null.
         `when`(routing.isFollowingTrack).thenReturn(true)
         assertFalse(PlacePageButtons.needsStart(routing))
-        val buttons = listOf(ButtonType.ROUTE_FROM, ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO)
+        val buttons = listOf(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE)
         assertEquals(listOf(ButtonType.ROUTE_TO), primaries(buttons, PlacePageButtons.needsStart(routing)))
     }
 
     @Test
     fun routeToWithoutRoute() {
-        val buttons = listOf(ButtonType.ROUTE_FROM, ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO)
+        val buttons = listOf(ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE)
         assertEquals(listOf(ButtonType.ROUTE_TO), primaries(buttons, false))
     }
 
     @Test
     fun routeFromWhilePlanningWithoutStart() {
-        val buttons = listOf(ButtonType.ROUTE_FROM, ButtonType.BOOKMARK_SAVE, ButtonType.ROUTE_TO)
+        val buttons = listOf(ButtonType.ROUTE_FROM, ButtonType.ROUTE_TO, ButtonType.BOOKMARK_SAVE)
         assertEquals(listOf(ButtonType.ROUTE_FROM), primaries(buttons, true))
     }
 
     @Test
     fun addStopWhenStopIsAllowed() {
         val buttons =
-            listOf(ButtonType.ROUTE_FROM, ButtonType.ROUTE_ADD, ButtonType.ROUTE_TO, ButtonType.BOOKMARK_DELETE)
+            listOf(ButtonType.ROUTE_TO, ButtonType.ROUTE_ADD, ButtonType.BOOKMARK_DELETE)
         assertEquals(listOf(ButtonType.ROUTE_ADD), primaries(buttons, false))
     }
 
@@ -154,9 +191,8 @@ class PlacePageButtonsTest {
         val buttons =
             listOf(
                 ButtonType.BACK,
-                ButtonType.ROUTE_FROM,
-                ButtonType.BOOKMARK_SAVE,
                 ButtonType.ROUTE_TO,
+                ButtonType.BOOKMARK_SAVE,
                 ButtonType.TRACK_DELETE,
             )
         assertEquals(listOf(ButtonType.ROUTE_TO), primaries(buttons, false))

@@ -7,6 +7,7 @@
   android:layout_height="match_parent"
   android:background="?cardBackground">
   <androidx.core.widget.NestedScrollView
+    android:id="@+id/download_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_above="@+id/button_container"
@@ -97,7 +98,7 @@
         android:gravity="center"
         android:textColor="?android:textColorSecondary"
         tools:text="@string/download_resources" />
-      <!-- Download progress as a number, next to the bar at the bottom. -->
+      <!-- Download progress as a number; brought into view when a download starts. -->
       <TextView
         android:id="@+id/download_percent"
         android:layout_width="match_parent"

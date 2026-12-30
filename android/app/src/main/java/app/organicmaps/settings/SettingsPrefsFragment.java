@@ -232,7 +232,7 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
     final ListPreference languagePref = getPreference(getString(R.string.pref_syria_app_language));
     languagePref.setValue(SyriaLocale.currentLanguage(requireContext()));
     languagePref.setOnPreferenceChangeListener((preference, newValue) -> {
-      SyriaLocale.setAppLanguage((String) newValue);
+      SyriaLocale.setAppLanguage(requireContext(), (String) newValue);
       return true;
     });
     initSyriaServerPref();

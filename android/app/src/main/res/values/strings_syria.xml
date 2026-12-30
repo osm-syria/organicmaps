@@ -401,4 +401,28 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_category_mosque">Mosque</string>
   <string name="syria_category_car_repair">Car repair</string>
   <string name="syria_category_car_repair_query">Car Repair Workshop</string>
+  <!-- Place page: the main button, from my location to the place. -->
+  <string name="syria_directions">Directions</string>
+  <!-- Route planner: hints in the empty start and destination slots. -->
+  <string name="syria_choose_start">Choose a start</string>
+  <string name="syria_choose_destination">Choose a destination</string>
+  <!-- Battery notice (BatteryNotice): before a recording, live location or navigation while battery use is not Unrestricted. -->
+  <string name="syria_battery_notice_title">Let the app work with the screen off</string>
+  <string name="syria_battery_notice_message">Android may stop the app when the screen is off: your trip then has gaps, and live location stops. In the app\'s battery usage, choose Unrestricted:</string>
+  <string name="syria_battery_setting_title">App battery usage</string>
+  <string name="syria_battery_option_unrestricted">Unrestricted</string>
+  <string name="syria_battery_option_optimized">Optimized</string>
+  <string name="syria_battery_option_restricted">Restricted</string>
+  <string name="syria_battery_open_settings">Open settings</string>
+  <!-- Toast after coming back from the settings, with syria_battery_unrestricted or another status. -->
+  <string name="syria_battery_done">Done. %1$s</string>
+  <!-- Map recording button, while battery use is not Unrestricted (spoken). -->
+  <string name="syria_battery_mark">Battery use is not Unrestricted</string>
+  <!-- Battery card and notice: the phone maker's own switches (dontkillmyapp.com). -->
+  <string name="syria_battery_maker_open">Phone settings</string>
+  <string name="syria_battery_steps_samsung">On Samsung phones also: Settings › Battery › Background usage limits › Never sleeping apps, and add Syria Organic Maps.</string>
+  <string name="syria_battery_steps_xiaomi">On Xiaomi, Redmi and POCO phones also: turn on Autostart for the app, and in its Battery saver choose No restrictions.</string>
+  <string name="syria_battery_steps_huawei">On Huawei and Honor phones also: Battery › App launch, turn off Manage automatically for the app, and keep Auto-launch, Secondary launch and Run in background on.</string>
+  <string name="syria_battery_steps_oppo">On Oppo, Realme and OnePlus phones also: in the app\'s battery usage, allow background activity and auto launch.</string>
+  <string name="syria_battery_steps_vivo">On Vivo phones also: Battery › Background power consumption, and allow high background use for the app.</string>
 </resources>

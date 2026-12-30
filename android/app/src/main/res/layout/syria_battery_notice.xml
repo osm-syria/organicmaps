@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Battery notice (BatteryNotice): why, then a drawing of Android's battery setting with the choice to make. -->
+<ScrollView
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content">
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="@dimen/margin_half"
+    android:paddingEnd="24dp">
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/syria_battery_notice_message"
+      android:textAlignment="viewStart"
+      android:textAppearance="?fontBody2"
+      android:textColor="?android:textColorPrimary" />
+    <com.google.android.material.card.MaterialCardView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/margin_base"
+      android:importantForAccessibility="noHideDescendants"
+      app:cardCornerRadius="12dp"
+      app:cardElevation="0dp"
+      app:strokeColor="?android:textColorSecondary"
+      app:strokeWidth="1dp">
+      <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/margin_half"
+        android:paddingBottom="@dimen/margin_half">
+        <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:paddingStart="@dimen/margin_base"
+          android:paddingEnd="@dimen/margin_base"
+          android:text="@string/syria_battery_setting_title"
+          android:textAlignment="viewStart"
+          android:textAppearance="?fontBody2"
+          android:textColor="?android:textColorSecondary" />
+        <RadioButton
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="@dimen/margin_half"
+          android:layout_marginEnd="@dimen/margin_half"
+          android:background="@drawable/syria_battery_choice"
+          android:buttonTint="@color/syria_brand_teal"
+          android:checked="true"
+          android:clickable="false"
+          android:focusable="false"
+          android:text="@string/syria_battery_option_unrestricted"
+          android:textAppearance="?fontBody1"
+          android:textStyle="bold" />
+        <RadioButton
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="@dimen/margin_half"
+          android:layout_marginEnd="@dimen/margin_half"
+          android:clickable="false"
+          android:focusable="false"
+          android:text="@string/syria_battery_option_optimized"
+          android:textAppearance="?fontBody1"
+          android:textColor="?android:textColorSecondary" />
+        <RadioButton
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="@dimen/margin_half"
+          android:layout_marginEnd="@dimen/margin_half"
+          android:clickable="false"
+          android:focusable="false"
+          android:text="@string/syria_battery_option_restricted"
+          android:textAppearance="?fontBody1"
+          android:textColor="?android:textColorSecondary" />
+      </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <TextView
+      android:id="@+id/battery_notice_maker"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/margin_base"
+      android:textAlignment="viewStart"
+      android:textAppearance="?fontBody2"
+      android:textColor="?android:textColorSecondary" />
+  </LinearLayout>
+</ScrollView>

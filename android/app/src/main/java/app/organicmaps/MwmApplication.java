@@ -137,7 +137,7 @@ public class MwmApplication extends Application implements Application.ActivityL
   public void onCreate()
   {
     super.onCreate();
-    SyriaLocale.applyDefaultOnce(this);
+    SyriaLocale.applyChosen(this);
     SyriaStatus.init(this);
     Logger.i(TAG, "Initializing application");
 

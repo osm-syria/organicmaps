@@ -73,6 +73,8 @@ import app.organicmaps.syria.VoicePrompt;
 import app.organicmaps.syria.account.ConsentActivity;
 import app.organicmaps.syria.account.LoginActivity;
 import app.organicmaps.syria.search.SyriaSearchScreen;
+import app.organicmaps.syria.tracking.BackgroundMode;
+import app.organicmaps.syria.tracking.BatteryNotice;
 import app.organicmaps.syria.tracking.MapLine;
 import app.organicmaps.syria.tracking.TrackingActivity;
 import app.organicmaps.syria.update.AppUpdates;
@@ -1099,6 +1101,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     ThemeSwitcher.INSTANCE.synchronizeMapStyle(this, mMapController.isRenderingActive());
     makeNavigationBarTransparentInLightMode();
     SyriaLocale.checkChanged(this);
+    BatteryNotice.onResume(this);
     AppUpdates.onResume(this);
     // Syria: signed in before the consent screen existed, so nothing is uploaded until they agree.
     ConsentActivity.askSignedInUser(this);
@@ -1664,6 +1667,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     closeFloatingPanels();
     setFullscreen(false);
     RoutingController.get().start();
+    BatteryNotice.askIfNeeded(this);
   }
 
   @Override
@@ -2257,7 +2261,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     showTrackRecordingUi();
     Toast.makeText(this, R.string.track_recording, Toast.LENGTH_SHORT).show();
     TrackRecordingService.startForegroundService(getApplicationContext());
-    Utils.showBatteryOptimizationWarningIfNeeded(this);
+    BatteryNotice.askIfNeeded(this);
     return true;
   }
 
@@ -2326,7 +2330,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private void onActivityTrackingOptionSelected()
   {
     closeFloatingPanels();
-    startActivity(new Intent(this, SyriaPrefs.isLoggedIn(this) ? TrackingActivity.class : LoginActivity.class));
+    // The amber mark on the recording button leads to the battery card.
+    final boolean battery = BackgroundMode.current(this) != BackgroundMode.UNRESTRICTED;
+    startActivity(new Intent(this, SyriaPrefs.isLoggedIn(this) ? TrackingActivity.class : LoginActivity.class)
+                      .putExtra(TrackingActivity.EXTRA_BATTERY, battery));
   }
 
   public void onShareLocationOptionSelected()

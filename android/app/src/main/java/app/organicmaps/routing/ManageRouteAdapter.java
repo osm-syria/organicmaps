@@ -161,7 +161,8 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     final String title;
     if (isPlaceholder)
     {
-      title = mContext.getString(slotType == RouteMarkType.Start ? R.string.p2p_from_here : R.string.p2p_to_here);
+      title = mContext.getString(slotType == RouteMarkType.Start ? R.string.syria_choose_start
+                                                                  : R.string.syria_choose_destination);
     }
     else
     {

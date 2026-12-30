@@ -22,205 +22,9 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
         an app installed from Play to update itself any other way, so a Play install should then just wait.
   - [ ] Once installed from Play: the dot on the logo button and the highlight in About come from Play, and
         "Download and update" starts Play's update (`PlayInAppUpdate.startUpdate`). Not tried yet.
-- [ ] **4. Syria search, in the style of Google Maps.**
-
-  Prompt:
-
-  > Build a new search for Syria Organic Maps in our own code (`syria/search/`), in the style of Google Maps.
-  >
-  > - **Engine:** run it on Organic Maps' search engine (`SearchEngine` in the SDK, the C++ engine in
-  >   `libs/search`), so it keeps working offline and keeps the map data's names in every language. Copy only what
-  >   is needed from Organic Maps' screen (`search/SearchFragment`, `SearchAdapter`, `CategoriesAdapter`), and leave
-  >   that screen in the code: route point picking still needs it, and it keeps merges from Organic Maps simple.
-  > - **Where search opens today:** `MwmActivity.showSearch` and the search button of the bottom menu. Organic Maps'
-  >   screen should only show for route point picking.
-  > - **Build it in steps, each one usable on its own:**
-  >   1. the box, the categories and the new screen;
-  >   2. understanding the query;
-  >   3. regular expressions and the filters.
-  >
-  > The box on the map:
-  >
-  > - A wide, rounded search box across the top of the map, always shown on the map screen, with the hint «ابحث
-  >   هنا» / "Search here", and a microphone and a clear button at its end.
-  > - The microphone uses Android's speech recognition, Arabic first. Hide it when the phone has none (some Huawei
-  >   phones). Say in the privacy policy that the phone's speech service, often Google's, may receive the voice.
-  > - Tapping the box opens the search screen.
-  > - The buttons now at the top (north button, connection light, recording light, `SyriaMapButtons`) move below the
-  >   box and the categories.
-  > - Hide the box during navigation and in picture-in-picture.
-  >
-  > Categories:
-  >
-  > - A row of chips under the box, scrolling sideways, with an icon and a name. The ones most used in Syria come
-  >   first: fuel, bakery, pharmacy, hospital, restaurant, ATM and money exchange, mosque, hotel, car repair. Check
-  >   each type exists in `data/categories.txt` and has its Arabic name.
-  > - The last chip, «المزيد» / "More", opens the full grid of categories (`DisplayedCategories`).
-  > - Tapping a chip searches that category around the map view at once: pins on the map and the list in the bottom
-  >   sheet.
-  > - The full grid also shows in the search screen while the box is empty.
-  >
-  > The search screen:
-  >
-  > - Full screen, with the box at the top and a back arrow.
-  > - **While the box is empty:** recent searches (`SearchRecents`, each one removable), then the category grid.
-  > - **While typing,** results come as you type, from three sources:
-  >   - the map (the engine's results);
-  >   - places in the user's lists (search in bookmarks);
-  >   - recent searches.
-  > - **Each result row:** its icon, name, type, address, distance and direction from the user, and "open now" when
-  >   the map has opening hours.
-  > - **The search key or "Show on map"** shows all the results on the map.
-  >
-  > Results on the map:
-  >
-  > - **Pins and bottom sheet:** pins for the results, and a bottom sheet with the list. It can be dragged down to a
-  >   bar, to half the screen, or to full screen.
-  > - **"Search this area":** a button that shows after the map is moved, and searches the new view.
-  > - **Filter chips over the list:**
-  >   - open now;
-  >   - nearest first;
-  >   - within 1, 5 or 20 km.
-  > - **Tapping a result** opens the place page that exists today.
-  >
-  > Results outside Syria:
-  >
-  > - **A red flag on every result outside Syria:** a red badge with a flag icon and «خارج سوريا» / "Outside Syria"
-  >   on the result row, a red pin on the map, and the same badge on the place page it opens. Users must not think a
-  >   town of the same name in Lebanon, Turkey or Iraq is the one in Syria.
-  > - **Inside or outside:** check the point against the app's Syria border (`MapManager.nativeFindCountry`, which
-  >   reads `data/packed_polygons.bin`, Syria only: it gives `Syria` inside and nothing outside). Do it once per
-  >   result, off the main thread, and cache it, so typing stays smooth.
-  > - **Where they come from:** only the World map covers other countries (cities, countries, seas), but also
-  >   coordinates, shared links and the user's saved places can be outside. All of them get the flag.
-  > - **Order:** results in Syria come first; results outside follow, under a small heading «خارج سوريا».
-  > - **Near the border:** check places right on the border (the Lebanese and Turkish borders, Al-Tanf, the
-  >   Golan) follow the app's map border, and show the user the border cases before deciding anything there.
-  > - Light and dark theme: the red must stay readable on both, and the flag must not rely on colour alone (icon and
-  >   text).
-  >
-  > Understanding the query:
-  >
-  > Use regular expressions in a small Kotlin parser that runs before the engine, as plain functions so it can be
-  > unit-tested.
-  >
-  > - **Arabic spellings:** first check what the engine already folds (`libs/indexer/search_string_utils.cpp`,
-  >   `libs/base/normalize_unicode.cpp`), then add only what is missing:
-  >   - أ إ آ ٱ → ا;
-  >   - ة and ه at the end of a word;
-  >   - ى and ي;
-  >   - ؤ and ئ;
-  >   - harakat and tatweel (ـ);
-  >   - Arabic-Indic digits → 0–9;
-  >   - an optional ال.
-  >
-  >   What has to match inside the map index belongs in the C++ engine, with tests in `indexer_tests`, because it
-  >   changes search in every language.
-  > - **Common abbreviations:** a small table, for example «ش.» = شارع and «د.» = دكتور.
-  > - **Coordinates and links** go straight to the point:
-  >   - "33.51, 36.29", with Arabic digits and the Arabic comma «،»;
-  >   - degrees, minutes and seconds with N/E or ش/ق;
-  >   - plus codes;
-  >   - `geo:` links, and links from Google Maps, OpenStreetMap and our own shared links.
-  >
-  >   The engine and the link parser already read some of these: reuse them and add the missing ones.
-  > - **Near a place:** «صيدلية قرب ساحة الأمويين», «بالقرب من», «جنب» and "near": find the place first, then
-  >   search the category around it.
-  > - **In a city:** «مطاعم في حلب»: the category inside that city.
-  > - **Open now and distance:** «مفتوح الآن» / "open now" and «ضمن 2 كم» / "within 2 km" become the filters above.
-  > - **Phone numbers:** a number finds the places with that phone.
-  > - **Regular expressions for advanced users:** a query between slashes, such as `/^مطعم.*(الشام|دمشق)$/`, is a
-  >   real regular expression.
-  >   - It filters the names of the places around the map view and of the user's saved places. The engine's index
-  >     cannot be searched with a regular expression.
-  >   - Limit its length and run time, off the main thread, so a bad pattern cannot freeze the app.
-  >   - A pattern that does not compile shows a short error.
-  > - **Debug commands:** keep `?dark`, `?debug-info` and the others (`HiddenCommand`) working.
-  >
-  > Keep:
-  >
-  > - The `SearchLogger` calls (query, number of results, chosen result), under the same consent rules.
-  > - Searches opened from links of other apps (`showSearch(query, locale, isSearchOnMap)`).
-  > - Route point picking: keep Organic Maps' screen there, and move it to the new search in a later step.
-  >
-  > Look and speed:
-  >
-  > - Arabic and right to left first: the chips start from the right, and the microphone sits on the left.
-  > - Light and dark theme, portrait and landscape. In landscape the box is narrower and does not cover the side
-  >   buttons.
-  > - Material 3 and the app's colours.
-  > - Typing stays smooth:
-  >   - wait about 250 ms after the last key;
-  >   - cancel the previous search (`cancelInteractiveSearch`);
-  >   - keep the parser to a few milliseconds.
-  >
-  > Tests:
-  >
-  > - **Unit tests for the parser:** every rule, with Arabic and English examples, Arabic digits, a regular
-  >   expression that does not compile, and a slow one.
-  > - **On the user's phone over Wi-Fi debugging,** not on the emulator, with the app in Arabic:
-  >   - real queries: names in different spellings, «صيدلية قرب …», coordinates in several formats, a shared link,
-  >     a regular expression;
-  >   - offline;
-  >   - the chips and the bottom sheet;
-  >   - results outside Syria: a city name that exists in a neighbouring country too, a capital such as «بيروت»,
-  >     coordinates and a shared link outside Syria, a saved place abroad, and places right on the border;
-  >   - picking a route point;
-  >   - the microphone;
-  >   - dark theme and landscape.
-  >
-  >   Run the same queries in the old search first. Note any that now give worse results.
-  > - Record the steps and results in `Syria/screenshots/syria-search/TESTING.md`. Save Arabic screenshots next to
-  >   it and send them as you go.
-  > - Add a line to the version history in English and Arabic, and a card with a screenshot on the website.
 - [ ] **5. Let users remove an old device from "Send to my devices".** A reinstalled or replaced phone signs in as a new
       device, and the old one stays in the list. Add `DELETE /me/devices/:id` and a remove action in the device
       picker, or hide devices not seen for some months.
-- [ ] **7. Show users that "Unrestricted" battery use is needed.**
-
-  Prompt:
-
-  > Android often stops or slows apps in the background. Trips then have gaps, live location stops, and the sync
-  > waits. Show users clearly that the app needs battery use set to "Unrestricted", and help them set it.
-  >
-  > What exists:
-  > - `BackgroundMode` (`syria/tracking/BackgroundMode.kt`) reads the setting (unrestricted, optimized, restricted)
-  >   and opens the right settings screen (`openSettings`).
-  > - The recordings page has a battery card coloured by the setting, with a "Fix" button.
-  > - The setting goes to the server with every trip start and stop (`tracking_start`, `tracking_stop`).
-  > - Organic Maps shows a one-time warning before its own recording (`Utils.showBatteryOptimizationWarningIfNeeded`).
-  >
-  > Add:
-  >
-  > - **When it matters:** before the first trip recording, live location or navigation while the setting is not
-  >   unrestricted, show a short dialog in Arabic and English:
-  >   - why: gaps in the trip, live location stopping;
-  >   - a picture of the setting to choose;
-  >   - "Open settings" and "Not now".
-  >
-  >   Ask again at most once a week, and never once it is unrestricted.
-  > - **On the map:** a small amber mark on the recording button while the setting is not unrestricted. Tapping it
-  >   opens the recordings page at the battery card.
-  > - **Where to set it, by phone:** Samsung, Xiaomi, Huawei, Oppo and others have their own extra switches (auto
-  >   start, sleeping apps, app launch).
-  >   - Add short steps per maker, with a button to their screen when it can be opened.
-  >   - Fall back to the app's info screen.
-  >   - Use dontkillmyapp.com as the source, and test on what we can.
-  > - **After coming back from the settings:** read the setting again and say "Done" when it changed.
-  > - **The admin panel:** the share of users and trips by battery setting, and the trips' gaps next to it, so we see
-  >   whether the notice helps.
-  >
-  > Tests:
-  >
-  > - Unit-test the rules: when to ask, how often, never once unrestricted.
-  > - On the emulator in Arabic:
-  >   - each setting;
-  >   - the dialog before a recording;
-  >   - the mark on the map;
-  >   - coming back from the settings;
-  >   - dark theme and landscape.
-  > - Record the steps and results in `Syria/screenshots/battery-notice/TESTING.md`, with screenshots. Add a version
-  >   history line in English and Arabic, and a sentence on the website.
 - [ ] **8. Give the repository the identity of Syria Organic Maps.**
 
   Prompt:
@@ -276,72 +80,6 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   >
   > Show the user the new README rendered (or a preview) before committing. Changing the GitHub settings is public:
   > ask before running `gh repo edit`.
-- [ ] **9. Always show the download percentage on the first start.**
-
-  Prompt:
-
-  > On the first start after installing, the download screen (`DownloadResourcesLegacyActivity`,
-  > `activity_download_resources.xml`) shows the welcome card, then the download texts and the percentage
-  > (`download_percent`), all inside a scrolling area. The progress bar and the button stay pinned at the bottom.
-  >
-  > On smaller screens, and with the long Arabic welcome text, the percentage is below the fold: users do not see
-  > that the download is moving.
-  >
-  > - **When the download starts,** by the button or by itself, scroll the page down smoothly so the percentage and
-  >   the text above it are in view.
-  > - **Keep it in view while the download runs.** If the user scrolls up to read the welcome text, do not pull the
-  >   page back down at every percent: only scroll again when they have not touched the page for a few seconds, or
-  >   not at all.
-  > - **Also show the percentage next to the pinned progress bar** (for example "81%" at its end, or on the button,
-  >   «توقيف مؤقت ٨١٪»), so it is always visible whatever the scroll.
-  > - **Read the same way in Arabic and English,** right to left. Digits follow the app's language, as elsewhere on
-  >   this screen.
-  > - **Do not change** the download itself, nor the "Do you want to download Syria?" choice.
-  >
-  > Tests on the emulator (the light one, `Syria_Lite`, 720×1560) in Arabic and English, from a fresh install:
-  > - the page scrolls to the percentage when the download starts;
-  > - the percentage stays visible to the end;
-  > - scrolling up during the download is respected;
-  > - pause and resume;
-  > - landscape;
-  > - a tall screen where nothing needs scrolling.
-  >
-  > Record them in `Syria/screenshots/download-progress/TESTING.md`, with screenshots. Add a version history line in
-  > English and Arabic.
-- [ ] **10. One clear "Directions" button on a selected place.**
-
-  Prompt:
-
-  > When a place is selected, its page shows "Route from" («الطريق من هنا») and "Route to" («الطريق إلى») side by
-  > side with the bookmark button. Users on the ground do not see which one to tap: almost everyone wants to go *to*
-  > the place, from where they are.
-  >
-  > Redesign the buttons of the place page on Android (`PlacePageController` builds the list,
-  > `PlacePageButtons` / `PlacePageButtonFactory` draw it):
-  >
-  > - **Remove "Route from"** from the place page, for places, bookmarks and tracks.
-  > - **Rename "Route to" to "Directions"** («الاتجاهات»), and make it the main button: first in reading order, filled
-  >   with the app's colour, wider than the others, as in Google Maps. Use our own string in `strings_syria.xml`,
-  >   not the Organic Maps one.
-  > - **"Directions" starts from my location** and builds the route at once, as "Route to" does now. When the location
-  >   is unknown or off, open the route planner with this place as the destination and the start empty, with a
-  >   clear hint to choose a start («اختر نقطة الانطلاق»): that is where "Route from" lives now.
-  > - **Choosing another start stays possible** in the route planner: tapping the start field lets the user pick a
-  >   place on the map or from search. Check this works without the place page's "Route from".
-  > - **While a route is being planned,** keep what the planner needs: "Add stop", and filling an empty start or end
-  >   (`isWaitingStopPick`, `ROUTE_APPEND`, `ROUTE_REPLACE`). Only the plain "Route from" goes.
-  > - **The other buttons** (save to my places, share, more) stay, smaller and after "Directions".
-  > - **Android Auto** keeps its own screens: do not change them.
-  > - Update the unit tests of `PlacePageButtons` (`isPrimary`, `addTrackButtons`) and add one for the new order.
-  >
-  > Tests on the emulator (`Syria_Lite`) in Arabic, then English, light and dark, portrait and landscape:
-  > - a place from the map, a search result, a bookmark, a track;
-  > - "Directions" with location on (route built from my location) and off (planner opens, asks for a start);
-  > - changing the start in the planner;
-  > - "Add stop" while a route is shown.
-  >
-  > Record them in `Syria/screenshots/directions-button/TESTING.md`, with before and after screenshots. Add a version
-  > history line in English and Arabic.
 - [ ] **11. Notifications from the admin panel to all or chosen users.**
 
   Prompt:
@@ -380,7 +118,7 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   > - **Install date** (first start of the app): before, after, between; or "installed in the last N days" for
   >   a welcome or a tip after the first week.
   > - **Last opened:** not opened for N days, to bring back users who stopped.
-  > - **Battery setting:** "Unrestricted" or not (links with item 7).
+  > - **Battery setting:** "Unrestricted" or not (the app already reports it for the battery notice).
   > - **App version:** older than a given version, for "please update" messages. **Build:** Play, APK from the
   >   website, Huawei.
   > - **Map on the phone:** older than the published map (links with the map update message).
@@ -399,7 +137,7 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   > - Download maps; update maps.
   > - Trip recording; my recorded trips.
   > - My places and lists; incoming locations; send to my devices.
-  > - Settings; the battery setting (item 7); the notifications setting.
+  > - Settings; the battery setting (its card on the recording screen); the notifications setting.
   > - Sign in; my account.
   > - About; version history; download the new version.
   > - Privacy policy; a page of the website; any web link (opened in the browser, after a check that it is
@@ -465,6 +203,90 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   > Tests on the local Docker API with seeded devices on several versions and builds, then on the VPS data
   > (read-only). Record them in `Syria/screenshots/admin-devices-versions/TESTING.md`, with screenshots of the card
   > in Arabic and English.
+- [ ] **13. Optional maps of the neighbouring countries: Türkiye, Iraq, Jordan and Lebanon.**
+
+  Prompt:
+
+  > Today the app knows only World, WorldCoasts and Syria. People drive to and from Türkiye, Iraq, Jordan and
+  > Lebanon, and the roads near the borders stop at the Syrian line. Let users download the maps of these four
+  > countries if they want, from our server like Syria, and keep them up to date at the same pace.
+  >
+  > **Not by default:** Syria (with World and WorldCoasts) stays the only map downloaded on the first start. The
+  > neighbours are a choice in the map downloader, nothing more.
+  >
+  > **The map files**, as Organic Maps splits them (`data/borders/`):
+  > - Türkiye: 9 regions (`Turkey_Aegean Region`, `Turkey_Black Sea Region`, `Turkey_Central Anatolia Region_Ankara`,
+  >   `…_Kayseri`, `Turkey_Eastern Anatolia Region`, `Turkey_Marmara Region_Bursa`, `…_Istanbul`,
+  >   `Turkey_Mediterranean Region`, `Turkey_Southeastern Anatolia Region`), so users take only the part they need
+  >   (Gaziantep and Hatay are in Southeastern Anatolia and Mediterranean);
+  > - Iraq: `Iraq_North` and `Iraq_South`;
+  > - Jordan and Lebanon: one file each.
+  >
+  > **Server (backend repo, `maps-pipeline/`):**
+  > - `update_from_om.py` mirrors these files from the Organic Maps CDN with Syria, World and WorldCoasts, for the
+  >   same version, and checks their sizes and hashes the same way. One version holds all of them: a new version is
+  >   published only when every file downloaded.
+  > - The served `countries.json` lists them under their countries (Türkiye and Iraq as groups of regions), with
+  >   sizes, so the downloader shows them as Organic Maps does.
+  > - Same schedule as Syria (weekly, Friday 03:00), same type gate, same Telegram alert to admins, the same
+  >   `/admin/maps` page with the new files.
+  > - **Disk:** the VPS has about 3.6 GB free and keeps the newest 4 versions. Türkiye alone is several hundred MB.
+  >   Measure the sizes first, then keep fewer old versions of the neighbours (for example 2), or tell the user that
+  >   the disk must grow, before publishing.
+  >
+  > **App:**
+  > - `data/countries.json` (the copy in the APK) lists the new files, so they appear in the downloader before the
+  >   first server check.
+  > - `data/packed_polygons.bin` and `data/twm_grid.json` are Syria-only today; a map centred outside Syria, or a
+  >   terrain tile shared with a neighbour, aborts the app (`MapManager.nativeGetAttributes`,
+  >   `Storage::NotifyStatusChangedForHierarchy`). Rebuild them
+  >   for the five countries (`generator_tool --generate_packed_borders`, `maps-pipeline/make_twm_grid.py`) and add
+  >   the neighbours' terrain tiles to the mirror if contour lines are wanted there.
+  > - Map updates already work through `data_version.json` and "Update all": a downloaded neighbour is updated with
+  >   Syria, and a neighbour that was not downloaded is not.
+  > - The "Outside Syria" badge of the search must keep working when these maps are present.
+  > - Search, routing across the border (Damascus to Beirut, Aleppo to Gaziantep), and the map download screen in
+  >   Arabic and English.
+  >
+  > **On the website:** one sentence that the neighbouring maps can be added from the app.
+  >
+  > Tests:
+  > - Server: run the update on the local Docker setup, then a dry run on the VPS, and check the space used.
+  > - Emulator (`Syria_Lite`) in Arabic: the downloader lists the four countries and the Türkiye and Iraq regions
+  >   with sizes; download Lebanon and one Türkiye region; a route Damascus to Beirut; search a place in Beirut;
+  >   publish a newer test version and check "Update all" updates Syria and the downloaded neighbours only; delete a
+  >   neighbour; a fresh install still downloads only Syria.
+  > - Record them in `Syria/screenshots/neighbour-maps/TESTING.md`, with screenshots. Add a version history line in
+  >   English and Arabic.
+- [ ] **14. Fix: a short sound when a shared link opens the app.**
+
+  Prompt:
+
+  > When someone who has the app opens a shared place link (`https://organicmaps.openstreetmap.sy/l/…`, or
+  > `ge0.me`), a voice starts and stops at once, as if Google's text-to-speech began a sentence and was cut off.
+  > Find the cause and remove it.
+  >
+  > Reproduce first, on the emulator (`Syria_Lite`, Arabic) and, if the user agrees, the phone:
+  > - the app closed, then open a link (`adb shell am start -a android.intent.action.VIEW -d <link>`), and the app
+  >   already open in the background, then the same;
+  > - a link opened from Telegram or WhatsApp, as users do;
+  > - record logcat (`TextToSpeech`, `TtsPlayer`, `WelcomeNarrator`, `NarrationDialog`, `VoicePrompt`, audio focus)
+  >   and say which code speaks, with what text.
+  >
+  > Places to check:
+  > - The start screen (`DownloadResourcesActivity`) is the launcher and also receives links: `WelcomeNarrator`
+  >   creates a `TextToSpeech` there and may start the welcome text before the screen hands over to the map, then
+  >   `release()` stops it.
+  > - The spoken screen guides (`NarrationDialog`, auto on a first visit) and `VoicePrompt`.
+  > - Organic Maps' `TtsPlayer` (navigation voice), which starts its engine at launch.
+  >
+  > The fix: no speech unless a screen is shown long enough to be read, or the user pressed Listen. A screen that is
+  > only passed through on the way to the map (a link, a notification, a widget) must not create a speech engine or
+  > speak. Do not change the welcome narration on a real first start, nor the spoken guides when their screen opens.
+  >
+  > Tests: the cases above, before and after, in Arabic and English, plus a real first start (the welcome still
+  > speaks when Listen is pressed or plays by itself as today). Record them in
+  > `Syria/screenshots/share-link-sound/TESTING.md`. Add a version history line in English and Arabic.
 
 ## Ideas
 

@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
+import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.util.ThemeUtils;
 
 public class PlacePageButtonFactory
@@ -56,7 +57,8 @@ public class PlacePageButtonFactory
       }
       case ROUTE_TO ->
       {
-        titleId = R.string.p2p_to_here;
+        // Syria Organic Maps: "Directions" from my location; while planning it sets the destination.
+        titleId = RoutingController.get().isPlanning() ? R.string.p2p_to_here : R.string.syria_directions;
         yield R.drawable.ic_route_to;
       }
       case ROUTE_ADD ->

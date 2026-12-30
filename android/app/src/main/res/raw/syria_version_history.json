@@ -7,6 +7,21 @@
   "versions": [
     {
       "en": [
+        "A selected place now has one clear Directions button, first and in the app's colour: it builds the route from where you are. Route from here is gone; choose another start in the route planner",
+        "Fixed: the app no longer switches its language or asks to restart by itself after the phone restarts or the app updates; only a change in Settings does",
+        "First start: the download percentage now also shows at the end of the progress bar, and the page scrolls to it when the download starts (it waits while you read the welcome text)",
+        "Recording trips and navigation: when Android limits the app in the background, the app shows once a week how to set its battery usage to Unrestricted, so recordings have no gaps. An amber dot on the trips button shows the setting is still limited"
+      ],
+      "ar": [
+        "صار للمكان المحدَّد زر واحد واضح «الاتجاهات»، أولاً وبلون التطبيق: يرسم الطريق من مكانك. أُزيل «الطريق من هنا»، ويمكن اختيار نقطة انطلاق أخرى في مخطِّط الطريق",
+        "إصلاح: لم يعد التطبيق يغيّر لغته أو يطلب إعادة التشغيل من تلقاء نفسه بعد إعادة تشغيل الهاتف أو تحديث التطبيق؛ يحدث ذلك فقط عند تغييرها من الإعدادات",
+        "التشغيل الأول: تظهر نسبة التنزيل الآن أيضاً عند طرف شريط التقدّم، وتنتقل الصفحة إليها عند بدء التنزيل (وتنتظر ما دمت تقرأ نص الترحيب)",
+        "تسجيل الرحلات والملاحة: عندما يقيّد Android التطبيق في الخلفية، يعرض التطبيق مرة في الأسبوع كيف تجعل استخدامه للبطارية «غير مقيّد»، فلا تبقى فجوات في التسجيل. وتدلّ نقطة كهرمانية على زر الرحلات أن الإعداد ما زال مقيّداً"
+      ]
+    },
+    {
+      "version": "2026.12.30-4",
+      "en": [
         "New search, in the style of Google Maps: a wide box at the top of the map with a microphone, and chips for fuel, bakery, pharmacy, hospital, restaurants, ATM, money exchange, mosque, hotel and car repair",
         "Results come as you type, from the map, your lists and your recent searches, with the distance and direction; Show on map puts them in a sheet you can drag, with filters for open now, nearest first and within 1, 5 or 20 km, and Search this area after the map moves",
         "The search understands «صيدلية قرب ساحة الأمويين», «مطاعم في حلب», «مفتوح الآن», «ضمن 2 كم», coordinates with Arabic digits, shared links, and patterns between slashes such as /^مطعم.*الشام$/",

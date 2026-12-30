@@ -29,6 +29,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.view.ViewCompat;
+import androidx.core.widget.NestedScrollView;
 import app.organicmaps.base.BaseMwmFragmentActivity;
 import app.organicmaps.downloader.MapManagerHelper;
 import app.organicmaps.intent.Factory;
@@ -59,6 +60,12 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
   private TextView mTvMessage;
   private LinearProgressIndicator mProgress;
   private TextView mTvPercent;
+  // The same percentage at the end of the pinned bar.
+  private TextView mTvBarPercent;
+  private NestedScrollView mScroll;
+  // When the user last touched the page: the percentage is not pulled back into view while they read.
+  private long mLastTouchAt;
+  private static final long SCROLL_IDLE_MS = 4000;
   private WelcomeNarrator mNarrator;
   private Button mBtnDownload;
   private CheckBox mChbDownloadCountry;
@@ -270,7 +277,27 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
   {
     mProgress.setProgressCompat(value, true);
     final int max = mProgress.getMax();
-    mTvPercent.setText(max > 0 ? String.format(Locale.getDefault(), "%d%%", (int) ((long) value * 100 / max)) : "");
+    final String percent =
+        max > 0 ? String.format(Locale.getDefault(), "%d%%", (int) ((long) value * 100 / max)) : "";
+    mTvPercent.setText(percent);
+    mTvBarPercent.setText(percent);
+    showPercent(false);
+  }
+
+  /**
+   * Scrolls the page down to the percentage when it is below the fold. Without {@code force}, waits until the
+   * user has not touched the page for a few seconds, so reading the welcome text is not interrupted.
+   */
+  private void showPercent(boolean force)
+  {
+    if (!force && SystemClock.elapsedRealtime() - mLastTouchAt < SCROLL_IDLE_MS)
+      return;
+    mScroll.post(() -> {
+      final View content = mScroll.getChildAt(0);
+      final int target = mTvPercent.getBottom() + content.getPaddingBottom() - mScroll.getHeight();
+      if (target > mScroll.getScrollY())
+        mScroll.smoothScrollTo(0, target);
+    });
   }
 
   private void setDownloadMessage(int bytesToDownload)
@@ -304,11 +331,18 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
     return true;
   }
 
+  @SuppressLint("ClickableViewAccessibility")
   private void initViewsAndListeners()
   {
     mTvMessage = findViewById(R.id.download_message);
     mProgress = findViewById(R.id.progressbar);
     mTvPercent = findViewById(R.id.download_percent);
+    mTvBarPercent = findViewById(R.id.progress_percent);
+    mScroll = findViewById(R.id.download_scroll);
+    mScroll.setOnTouchListener((v, event) -> {
+      mLastTouchAt = SystemClock.elapsedRealtime();
+      return false;
+    });
     mNarrator = new WelcomeNarrator(this, findViewById(R.id.syria_welcome_text), findViewById(R.id.syria_welcome_play),
                                     findViewById(R.id.syria_welcome_language));
     mBtnDownload = findViewById(R.id.btn_download_resources);
@@ -351,6 +385,7 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
   {
     setAction(PAUSE);
     doDownload();
+    showPercent(true);
   }
 
   private void onPauseClicked()
@@ -363,6 +398,7 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
   {
     setAction(PAUSE);
     doDownload();
+    showPercent(true);
   }
 
   private void onTryAgainClicked()
@@ -371,6 +407,7 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
     {
       setAction(PAUSE);
       doDownload();
+      showPercent(true);
     }
   }
 
@@ -467,6 +504,7 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
         mTvMessage.setText(getString(R.string.downloading_country_can_proceed, item.name));
         mProgress.setMax(1000);
         setProgressValue(0);
+        showPercent(true);
 
         mCountryDownloadListenerSlot = MapManager.nativeSubscribe(mCountryDownloadListener);
         MapUpdateLogger.markFirstLaunch(mCurrentCountry);

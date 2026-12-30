@@ -754,35 +754,23 @@ public class PlacePageController
         // which is ignored without a message, as in the planner.
         final boolean canNavigate = !RoutingController.get().isNavigating();
         PlacePageButtons.addTrackButtons(buttons, mMaxButtons, RoutingController.get().isStopPointAllowed(),
-                                         canNavigate);
+                                         canNavigate, PlacePageButtons.needsStart(RoutingController.get()));
+      }
+      else if (mapObject.isTrackRecording())
+      {
+        buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_DELETE);
+        buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_SAVE);
       }
       else
       {
+        final PlacePageButtons.ButtonType bookmark = mapObject.isBookmark()
+                                                       ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
+                                                       : PlacePageButtons.ButtonType.BOOKMARK_SAVE;
         if (needToShowRoutingButtons)
-          buttons.add(PlacePageButtons.ButtonType.ROUTE_FROM);
-
-        // If we can show the add route button, put it in the place of the bookmark button
-        // And move the bookmark button at the end
-        if (needToShowRoutingButtons && RoutingController.get().isStopPointAllowed())
-          buttons.add(PlacePageButtons.ButtonType.ROUTE_ADD);
-        else if (mapObject.isTrackRecording())
-        {
-          buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_DELETE);
-          buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_SAVE);
-        }
+          PlacePageButtons.addRoutingButtons(buttons, PlacePageButtons.needsStart(RoutingController.get()),
+                                             RoutingController.get().isStopPointAllowed(), bookmark);
         else
-        {
-          buttons.add(mapObject.isBookmark() ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
-                                             : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
-        }
-
-        if (needToShowRoutingButtons)
-        {
-          buttons.add(PlacePageButtons.ButtonType.ROUTE_TO);
-          if (RoutingController.get().isStopPointAllowed())
-            buttons.add(mapObject.isBookmark() ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
-                                               : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
-        }
+          buttons.add(bookmark);
       }
     }
     mViewModel.setCurrentButtons(buttons);

@@ -60,7 +60,7 @@ public class SplashActivity extends AppCompatActivity
   protected void onCreate(@Nullable Bundle savedInstanceState)
   {
     super.onCreate(savedInstanceState);
-    // Arabic before the first-run download screen; recreates this screen if it was not applied yet.
+    // The chosen language (Arabic by default) before the download screen; recreates this screen if needed.
     SyriaLocale.ensureDefault(this);
     UiThread.cancelDelayedTasks(mInitCoreDelayedTask);
     setContentView(R.layout.activity_splash);
