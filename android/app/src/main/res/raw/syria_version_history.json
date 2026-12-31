@@ -6,6 +6,7 @@
   ],
   "versions": [
     {
+      "version": "2026.12.31-1",
       "en": [
         "New: the maps of Lebanon, Jordan, Iraq (north and south) and the two regions of Türkiye on the border (Gaziantep, Hatay, Adana…) can be added in Download maps, for roads and routes across the border. Only Syria downloads by itself; \"Update all\" updates only the maps you have",
         "New: messages from the Syria Organic Maps team (news and tips) as a notification, at most one a day and none at night. Tapping it or its buttons opens the right place in the app. Your phone checks who they are for, so nothing about it is sent; only how many were shown and opened. Turn them off in Settings → App messages",
