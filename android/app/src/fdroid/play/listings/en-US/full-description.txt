@@ -14,6 +14,8 @@ Syria Organic Maps (خرائط سوريا) is an offline map and GPS navigation 
 
 <b>Up-to-date maps:</b> map updates for Syria arrive every month, without updating the app.
 
+<b>Neighbouring countries:</b> if you travel, add the maps of Lebanon, Jordan, Iraq and southern Türkiye from Download maps, with routes and navigation across the border. Only Syria downloads by itself.
+
 <b>Privacy first:</b> no ads and no tracking. Nothing is sent to our server before you agree, and you can delete your account and all its data from Settings at any time.
 
 <b>From Organic Maps:</b> bookmarks and tracks (KML, GPX, GeoJSON), contour lines and hiking trails, night mode, and OpenStreetMap editing.

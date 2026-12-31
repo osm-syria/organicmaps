@@ -7,8 +7,10 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 - [ ] **1. Publish on Google Play.** Ready in the repo: account deletion, consent, and the store listing in Arabic
       (the default language) and English, with the icon, feature graphic and phone screenshots
       (`android/app/src/fdroid/play/listings/`, made by `python Syria/brand/play_graphics.py`). Still to do:
-  - [ ] Create the app in the Play Console and upload our signing key (`c218901b…`) to Play App Signing, or add
-        Play's certificate to `assetlinks.json` so shared links keep opening the app.
+  - [x] Create the app in the Play Console (package name registered with a signed proof APK) and upload our
+        signing key (`c218901b…`) to Play App Signing ("Provide a copy of your app signing key", with `pepk.jar`
+        run by Android Studio's Java: Oracle's Java refuses its encryption library). Done 2026-12-31; internal
+        testing release 2026.12.31-2 (code 26123102). Play's automatic protection stays off: it needs Android 7.0.
   - [ ] Fill in the data safety form so it matches the consent screen and the privacy policy, including the lists
         of places and tracks and the places sent between devices (phone accounts only).
   - [ ] Account deletion link: `https://organicmaps.openstreetmap.sy/privacy.html#delete-account`.
@@ -22,6 +24,8 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
         an app installed from Play to update itself any other way, so a Play install should then just wait.
   - [ ] Once installed from Play: the dot on the logo button and the highlight in About come from Play, and
         "Download and update" starts Play's update (`PlayInAppUpdate.startUpdate`). Not tried yet.
+  - [ ] Release the same version on Play and on the website each time, so APK installs can move to Play. Huawei
+        APK installs never get Play updates: their version codes are higher.
 - [ ] **5. Let users remove an old device from "Send to my devices".** A reinstalled or replaced phone signs in as a new
       device, and the old one stays in the list. Add `DELETE /me/devices/:id` and a remove action in the device
       picker, or hide devices not seen for some months.
@@ -80,6 +84,57 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
   >
   > Show the user the new README rendered (or a preview) before committing. Changing the GitHub settings is public:
   > ask before running `gh repo edit`.
+- [ ] **15. Publish Google Play releases and the store listing from the computer.**
+
+  The build already has the Gradle Play Publisher plugin that Organic Maps uses (`com.github.triplet.play`, the
+  `play { }` block in `android/app/build.gradle`), switched off (`enabled.set(false)`), with the login read from
+  `android/app/google-play.json` (ignored by git). There is no Play Console MCP; this plugin, which calls the Google
+  Play Developer API, is the way.
+
+  Setup the user does first (it needs their Google accounts):
+
+  1. Google Cloud Console: a project with the "Google Play Android Developer API" turned on.
+  2. A service account in that project, and a JSON key for it.
+  3. Play Console → Users and permissions: invite the service account's email, for this app only, with "Release to
+     testing tracks" and "Manage store presence" ("Release to production" later, if wanted).
+  4. The key saved as `android/app/google-play.json`. Never print, copy or commit it.
+
+  Prompt:
+
+  > Make Google Play releases and the store listing publishable from Gradle with the Play publisher plugin, for the
+  > `google` flavour only.
+  >
+  > - Turn the plugin on for `googleRelease` only (for example with a Gradle property, so other builds and CI
+  >   without the key are unchanged), with `track` `internal` and `releaseStatus` `COMPLETED` by default, and app
+  >   bundles.
+  > - Contact details: `android/app/src/google/play/contact-email.txt` is still `googleplay@organicmaps.app` and
+  >   `contact-website.txt` links to `organicmaps.app`. Make them `contact@omran.blog` and
+  >   `https://organicmaps.openstreetmap.sy/`.
+  > - Store listing: check which `play/` folders the plugin merges for `googleRelease` (`src/main`, `src/google`,
+  >   and links into `src/fdroid/play`). Only Arabic (default) and English are ours: the other ~93 languages in
+  >   `src/fdroid/play/listings/` and `release-notes/` are Organic Maps' texts and must not be published as ours.
+  >   Publish only `ar` and `en-US` (or move ours to `src/google/play`).
+  > - Release notes: from the newest entry of `android/app/src/main/res/raw/syria_version_history.json`, as bullet
+  >   lines, cut to Play's 500 characters per language (Play's `<ar>`/`<en-US>` text), written to the plugin's
+  >   `release-notes/<lang>/<track>.txt` at build time or by a small script; not by hand each time.
+  > - Document in `Syria/README.md` (or the release section there) the commands:
+  >   `./gradlew publishGoogleReleaseBundle -Parm64 -Parm32` (upload to internal testing),
+  >   `promoteGoogleReleaseArtifact --from-track internal --promote-track alpha` (to closed testing),
+  >   `publishGoogleReleaseListing` (texts and images), and `bootstrapGoogleReleaseListing` to download what the
+  >   console has before overwriting it.
+  > - First run `bootstrap` into a scratch folder and compare with the repo, so a listing publish does not undo what
+  >   the user typed in the console.
+  > - Every upload, promotion or listing publish is visible to people: ask the user before each one. Release
+  >   bundles are built from the pushed commit, with a version code higher than the last one on Play.
+  >
+  > What stays in the Play Console (no API): app signing, testers and their lists, countries, content rating,
+  > target audience, app access, ads, the foreground service declarations and their videos, and the data safety
+  > form (check whether the API's data safety upload can take it from a file). Give the user the answers to fill
+  > in, matching the consent screen and the privacy policy.
+  >
+  > Test: `./gradlew tasks --all | grep -i publish` lists the tasks; a dry upload with
+  > `publishGoogleReleaseBundle --dry-run` (or the plugin's validation) works without changing Play; then, with the
+  > user's OK, one real upload to internal testing.
 
 ## Ideas
 
