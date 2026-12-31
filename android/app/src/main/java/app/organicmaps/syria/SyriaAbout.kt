@@ -19,6 +19,9 @@ import app.organicmaps.util.Utils
 
 /** The Syria Organic Maps part of the About page (layout/syria_about.xml). */
 object SyriaAbout {
+    /** Opened from a message: show the version history over About. */
+    const val EXTRA_VERSION_HISTORY = "syria_version_history"
+
     private const val COMMUNITY_URL = "https://openstreetmap.sy/"
     private const val SOURCE_URL = "https://github.com/osm-syria/organicmaps"
     private const val NAME_AR = "خرائط سوريا"
@@ -40,6 +43,11 @@ object SyriaAbout {
         link(root, R.id.syria_about_privacy, BuildConfig.SYRIA_PRIVACY_URL)
         root.findViewById<View>(R.id.syria_about_versions).setOnClickListener { SyriaVersionHistory.show(it.context) }
         bindUpdate(root, fragment)
+        val intent = fragment.requireActivity().intent
+        if (intent.getBooleanExtra(EXTRA_VERSION_HISTORY, false)) {
+            intent.removeExtra(EXTRA_VERSION_HISTORY)
+            SyriaVersionHistory.show(fragment.requireActivity())
+        }
         if (!PhoneAccount.isSignedIn(root.context)) {
             root.findViewById<TextView>(R.id.syria_about_places).setText(PhoneAccount.reason(root.context))
         }

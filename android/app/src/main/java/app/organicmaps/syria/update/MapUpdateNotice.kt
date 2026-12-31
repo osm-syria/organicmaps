@@ -27,6 +27,7 @@ import org.json.JSONException
 object MapUpdateNotice {
     private const val PREFS = "syria_map_update"
     private const val KEY_SHOWN_VERSION = "shown_version"
+    private const val SYRIA = "Syria"
 
     // Main thread only. The version is looked up once per process: the update check runs at start.
     private var lookedUp = false
@@ -48,7 +49,8 @@ object MapUpdateNotice {
     private fun check(activity: AppCompatActivity) {
         if (lookedUp || activity.isFinishing) return
         val info = MapManager.nativeGetUpdateInfo(null)
-        if (info == null || info.filesCount == 0) return
+        // Contour lines still to download also count as an update: only an older Syria map is news.
+        if (info == null || info.filesCount == 0 || MapManager.nativeHasLatestVersion(SYRIA)) return
         lookedUp = true
         Thread {
             val version = ServerUpdateCheck.get(SyriaServer.mapsDataVersionUrl)?.let(::parseDataVersion)

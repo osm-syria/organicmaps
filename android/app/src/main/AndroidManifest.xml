@@ -625,6 +625,14 @@
         android:name="androidx.car.app.minCarApiLevel"
         android:value="7" />
     <!-- Syria Organic Maps: account, activity tracking and per-app language (Arabic by default) -->
+    <!-- A tap on a message from the admins: counts it and opens what it points to. -->
+    <activity
+      android:name=".syria.messages.MessageActionActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     <activity
       android:name=".syria.account.ConsentActivity"
       android:exported="false"

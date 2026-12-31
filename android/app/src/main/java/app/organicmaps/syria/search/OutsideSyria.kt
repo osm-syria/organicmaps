@@ -9,8 +9,9 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToLong
 
 /**
- * Whether a point is outside the app's Syria border (`data/packed_polygons.bin`, which has Syria only: the country
- * lookup gives "Syria" inside and nothing outside). The lookup is cached per point and runs off the main thread.
+ * Whether a point is outside the app's Syria border (`data/packed_polygons.bin`, which has Syria and the neighbouring
+ * maps: the country lookup gives "Syria" inside, a neighbour's map id or nothing outside). The lookup is cached per
+ * point and runs off the main thread.
  */
 object OutsideSyria {
     private const val SYRIA = "Syria"

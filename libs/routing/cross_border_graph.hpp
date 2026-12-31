@@ -194,15 +194,11 @@ void CrossBorderGraphSerializer::Deserialize(CrossBorderGraph & graph, Source & 
       ending.m_numMwmId = itHash->second;
       return true;
     }
-    else
-    {
-      // Triggering of this check in runtime means that the latest built mwm set differs from
-      // the previous one ("classic" mwm set which is constant for many years). The solution is to
-      // download the latest World.mwm.
-      LOG(LERROR, ("World.mwm is outdated. Mwm hash:", mwmHash));
-      return false;
-    }
+    // A region missing from the countries list: either World.mwm is older than the list, or the
+    // list has only some regions (Syria and its neighbours). Such roads are skipped.
+    return false;
   };
+  size_t skipped = 0;
 
   for (size_t i = 0; i < header.m_numRoads; ++i)
   {
@@ -227,7 +223,12 @@ void CrossBorderGraphSerializer::Deserialize(CrossBorderGraph & graph, Source & 
 
     if (res1 && res2)
       graph.AddCrossBorderSegment(segId, seg);
+    else
+      ++skipped;
   }
+
+  if (skipped != 0)
+    LOG(LINFO, ("Cross-border roads skipped, their regions are not in the countries list:", skipped));
 }
 
 template <class Sink>

@@ -234,6 +234,28 @@ object ApiClient {
         execute(Request.Builder().url(url).delete(), token)
     }
 
+    /**
+     * The admins' messages for this install (`notifications`): with the account when signed in, for everyone
+     * otherwise.
+     */
+    @WorkerThread
+    fun notifications(context: Context): JSONObject {
+        val request = { token: String? -> execute(Request.Builder().url(url("notifications").build()).get(), token) }
+        return if (SyriaPrefs.isLoggedIn(context)) authed(context) { request(it) } else request(null)
+    }
+
+    /** Counts of what this install did with the messages; the device only for a signed-in install. */
+    @WorkerThread
+    fun notificationEvents(context: Context, events: JSONArray) {
+        val body = JSONObject().put("events", events)
+        if (SyriaPrefs.isLoggedIn(context)) {
+            body.put("deviceId", SyriaPrefs.deviceId(context))
+            authed(context) { token -> post("/notifications/events", body, token) }
+        } else {
+            post("/notifications/events", body, null)
+        }
+    }
+
     /** A URL under the API, with [segments] ("me/lists") added and escaped. */
     private fun url(segments: String): HttpUrl.Builder = baseUrl.toHttpUrl().newBuilder().addPathSegments(segments)
 

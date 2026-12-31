@@ -425,4 +425,9 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_battery_steps_huawei">On Huawei and Honor phones also: Battery › App launch, turn off Manage automatically for the app, and keep Auto-launch, Secondary launch and Run in background on.</string>
   <string name="syria_battery_steps_oppo">On Oppo, Realme and OnePlus phones also: in the app\'s battery usage, allow background activity and auto launch.</string>
   <string name="syria_battery_steps_vivo">On Vivo phones also: Battery › Background power consumption, and allow high background use for the app.</string>
+  <!-- Messages from the admins (dashboard), shown as notifications. -->
+  <string name="syria_app_messages_channel">App messages</string>
+  <string name="syria_app_messages_channel_description">News and tips from the Syria Organic Maps team, at most one a day</string>
+  <string name="syria_pref_app_messages">App messages</string>
+  <string name="syria_pref_app_messages_summary">News and tips from the team as a notification, at most one a day and never at night. Only counts of what was shown and opened are sent back, nothing else about your phone.</string>
 </resources>

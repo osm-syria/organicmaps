@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace cross_border_graph_tests
 {
@@ -137,5 +138,58 @@ UNIT_TEST(CrossBorderGraph_SerDes)
 
   TestEqualMwm(graph1.m_mwms, graph2.m_mwms);
   TestEqualSegments(graph1.m_segments, graph2.m_segments);
+}
+// The countries list may have only some regions (Syria and its neighbours): roads to the others are skipped.
+UNIT_TEST(CrossBorderGraph_SkipsRegionsMissingFromCountries)
+{
+  std::string const fileName = GetPlatform().WritablePathForFile("CrossBorderGraph_Skips.test");
+  SCOPE_GUARD(deleteFile, [&fileName]() { base::DeleteFileX(fileName); });
+
+  auto const makeIds = [](std::vector<std::string> const & names)
+  {
+    auto ids = std::make_shared<NumMwmIds>();
+    for (auto const & name : names)
+      ids->RegisterFile(platform::CountryFile(name));
+    return ids;
+  };
+  auto const all = makeIds({"Syria", "Lebanon", "Israel"});
+
+  CrossBorderGraph graph1;
+  auto const addRoad = [&](RegionSegmentId segId, ms::LatLon const & a, std::string const & regionA,
+                           ms::LatLon const & b, std::string const & regionB)
+  {
+    NumMwmId const idA = all->GetId(platform::CountryFile(regionA));
+    NumMwmId const idB = all->GetId(platform::CountryFile(regionB));
+    CrossBorderSegment seg;
+    seg.m_weight = ms::DistanceOnEarth(a, b) / 14.0;
+    seg.m_start = CrossBorderSegmentEnding(a, idA);
+    seg.m_end = CrossBorderSegmentEnding(b, idB);
+    graph1.m_segments.emplace(segId, seg);
+    graph1.m_mwms[idA].push_back(segId);
+    graph1.m_mwms[idB].push_back(segId);
+  };
+  addRoad(10, ms::LatLon(33.6, 36.0), "Syria", ms::LatLon(33.7, 35.9), "Lebanon");
+  addRoad(20, ms::LatLon(33.2, 35.8), "Syria", ms::LatLon(33.2, 35.6), "Israel");
+
+  {
+    FilesContainerW cont(fileName, FileWriter::OP_WRITE_TRUNCATE);
+    auto writer = cont.GetWriter(ROUTING_WORLD_FILE_TAG);
+    CrossBorderGraphSerializer::Serialize(graph1, writer, all);
+  }
+
+  FilesContainerR cont(fileName);
+  auto src = std::make_unique<FilesContainerR::TReader>(cont.GetReader(ROUTING_WORLD_FILE_TAG));
+  ReaderSource<FilesContainerR::TReader> reader(*src);
+
+  // Other ids than when writing: the regions are matched by name.
+  auto const listed = makeIds({"Lebanon", "Syria"});
+  CrossBorderGraph graph2;
+  CrossBorderGraphSerializer::Deserialize(graph2, reader, listed);
+
+  TEST_EQUAL(graph2.m_segments.size(), 1, ());
+  auto const it = graph2.m_segments.find(10);
+  TEST(it != graph2.m_segments.end(), ());
+  TEST_EQUAL(it->second.m_start.m_numMwmId, listed->GetId(platform::CountryFile("Syria")), ());
+  TEST_EQUAL(it->second.m_end.m_numMwmId, listed->GetId(platform::CountryFile("Lebanon")), ());
 }
 }  // namespace cross_border_graph_tests

@@ -211,6 +211,7 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
     if (prepareFilesDownload(false))
     {
       Utils.keepScreenOn(true, getWindow());
+      startWelcome();
 
       setAction(DOWNLOAD);
       presetSyriaDownload();
@@ -225,11 +226,23 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
     if (mCurrentCountry != null)
     {
       Utils.keepScreenOn(true, getWindow());
+      startWelcome();
       finishFilesDownload(ERR_NO_MORE_FILES);
       return;
     }
 
     showMap();
+  }
+
+  /**
+   * Reads the welcome message aloud while the maps download. Only called when this screen stays: on every other
+   * start (from the launcher, a link, a notification) it only passes through to the map, and a speech engine
+   * created here would say its first syllable before the screen is gone.
+   */
+  private void startWelcome()
+  {
+    mNarrator = new WelcomeNarrator(this, findViewById(R.id.syria_welcome_text), findViewById(R.id.syria_welcome_play),
+                                    findViewById(R.id.syria_welcome_language));
   }
 
   @CallSuper
@@ -343,8 +356,6 @@ public class DownloadResourcesLegacyActivity extends BaseMwmFragmentActivity
       mLastTouchAt = SystemClock.elapsedRealtime();
       return false;
     });
-    mNarrator = new WelcomeNarrator(this, findViewById(R.id.syria_welcome_text), findViewById(R.id.syria_welcome_play),
-                                    findViewById(R.id.syria_welcome_language));
     mBtnDownload = findViewById(R.id.btn_download_resources);
     mChbDownloadCountry = findViewById(R.id.chb_download_country);
 

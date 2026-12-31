@@ -222,7 +222,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         ActivityTrackingService.resumeIfNeeded(this)
         // Once, not again after a rotation.
         if (drivingGuide && savedInstanceState == null) root.post { showDrivingGuide() }
-        if (savedInstanceState == null) scrollToBatteryIfAsked()
+        if (savedInstanceState == null) scrollToAskedCard()
     }
 
     /** The extra steps of phone makers that stop apps beyond Android's battery setting. */
@@ -239,11 +239,18 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         }
     }
 
-    /** Opened from the amber mark on the map's recording button: show the battery card. */
-    private fun scrollToBatteryIfAsked() {
-        if (!intent.getBooleanExtra(EXTRA_BATTERY, false)) return
+    /**
+     * Opened from the amber mark on the map's recording button (or a message): show the battery card. From a
+     * message about the recorded trips: show them.
+     */
+    private fun scrollToAskedCard() {
+        val card = when {
+            intent.getBooleanExtra(EXTRA_BATTERY, false) -> batteryCard
+            intent.getBooleanExtra(EXTRA_TRIPS, false) -> historyTitle
+            else -> return
+        }
         val scroll = findViewById<NestedScrollView>(R.id.tracking_scroll)
-        scroll.post { scroll.smoothScrollTo(0, batteryCard.top) }
+        scroll.post { scroll.smoothScrollTo(0, card.top) }
     }
 
     /** From the "Are you driving?" reminder: spotlights Start, then live location, skipping what is already on. */
@@ -691,6 +698,7 @@ class TrackingActivity : BaseMwmFragmentActivity() {
         /** Opened from the driving reminder: highlight the start and live location buttons. */
         const val EXTRA_DRIVING_GUIDE = "driving_guide"
         const val EXTRA_BATTERY = "battery"
+        const val EXTRA_TRIPS = "trips"
         private const val PAGE_SIZE = 10
         private const val CARD_ALPHA = 0x33
         private const val SCREEN_ALPHA = 0x1F

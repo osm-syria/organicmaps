@@ -1,16 +1,113 @@
 {
- "v": 261110,
+ "v": 261222,
  "id": "Countries",
  "g": [
   {
    "id": "World",
-   "s": 65059072,
-   "h": "QhWSgEuYR4Yw"
+   "s": 57114291,
+   "h": "RTL+S6VuZO3j"
   },
   {
    "id": "WorldCoasts",
-   "s": 8345659,
-   "h": "QX0BNK49LTlY"
+   "s": 8326286,
+   "h": "PVZjTUlIEmYH"
+  },
+  {
+   "id": "Iraq",
+   "g": [
+    {
+     "id": "Iraq_North",
+     "affiliations": [
+      "جمهورية العراق",
+      "garaki handren",
+      "دهوك",
+      "صلاح الدين",
+      "أربيل",
+      "حلبجة",
+      "ديالى",
+      "كركوك",
+      "نینوى",
+      "الأنبار",
+      "السليمانية"
+     ],
+     "s": 56667100,
+     "h": "de4xR18JG3me"
+    },
+    {
+     "id": "Iraq_South",
+     "affiliations": [
+      "جمهورية العراق",
+      "ذي قار",
+      "بابل",
+      "واسط",
+      "صلاح الدين",
+      "النجف",
+      "ديالى",
+      "ميسان",
+      "المثنى",
+      "البصرة",
+      "كربلاء",
+      "محافظة بغداد",
+      "الأنبار",
+      "القادسية"
+     ],
+     "s": 44893282,
+     "h": "cR8ZquS4BgHl"
+    }
+   ]
+  },
+  {
+   "id": "Jordan",
+   "affiliations": [
+    "Ajloun",
+    "Amman",
+    "Aqaba",
+    "Balqa",
+    "Irbid",
+    "Jarash",
+    "Karak",
+    "Ma'an",
+    "Madaba",
+    "Mafraq",
+    "Tafilah",
+    "Zarqa",
+    "الأردن"
+   ],
+   "s": 27822056,
+   "h": "/K/DyoLh0j5j"
+  },
+  {
+   "id": "Lebanon",
+   "affiliations": [
+    "الجمهورية اللبنانية",
+    "قضاء زغرتا",
+    "قضاء جزين",
+    "قضاء صور",
+    "قضاء بنت جبيل",
+    "قضاء جبيل",
+    "قضاء زحلة",
+    "قضاء صيدا",
+    "قضاء عكار",
+    "قضاء بشرّي",
+    "قضاء مرجعيون",
+    "قضاء الشوف",
+    "قضاء المتن",
+    "قضاء بعبدا",
+    "قضاء بعلبك",
+    "قضاء راشيا",
+    "قضاء عاليه",
+    "قضاء الكورة",
+    "قضاء الهرمل",
+    "قضاء حاصبيا",
+    "قضاء طرابلس",
+    "قضاء كسروان",
+    "قضاء المنية ضنيّة",
+    "قضاء البقاع الغربي",
+    "قضاء البترون",
+    "قضاء النبطية"
+   ],
+   "s": 42792120,
+   "h": "h3Ti1MlMP+np"
   },
   {
    "id": "Syria",
@@ -31,8 +128,47 @@
     "UNDOF",
     "حمص"
    ],
-   "s": 85057181,
-   "h": "mbotO7bDeiNS"
+   "s": 82126643,
+   "h": "wOJGijDvEXV9"
+  },
+  {
+   "id": "Turkey",
+   "g": [
+    {
+     "id": "Turkey_Mediterranean Region",
+     "affiliations": [
+      "Adana",
+      "Antalya",
+      "Burdur",
+      "Hatay",
+      "Isparta",
+      "Kahramanmaraş",
+      "Mersin İli",
+      "Osmaniye",
+      "Türkiye"
+     ],
+     "s": 86873932,
+     "h": "ld2ca8BxV1nf"
+    },
+    {
+     "id": "Turkey_Southeastern Anatolia Region",
+     "affiliations": [
+      "Adıyaman",
+      "Batman",
+      "Bitlis",
+      "Diyarbakır",
+      "Gaziantep",
+      "Kilis",
+      "Mardin",
+      "Siirt",
+      "Türkiye",
+      "Şanlıurfa",
+      "Şırnak"
+     ],
+     "s": 60185596,
+     "h": "WfAbRo8jkaez"
+    }
+   ]
   }
  ]
 }

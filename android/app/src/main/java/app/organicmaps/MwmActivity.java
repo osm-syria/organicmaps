@@ -72,6 +72,7 @@ import app.organicmaps.syria.SyriaPrefs;
 import app.organicmaps.syria.VoicePrompt;
 import app.organicmaps.syria.account.ConsentActivity;
 import app.organicmaps.syria.account.LoginActivity;
+import app.organicmaps.syria.messages.AppMessages;
 import app.organicmaps.syria.search.SyriaSearchScreen;
 import app.organicmaps.syria.tracking.BackgroundMode;
 import app.organicmaps.syria.tracking.BatteryNotice;
@@ -1103,6 +1104,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     SyriaLocale.checkChanged(this);
     BatteryNotice.onResume(this);
     AppUpdates.onResume(this);
+    // Syria: messages from the admins, asked for on every visit (and every half hour in the background).
+    AppMessages.onAppOpened(this);
     // Syria: signed in before the consent screen existed, so nothing is uploaded until they agree.
     ConsentActivity.askSignedInUser(this);
     // Syria: the "Are you driving?" reminder is a notification. Asked once, after the location permission

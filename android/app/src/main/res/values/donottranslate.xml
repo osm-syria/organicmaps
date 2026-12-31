@@ -84,6 +84,7 @@
   <string name="pref_syria_tracking" translatable="false">pref_syria_tracking</string>
   <string name="pref_syria_log_map_updates" translatable="false">pref_syria_log_map_updates</string>
   <string name="pref_syria_advanced_search" translatable="false">pref_syria_advanced_search</string>
+  <string name="pref_syria_app_messages" translatable="false">pref_syria_app_messages</string>
   <string name="pref_syria_privacy" translatable="false">pref_syria_privacy</string>
   <string name="pref_syria_app_language" translatable="false">pref_syria_app_language</string>
   <string name="pref_syria_pin" translatable="false">pref_syria_pin</string>

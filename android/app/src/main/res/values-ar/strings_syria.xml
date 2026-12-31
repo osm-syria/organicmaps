@@ -377,4 +377,8 @@
   <string name="syria_battery_steps_huawei">في هواتف هواوي وهونر أيضاً: البطارية › تشغيل التطبيقات، أوقف «الإدارة التلقائية» للتطبيق، وأبقِ التشغيل التلقائي والتشغيل الثانوي والعمل في الخلفية مفعّلة.</string>
   <string name="syria_battery_steps_oppo">في هواتف أوبو وريلمي وون بلس أيضاً: في استخدام التطبيق للبطارية، اسمح بالنشاط في الخلفية وبالتشغيل التلقائي.</string>
   <string name="syria_battery_steps_vivo">في هواتف فيفو أيضاً: البطارية › استهلاك الطاقة في الخلفية، واسمح للتطبيق باستهلاك مرتفع في الخلفية.</string>
+  <string name="syria_app_messages_channel">رسائل التطبيق</string>
+  <string name="syria_app_messages_channel_description">أخبار ونصائح من فريق خرائط سوريا، رسالة واحدة في اليوم على الأكثر</string>
+  <string name="syria_pref_app_messages">رسائل التطبيق</string>
+  <string name="syria_pref_app_messages_summary">أخبار ونصائح من الفريق في إشعار، رسالة واحدة في اليوم على الأكثر ولا شيء في الليل. لا يُرسَل إلا عدد الرسائل التي ظهرت وفُتحت، ولا شيء آخر عن هاتفك.</string>
 </resources>

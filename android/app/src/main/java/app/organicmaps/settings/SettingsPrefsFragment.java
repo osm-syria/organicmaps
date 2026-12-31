@@ -49,6 +49,7 @@ import app.organicmaps.syria.SyriaServer;
 import app.organicmaps.syria.account.AccountDeletion;
 import app.organicmaps.syria.account.LoginActivity;
 import app.organicmaps.syria.account.PinDialog;
+import app.organicmaps.syria.messages.AppMessages;
 import app.organicmaps.syria.tracking.ActivityTrackingService;
 import app.organicmaps.syria.tracking.TrackingActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -218,6 +219,12 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
     searchPref.setChecked(SyriaPrefs.isAdvancedSearch(requireContext()));
     searchPref.setOnPreferenceChangeListener((preference, newValue) -> {
       SyriaPrefs.setAdvancedSearch(requireContext(), (Boolean) newValue);
+      return true;
+    });
+    final TwoStatePreference messagesPref = getPreference(getString(R.string.pref_syria_app_messages));
+    messagesPref.setChecked(AppMessages.isEnabled(requireContext()));
+    messagesPref.setOnPreferenceChangeListener((preference, newValue) -> {
+      AppMessages.setEnabled(requireContext(), (Boolean) newValue);
       return true;
     });
     final TwoStatePreference logPref = getPreference(getString(R.string.pref_syria_log_map_updates));

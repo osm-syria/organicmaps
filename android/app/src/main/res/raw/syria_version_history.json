@@ -7,6 +7,19 @@
   "versions": [
     {
       "en": [
+        "New: the maps of Lebanon, Jordan, Iraq (north and south) and the two regions of Türkiye on the border (Gaziantep, Hatay, Adana…) can be added in Download maps, for roads and routes across the border. Only Syria downloads by itself; \"Update all\" updates only the maps you have",
+        "New: messages from the Syria Organic Maps team (news and tips) as a notification, at most one a day and none at night. Tapping it or its buttons opens the right place in the app. Your phone checks who they are for, so nothing about it is sent; only how many were shown and opened. Turn them off in Settings → App messages",
+        "Fixed: opening a shared place link, or the app from its icon, no longer plays a short burst of speech; the welcome is read aloud only on the first start, while the maps download"
+      ],
+      "ar": [
+        "جديد: يمكن إضافة خرائط لبنان والأردن والعراق (الشمال والجنوب) ومنطقتي تركيا على الحدود (عنتاب وهاتاي وأضنة…) من «تنزيل الخرائط»، للطرق والمسارات عبر الحدود. وحدها خريطة سوريا تُنزَّل تلقائياً، و«تحديث الكل» يحدّث فقط الخرائط الموجودة عندك",
+        "جديد: رسائل من فريق خرائط سوريا (أخبار ونصائح) في إشعار، رسالة واحدة في اليوم على الأكثر ولا شيء في الليل. يفتح الضغط عليها أو على أزرارها المكان المناسب في التطبيق. يتحقّق هاتفك بنفسه لمن هي، فلا يُرسَل شيء عنه؛ فقط عدد الرسائل التي ظهرت وفُتحت. يمكنك إيقافها من الإعدادات ← رسائل التطبيق",
+        "إصلاح: لم يعد فتح رابط مكان مشترك، أو فتح التطبيق من أيقونته، يُصدر مقطعاً قصيراً من الكلام؛ تُقرأ رسالة الترحيب بالصوت فقط عند التشغيل الأول أثناء تنزيل الخرائط"
+      ]
+    },
+    {
+      "version": "2026.12.30-6",
+      "en": [
         "A selected place now has one clear Directions button, first and in the app's colour: it builds the route from where you are. Route from here is gone; choose another start in the route planner",
         "Fixed: the app no longer switches its language or asks to restart by itself after the phone restarts or the app updates; only a change in Settings does",
         "First start: the download percentage now also shows at the end of the progress bar, and the page scrolls to it when the download starts (it waits while you read the welcome text)",
