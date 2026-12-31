@@ -238,15 +238,21 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <!-- A newer map of Syria is published on our server. %1$s: its date, %2$s: download size. -->
   <string name="syria_map_update_message">A new map of Syria is out: %1$s, %2$s.</string>
   <string name="syria_map_update_button">Update</string>
-  <string name="syria_update_downloaded_title">Update downloaded</string>
-  <string name="syria_update_downloaded_message">Restart the app to finish installing the new version.</string>
   <string name="syria_update_restart">Restart</string>
   <!-- About: under the installed version when a newer one is out. %s: the new version, e.g. 2026.12.05-1. -->
   <string name="syria_update_available">New version available: %s</string>
   <string name="syria_update_required_version">Update required: %s</string>
-  <string name="syria_update_whats_new">See what\'s new and update</string>
   <!-- Button in "What's new": downloads the new version (APK) or updates it through Google Play. -->
   <string name="syria_update_install">Download and update</string>
+  <!-- About, second line of the new version: what a tap does, then Google Play's download (%d: percent). -->
+  <string name="syria_update_tap_play">Tap to update the app here</string>
+  <string name="syria_update_tap_apk">Tap to download it from our website</string>
+  <string name="syria_update_downloading">Downloading…</string>
+  <string name="syria_update_downloading_percent">Downloading… %d%%</string>
+  <string name="syria_update_ready_tap">Downloaded: tap to restart and install</string>
+  <!-- Bar on the map once Google Play has downloaded the update, with "Restart". -->
+  <string name="syria_update_ready">Update ready</string>
+  <string name="syria_update_whats_new_link">What\'s new in this version</string>
   <!-- "Are you driving?" reminder (DrivingReminder) and the guide it opens on the recording screen. -->
   <string name="syria_driving_channel">Driving reminder</string>
   <string name="syria_driving_title">Are you driving?</string>
@@ -351,6 +357,8 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_phone_account_button">Sign in with your phone number</string>
   <string name="syria_phone_account_later">Later</string>
   <string name="syria_phone_account_close">Close</string>
+  <string name="syria_consent_feedback">If you write to the team: your messages, voice notes and photos, with the place you sent them from</string>
+  <string name="syria_consent_roads">If you report on the road (jam, accident…): the type, the place, your direction and speed, and your answers about other reports. Other users never see who sent a report</string>
   <string name="syria_consent_places">With a phone number: your lists of places and tracks, and the places you send to your other devices</string>
   <string name="syria_about_places">Signed in with your phone number, your lists of places and tracks are kept for your account and reach your other devices.</string>
   <string name="syria_trip_average_speed">Average speed</string>
@@ -436,4 +444,91 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_app_messages_channel_description">News and tips from the Syria Organic Maps team, at most one a day</string>
   <string name="syria_pref_app_messages">App messages</string>
   <string name="syria_pref_app_messages_summary">News and tips from the team as a notification, at most one a day and never at night. Only counts of what was shown and opened are sent back, nothing else about your phone.</string>
+  <!-- Feedback chat with the team (syria/feedback). -->
+  <string name="syria_feedback_button">Messages to the team</string>
+  <string name="syria_feedback_button_unread">Messages to the team, %d new</string>
+  <string name="syria_feedback_title">Syria Organic Maps team</string>
+  <string name="syria_feedback_subtitle">Each message reaches the team with the place where you are.</string>
+  <string name="syria_feedback_empty">Tell us what is missing or wrong on the map, or what we should improve. We read every message.</string>
+  <string name="syria_feedback_signin_text">Messages to the team need your phone number, so that replies reach you on any of your devices, even after reinstalling the app.</string>
+  <string name="syria_feedback_signin_button">Sign in with my number</string>
+  <string name="syria_feedback_hint">Message</string>
+  <string name="syria_feedback_send">Send</string>
+  <string name="syria_feedback_record">Hold to record a voice note</string>
+  <string name="syria_feedback_hold_to_talk">Hold to talk</string>
+  <string name="syria_feedback_slide_to_cancel">Slide away to cancel</string>
+  <string name="syria_feedback_release_to_cancel">Release to cancel</string>
+  <string name="syria_feedback_recording_cancelled">Voice note cancelled</string>
+  <string name="syria_feedback_too_short">Hold the button while you talk</string>
+  <string name="syria_feedback_camera">Take a photo</string>
+  <string name="syria_feedback_not_driving">I\'m not driving</string>
+  <string name="syria_feedback_driving_note">While the car moves, send a voice note. Typing and the camera come back when it stops.</string>
+  <string name="syria_feedback_place">Place</string>
+  <string name="syria_feedback_voice_note">Voice note</string>
+  <string name="syria_feedback_photo">Photo</string>
+  <string name="syria_feedback_retry">Retry</string>
+  <string name="syria_feedback_failed">Not sent</string>
+  <string name="syria_feedback_waiting">Waiting to be sent</string>
+  <string name="syria_feedback_sent">Sent</string>
+  <string name="syria_feedback_seen">Seen by the team</string>
+  <string name="syria_feedback_play">Play</string>
+  <string name="syria_feedback_pause">Pause</string>
+  <string name="syria_feedback_speak">Read aloud</string>
+  <string name="syria_feedback_close">Close</string>
+  <string name="syria_feedback_channel">Replies from the team</string>
+  <string name="syria_feedback_new_reply">New reply from the Syria Organic Maps team</string>
+  <string name="syria_feedback_mic_needed">Allow the microphone to send voice notes.</string>
+  <string name="syria_feedback_photo_failed">The photo could not be used</string>
+  <!-- Road reports (jam, accident, closed road…) sent by drivers and confirmed by those who pass. -->
+  <string name="syria_road_button">Road reports</string>
+  <string name="syria_road_button_near">Road reports, %1$d near you</string>
+  <!-- The list of the reports on the map, managed by the app. -->
+  <string name="syria_road_list">Road reports</string>
+  <string name="syria_road_panel_title">Report on the road</string>
+  <string name="syria_road_jam">Traffic jam</string>
+  <string name="syria_road_accident">Accident</string>
+  <string name="syria_road_closed">Road closed</string>
+  <string name="syria_road_works">Road works</string>
+  <string name="syria_road_pothole">Pothole or damaged road</string>
+  <string name="syria_road_flood">Flooding or water</string>
+  <string name="syria_road_object">Object on the road</string>
+  <string name="syria_road_breakdown">Broken-down vehicle</string>
+  <string name="syria_road_fuel_queue">Fuel queue</string>
+  <!-- Said and shown during navigation, about 500 m before the report. -->
+  <string name="syria_road_jam_ahead">Traffic jam reported ahead</string>
+  <string name="syria_road_accident_ahead">Accident reported ahead</string>
+  <string name="syria_road_closed_ahead">Road closed reported ahead</string>
+  <string name="syria_road_works_ahead">Road works reported ahead</string>
+  <string name="syria_road_pothole_ahead">Pothole reported ahead</string>
+  <string name="syria_road_flood_ahead">Flooding reported ahead</string>
+  <string name="syria_road_object_ahead">Object on the road reported ahead</string>
+  <string name="syria_road_breakdown_ahead">Broken-down vehicle reported ahead</string>
+  <string name="syria_road_fuel_queue_ahead">Fuel queue reported ahead</string>
+  <string name="syria_road_other_side">On the other side of the road</string>
+  <string name="syria_road_note_hint">Note (optional)</string>
+  <string name="syria_road_no_fix">Cannot report yet: waiting for your position</string>
+  <string name="syria_road_sign_in">Sign in to send road reports</string>
+  <string name="syria_road_sign_in_button">Sign in</string>
+  <string name="syria_road_sent">Reported: %1$s</string>
+  <string name="syria_road_undo">Undo</string>
+  <string name="syria_road_undone">Report taken back</string>
+  <string name="syria_road_near_title">Reports near you</string>
+  <string name="syria_road_near_none">No reports near you</string>
+  <string name="syria_road_confirmed">confirmed by %1$s</string>
+  <string name="syria_road_ahead">ahead</string>
+  <string name="syria_road_behind">behind you</string>
+  <string name="syria_road_mine">your report</string>
+  <!-- Asked just after the driver passed the report; %1$s is the type, e.g. "Accident". -->
+  <string name="syria_road_question">%1$s here: is it still there?</string>
+  <string name="syria_road_yes">Yes</string>
+  <string name="syria_road_no">No</string>
+  <!-- Map of the place the user is in (a trip abroad). %1$s: the place, %2$s: the download size. -->
+  <string name="syria_map_suggest_text">You are in %1$s. Download its map (%2$s) to search and get directions here.</string>
+  <!-- %1$s: the map, %2$s: its country, e.g. "Munich (Germany)". -->
+  <string name="syria_map_suggest_place">%1$s (%2$s)</string>
+  <string name="syria_map_suggest_source">From the Organic Maps servers, which see your IP address.</string>
+  <string name="syria_map_suggest_later">Not now</string>
+  <string name="syria_downloader_own">Syria and neighbouring countries</string>
+  <string name="syria_downloader_other">Maps of other countries (from Organic Maps)</string>
+  <string name="syria_downloader_other_note">These maps are downloaded from the Organic Maps servers, which see your phone\'s IP address as for any Organic Maps user.</string>
 </resources>

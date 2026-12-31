@@ -95,7 +95,9 @@
         "OpenStreetMap editing", "Trip recording and live location sharing", "Recorded trips on a map coloured by speed",
         "Picture-in-picture navigation while driving", "Trip progress in the notification",
         "Sharing places with a link", "Sending places to your other devices",
-        "Lists of places and tracks kept on all your devices", "Arabic voice guidance", "No ads"
+        "Lists of places and tracks kept on all your devices", "Arabic voice guidance",
+        "Maps of the neighbouring countries (Türkiye border regions, Iraq, Jordan, Lebanon)",
+        "Messages to the team from the map (text, voice notes and photos)", "News and tips from the team", "No ads"
       ],
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isBasedOn": {"@type": "SoftwareApplication", "name": "Organic Maps", "url": "https://organicmaps.app"},
@@ -170,6 +172,7 @@
     }
   }
   html[lang="ar"] [lang="en"], html[lang="en"] [lang="ar"] { display: none !important; }
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth;  scroll-padding-top: 72px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::after { animation: none !important; } }
@@ -436,6 +439,50 @@
   .footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .footer a { color: #fff; }
   .footer .copy { font-size: 14px; color: #aeb6c2; grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: 16px; }
+  .footer .tm { display: block; font-size: 12.5px; margin-top: 4px; }
+
+  /* Trial notice: a calm band under the top bar, the same on every page. */
+  .trial { background: #17393a; color: #dff4f0; border-bottom: 1px solid rgba(111, 211, 195, .18); position: relative; z-index: 1; }
+  .trial .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 10px; padding-bottom: 10px; }
+  .trial-tag { flex: none; font: 600 12.5px/1 var(--display); padding: 6px 11px; border-radius: 999px; color: var(--teal-light);
+               background: rgba(111, 211, 195, .14); border: 1px solid rgba(111, 211, 195, .3); }
+  .trial p { flex: 1 1 300px; margin: 0; font-size: 15px; line-height: 1.65; }
+  .trial a { color: var(--teal-light); }
+
+  /* Google Play: the official badge, and who it is for during the trial. */
+  .play { display: grid; grid-template-columns: 1fr; gap: 12px 24px; align-items: center; padding: 18px 20px; margin-bottom: 18px; }
+  .play-badge { justify-self: start; display: block; line-height: 0; border-radius: 10px; }
+  .play-badge img { height: 58px; width: auto; display: block; }
+  .play p { color: var(--muted); font-size: 15.5px; }
+  .play p + p { margin-top: 6px; }
+  .play p b { color: var(--text); font-weight: 600; }
+  .play .testers { display: inline-block; margin-top: 8px; font: 600 15px var(--display); }
+  @media (min-width: 760px) { .play { grid-template-columns: auto 1fr; padding: 20px 26px; } }
+
+  /* What's new in the last versions, filled from apps/version_history.json. */
+  .releases { margin-bottom: 26px; }
+  .rel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  @media (min-width: 900px) { .rel-latest { grid-template-columns: repeat(3, 1fr); } }
+  .rel { background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .09); border-radius: var(--radius); padding: 16px 18px; }
+  .rel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .rel-head time { font: 600 16px var(--display); }
+  .rel-head bdi { font: 500 12.5px/1 var(--display); color: #aeb6c2; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+  .rel ul { margin: 8px 0 0; padding-inline-start: 18px; color: #c9cfd8; font-size: 15px; line-height: 1.65; display: grid; gap: 6px; }
+  .rel li::marker { color: var(--teal-light); }
+  .rel-more { margin-top: 12px; }
+  .rel-more summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 600 15px var(--display); color: var(--teal-light);
+                      padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(111, 211, 195, .3); list-style: none; }
+  .rel-more summary::-webkit-details-marker { display: none; }
+  .rel-more summary:hover { border-color: var(--teal-light); }
+  .rel-more summary:focus-visible { outline: none; box-shadow: var(--focus); }
+  .rel-more summary .i { width: 18px; height: 18px; transition: transform .15s; }
+  .rel-more[open] summary .i { transform: rotate(180deg); }
+  .rel-more .rel-list { margin-top: 12px; }
+  .new-pill { display: inline-block; vertical-align: middle; margin-inline-start: 6px; font: 600 12px/1 var(--display); padding: 4px 8px; border-radius: 999px;
+              background: var(--red); color: #fff; }
+  /* Two screenshots side by side in one card. */
+  .pair { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pair .shot { grid-column: auto; aspect-ratio: 1 / 1; }
 </style>
 </head>
 <body id="top">
@@ -495,6 +542,14 @@
   </div>
 </div>
 
+<div class="trial" role="note">
+  <div class="wrap">
+    <span class="trial-tag"><span lang="ar">مرحلة تجريبية</span><span lang="en">Trial phase</span></span>
+    <p lang="ar"><b>التطبيق في مرحلته التجريبية،</b> وقد تتغيّر فيه بعض الأشياء. يسعدنا أن نسمع رأيك: راسلنا على <a href="mailto:contact@omran.blog"><bdi>contact@omran.blog</bdi></a>، أو من زر «رسائل إلى الفريق» على خريطة التطبيق لترسل نصاً أو رسالة صوتية أو صورة.</p>
+    <p lang="en"><b>The app is in its trial phase,</b> so some things may change. We’d love to hear from you: email <a href="mailto:contact@omran.blog">contact@omran.blog</a>, or use the “Messages to the team” button on the app’s map to send a text, a voice note or a photo.</p>
+  </div>
+</div>
+
 <header class="hero">
 
   <div class="wrap hero-body">
@@ -542,6 +597,21 @@
       <p lang="ar">التطبيق لأجهزة أندرويد. اختر النسخة المناسبة لهاتفك:</p>
       <p lang="en">The app is for Android phones. Choose the version that suits your phone:</p>
     </div>
+    <!-- PLAY TESTERS JOIN LINK: put the Google Play testers' join link in data-testers-url (empty for now).
+         When it is set, a "Join the testers" link shows under the text; the page works the same without it. -->
+    <div class="card play" data-testers-url="">
+      <a class="play-badge" href="https://play.google.com/store/apps/details?id=sy.openstreetmap.organicmaps" rel="noopener">
+        <img lang="ar" src="img/google-play-badge-ar.webp" alt="احصل عليه من Google Play" width="564" height="168">
+        <img lang="en" src="img/google-play-badge-en.webp" alt="Get it on Google Play" width="564" height="168">
+      </a>
+      <div>
+        <p lang="ar"><b>على <bdi>Google Play</bdi> للمختبِرين المدعوّين.</b> التطبيق في الاختبار الداخلي على <bdi>Google Play</bdi>، فلا تفتح صفحته خلال المرحلة التجريبية إلا لمن دُعي إلى الاختبار. أما الباقون فينزّلون ملف <bdi>APK</bdi> أدناه.</p>
+        <p lang="en"><b>On Google Play for invited testers.</b> The app is in internal testing on Google Play, so during the trial its page opens only for invited testers. Everyone else, download the APK below.</p>
+        <p lang="ar">الهواتف وشاشات السيارات التي لا تحوي <bdi>Google Play</bdi>، وهواتف <bdi>Huawei</bdi>، والتطبيق المثبّت من ملف <bdi>APK</bdi>، تبقى تتحدّث من هذا الموقع وليس من <bdi>Google Play</bdi>.</p>
+        <p lang="en">Phones and car screens without Google Play, Huawei phones and APK installs keep updating from this website, not from Google Play.</p>
+        <a class="testers" href="#" rel="noopener" hidden><span lang="ar">انضمّ إلى المختبِرين</span><span lang="en">Join the testers</span></a>
+      </div>
+    </div>
     <div class="split">
       <a class="dl ink" href="apps/SyriaOrganicMaps-google.apk" download>
         <span class="phone"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
@@ -575,8 +645,8 @@
       </div></li>
       <li><div class="card">
         <h3 lang="ar">حدّث</h3><h3 lang="en">Update</h3>
-        <p lang="ar">عند صدور نسخة جديدة يُعلمك التطبيق بنفسه، وتبقى خرائطك وتسجيلاتك كما هي.</p>
-        <p lang="en">When a new version is out, the app tells you itself, and your maps and recordings stay as they are.</p>
+        <p lang="ar">عند صدور نسخة جديدة يُعلمك التطبيق بنفسه. المثبّت من <bdi>Google Play</bdi> يتحدّث عبر <bdi>Google Play</bdi> من سطر الإصدار في صفحة «حول». والمثبّت من ملف <bdi>APK</bdi> تظهر فيه نقطة على زر الشعار في الخريطة، وينزّل النسخة الجديدة من هذا الموقع. وتبقى خرائطك وتسجيلاتك كما هي.</p>
+        <p lang="en">When a new version is out, the app tells you itself. Google Play installs update through Google Play from the version line in the About page. APK installs show a dot on the logo button of the map and download the new APK from this site. Your maps and recordings stay as they are.</p>
       </div></li>
     </ol>
   </div>
@@ -635,15 +705,35 @@
       <p lang="ar">اضغط على أي صورة لتراها كبيرة وتنتقل بين ميزات التطبيق.</p>
       <p lang="en">Tap any picture to see it large and move through the app’s features.</p>
     </div>
+    <!-- Filled by the script from apps/version_history.json (published with every release); stays hidden without it. -->
+    <div class="releases" id="releases" hidden>
+      <h3 class="label"><i class="dot"></i><span lang="ar">ما الجديد في آخر الإصدارات</span><span lang="en">What’s new in the latest versions</span></h3>
+      <ol class="rel-list rel-latest" id="rel-latest"></ol>
+      <details class="rel-more" id="rel-more">
+        <summary><span lang="ar">الإصدارات السابقة</span><span lang="en">Earlier versions</span> <bdi id="rel-count"></bdi><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ol class="rel-list" id="rel-all"></ol>
+      </details>
+    </div>
     <div class="grid">
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5M4 19.5h16"/></svg></span>
-        <div lang="ar"><h3>خريطة سوريا جاهزة تلقائياً</h3><p>عند التشغيل الأول تُنزَّل خريطة سوريا وخريطة العالم العامة (الحدود وأسماء الدول) من خادمنا تلقائياً، وتصل تحديثات الخريطة دون الحاجة إلى نسخة جديدة من التطبيق، مع رسالة على الخريطة عند صدور خريطة جديدة. ويمكنك إن شئت أن تضيف من «تنزيل الخرائط» خرائط لبنان والأردن والعراق وجنوب تركيا للسفر إليها.</p></div>
-        <div lang="en"><h3>The Syria map, ready by itself</h3><p>On first launch, the Syria map and the general world map (borders and country names) download from our server automatically, and map updates arrive without a new app version, with a message on the map when a new map is out. If you travel, you can add the maps of Lebanon, Jordan, Iraq and southern Türkiye from Download maps.</p></div>
+        <div lang="ar"><h3>خريطة سوريا جاهزة تلقائياً</h3><p>عند التشغيل الأول تُنزَّل خريطة سوريا وخريطة العالم العامة (الحدود وأسماء الدول) من خادمنا تلقائياً، وتصل تحديثات الخريطة دون الحاجة إلى نسخة جديدة من التطبيق، مع رسالة على الخريطة عند صدور خريطة جديدة. وللطرق عبر الحدود يمكنك إن شئت أن تضيف من «تنزيل الخرائط» خرائط تركيا (مناطق الحدود: عنتاب وهاتاي وأضنة…) والعراق والأردن ولبنان، من خادمنا أيضاً.</p></div>
+        <div lang="en"><h3>The Syria map, ready by itself</h3><p>On first launch, the Syria map and the general world map (borders and country names) download from our server automatically, and map updates arrive without a new app version, with a message on the map when a new map is out. For roads across the border, you can add the maps of Türkiye (the border regions: Gaziantep, Hatay, Adana…), Iraq, Jordan and Lebanon from Download maps, also from our server.</p></div>
         <a class="shot" href="img/app/map.webp" style="--pos:50% 45%"><img src="img/app/map.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
         <div lang="ar"><h3>بحث أذكى من أعلى الخريطة</h3><p>مربع بحث عريض أعلى الخريطة مع ميكروفون، وأزرار سريعة للوقود والمخبز والصيدلية والمستشفى وغيرها. اكتب «صيدلية قرب ساحة الأمويين» أو «مطاعم في حلب» أو أضف «مفتوح الآن» و«ضمن 2 كم»، وتظهر النتائج مع المسافة والاتجاه، والأماكن خارج سوريا عليها شارة حمراء. يعمل البحث دون إنترنت.</p></div>
         <div lang="en"><h3>Smarter search from the top of the map</h3><p>A wide search box at the top of the map with a microphone, and quick buttons for fuel, bakeries, pharmacies, hospitals and more. Type “pharmacy near Umayyad Square” or “restaurants in Aleppo”, or add “open now” and “within 2 km”; results show the distance and direction, and places outside Syria get a red badge. Search works offline.</p></div>
         <a class="shot" href="img/app/search.webp" style="--pos:50% 20%"><img src="img/app/search.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
+      <div class="card feat wide"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></span>
+        <div lang="ar"><h3>رسائل إلى الفريق <span class="new-pill">جديد</span></h3><p>من زر الرسائل على الخريطة، وأثناء الملاحة أيضاً، أرسل إلى فريقنا نصاً أو رسالة صوتية أو صورة مع المكان الذي أنت فيه، وتصلك الردود مع إشعار. وأثناء سير السيارة يظهر زر كبير واحد «اضغط مطولاً وتحدّث». يحتاج إلى الدخول برقم الهاتف.</p></div>
+        <div lang="en"><h3>Messages to the team <span class="new-pill">New</span></h3><p>From the messages button on the map, also during navigation, send our team a text, a voice note or a photo with the place where you are, and get the replies with a notification. While the car moves, there is one big “Hold to talk” button. Needs signing in with a phone number.</p></div>
+        <div class="pair">
+          <a class="shot" href="img/app/feedback-chat.webp" style="--pos:50% 45%"><img src="img/app/feedback-chat.webp" alt="" width="540" height="1072" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a>
+          <a class="shot" href="img/app/feedback-driving.webp" style="--pos:50% 80%"><img src="img/app/feedback-driving.webp" alt="" width="540" height="1072" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق أثناء القيادة</span><span class="vh" lang="en">App screenshot while driving</span></a>
+        </div></div>
+      <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10zM16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></svg></span>
+        <div lang="ar"><h3>رسائل من الفريق</h3><p>أخبار ونصائح من فريق خرائط سوريا في إشعار، رسالة واحدة في اليوم على الأكثر ولا شيء في الليل، وأزرارها تفتح المكان المناسب في التطبيق. يمكنك إيقافها من الإعدادات ← رسائل التطبيق.</p></div>
+        <div lang="en"><h3>Messages from the team</h3><p>News and tips from the Syria Organic Maps team as a notification, at most one a day and none at night, with buttons that open the right place in the app. Turn them off in Settings → App messages.</p></div>
+        <a class="shot" href="img/app/app-messages.webp" style="--pos:50% 40%"><img src="img/app/app-messages.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile ar-glyph" aria-hidden="true">ع</span>
         <div lang="ar"><h3>العربية لغة افتراضية</h3><p>الواجهة بالعربية افتراضياً، والإنجليزية متاحة من إعدادات لغة التطبيق في أندرويد.</p></div>
         <div lang="en"><h3>Arabic by default</h3><p>The interface is in Arabic by default, and English is available from the app language settings in Android.</p></div></div>
@@ -700,8 +790,8 @@
         <div lang="en"><h3>Your trip in the notification</h3><p>While navigating, the notification shows the trip progress, the time and distance left, the arrival time and the next turn; on Android 16 the time left also shows in the status bar.</p></div>
         <a class="shot" href="img/app/trip-notification.webp" style="--pos:50% 12%"><img src="img/app/trip-notification.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><rect x="11.5" y="11" width="7" height="6.5" rx="1.2"/></svg></span>
-        <div lang="ar"><h3>نافذة عائمة أثناء القيادة</h3><p>عند الخروج من التطبيق أثناء القيادة تبقى الخريطة في نافذة صغيرة مع المنعطف التالي والوقت المتبقي وضوء أخضر أثناء التسجيل، وأزرار لكتم الصوت أو إيقاف الملاحة.</p></div>
-        <div lang="en"><h3>A floating window while driving</h3><p>Leave the app while driving and the map stays in a small window, with the next turn, the time left and a green light while recording, and buttons to mute the voice or stop navigation.</p></div>
+        <div lang="ar"><h3>الاتجاهات ونافذة عائمة أثناء القيادة</h3><p>زر «الاتجاهات» في صفحة أي مكان يرسم الطريق من مكانك. وعند الخروج من التطبيق أثناء القيادة تبقى الخريطة في نافذة صغيرة مع المنعطف التالي والوقت المتبقي وضوء أخضر أثناء التسجيل، وأزرار لكتم الصوت أو إيقاف الملاحة.</p></div>
+        <div lang="en"><h3>Directions, and a floating window while driving</h3><p>The Directions button on any place builds the route from where you are. Leave the app while driving and the map stays in a small window, with the next turn, the time left and a green light while recording, and buttons to mute the voice or stop navigation.</p></div>
         <a class="shot" href="img/app/pip.webp" style="--pos:50% 80%"><img src="img/app/pip.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 5.5 3 6.5H9zM9 12l3 6.5 3-6.5"/></svg></span>
         <div lang="ar"><h3>زر الشمال</h3><p>إبرته تشير دائماً إلى الشمال، وضغطة واحدة تعيد الخريطة باتجاه الشمال.</p></div>
@@ -720,8 +810,8 @@
         <div lang="en"><h3>Your lists on all your devices</h3><p>With a phone number, your lists of places and tracks are kept for your account, so they stay the same on all your devices and come back when you change your phone. If the same list is changed on two devices at once, both versions are kept.</p></div>
         <a class="shot" href="img/app/synced-lists.webp" style="--pos:50% 15%"><img src="img/app/synced-lists.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M6 18l2.1-2.1M15.9 8.1 18 6"/><circle cx="12" cy="12" r="2.5"/></svg></span>
-        <div lang="ar"><h3>إشعار بالنسخ الجديدة وسجلّها</h3><p>يُعلمك التطبيق عند صدور نسخة جديدة، وتدلّك عليها نقطة حمراء على زر الشعار في الخريطة. وتعرض صفحة «حول» ما الجديد في كل نسخة بعد نسختك مع زرّ للتنزيل والتحديث، وسجلّ الإصدارات كاملاً.</p></div>
-        <div lang="en"><h3>New versions and their history</h3><p>The app tells you when a new version is out, and a red dot on the logo button of the map points you to it. The About page shows what is new in each version since yours, with a button to download and update, and the full version history.</p></div>
+        <div lang="ar"><h3>إشعار بالنسخ الجديدة وسجلّها</h3><p>يُعلمك التطبيق عند صدور نسخة جديدة، وتعرض صفحة «حول» ما الجديد في كل نسخة بعد نسختك، وسجلّ الإصدارات كاملاً. المثبّت من <bdi>Google Play</bdi> يتحدّث عبر <bdi>Google Play</bdi> من سطر الإصدار فيها، والمثبّت من ملف <bdi>APK</bdi> تدلّه نقطة حمراء على زر الشعار في الخريطة وينزّل النسخة الجديدة من هذا الموقع.</p></div>
+        <div lang="en"><h3>New versions and their history</h3><p>The app tells you when a new version is out, and the About page shows what is new in each version since yours, and the full version history. Google Play installs update through Google Play from its version line; on APK installs a red dot on the logo button of the map points you to it, and the new APK downloads from this site.</p></div>
         <a class="shot" href="img/app/version-history.webp" style="--pos:50% 35%"><img src="img/app/version-history.webp" alt="" width="540" height="1170" loading="lazy" decoding="async"><span class="zoom" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span><span class="vh" lang="ar">صورة من التطبيق</span><span class="vh" lang="en">App screenshot</span></a></div>
       <div class="card feat"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.3M3.5 3.5v4.8h4.8M12 7.5V12l3 2"/></svg></span>
         <div lang="ar"><h3>سجلّ البحث وتحديثات الخريطة</h3><p>تُحفظ عمليات البحث (النص والنتيجة المختارة والموقع) وتنزيلات الخريطة وتحديثاتها لتحسين بيانات الخريطة في سوريا.</p></div>
@@ -908,7 +998,8 @@
       <a href="privacy.html"><span lang="ar">سياسة الخصوصية</span><span lang="en">Privacy policy</span></a>
       <a href="https://openstreetmap.sy" rel="noopener"><span lang="ar">مجتمع <bdi>OpenStreetMap</bdi> سوريا</span><span lang="en">OpenStreetMap Syria community</span></a>
     </nav>
-    <p class="copy"><span lang="ar">© مجتمع <bdi>OpenStreetMap</bdi> سوريا</span><span lang="en">© OpenStreetMap Syria community</span></p>
+    <p class="copy"><span lang="ar">© مجتمع <bdi>OpenStreetMap</bdi> سوريا</span><span lang="en">© OpenStreetMap Syria community</span>
+      <span class="tm" lang="ar"><bdi>Google Play</bdi> وشعار <bdi>Google Play</bdi> علامتان تجاريتان لشركة <bdi>Google LLC</bdi>.</span><span class="tm" lang="en">Google Play and the Google Play logo are trademarks of Google LLC.</span></p>
   </div>
 </footer>
 
@@ -955,6 +1046,56 @@
     }
   }).catch(function () {});
 
+  // Google Play testers' join link: shown only once data-testers-url is set on the .play card in #download.
+  var play = document.querySelector('.play[data-testers-url]');
+  if (play && play.dataset.testersUrl) {
+    var testers = play.querySelector('.testers');
+    testers.href = play.dataset.testersUrl;
+    testers.hidden = false;
+  }
+
+  // What's new: the released versions from the file every release publishes next to the APKs. Both languages are
+  // rendered and the page CSS shows the page's one, so switching the language needs no new rendering.
+  var MONTHS = {
+    ar: ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  };
+  var LATEST = 3;
+  var make = function (tag, attrs, text) {
+    var e = document.createElement(tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  var release = function (v) {
+    var li = make('li', {'class': 'rel'}), head = make('p', {'class': 'rel-head'});
+    // The date is in the version name: 2026.12.31-4 is 31 December 2026.
+    var d = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(v.version);
+    if (d && MONTHS.en[d[2] - 1]) {
+      var time = make('time', {datetime: d[1] + '-' + d[2] + '-' + d[3]});
+      ['ar', 'en'].forEach(function (l) { time.appendChild(make('span', {lang: l}, Number(d[3]) + ' ' + MONTHS[l][d[2] - 1] + ' ' + d[1])); });
+      head.appendChild(time);
+    }
+    head.appendChild(make('bdi', {dir: 'ltr'}, v.version));
+    li.appendChild(head);
+    ['ar', 'en'].forEach(function (l) {
+      var ul = make('ul', {lang: l});
+      (v[l] || v[l === 'ar' ? 'en' : 'ar'] || []).forEach(function (s) { ul.appendChild(make('li', {dir: 'auto'}, s)); });
+      li.appendChild(ul);
+    });
+    return li;
+  };
+  fetch('apps/version_history.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
+    // Newest first; an entry without a version is a build that is not released yet.
+    var list = (h && Array.isArray(h.versions) ? h.versions : []).filter(function (v) { return v && typeof v.version === 'string'; });
+    if (!list.length) return;
+    var latest = document.getElementById('rel-latest'), all = document.getElementById('rel-all');
+    list.forEach(function (v, i) { (i < LATEST ? latest : all).appendChild(release(v)); });
+    if (list.length > LATEST) document.getElementById('rel-count').textContent = '(' + (list.length - LATEST) + ')';
+    else document.getElementById('rel-more').hidden = true;
+    document.getElementById('releases').hidden = false;
+  }).catch(function () {});
+
   // Screenshot viewer: opens on the tapped feature, then moves through all of them. Without it, the link
   // opens the picture itself.
   var viewer = document.getElementById('viewer');
@@ -964,9 +1105,11 @@
         text = document.getElementById('viewer-text'), count = document.getElementById('viewer-count'), current = 0;
     var show = function (i) {
       current = (i + shots.length) % shots.length;
-      var shot = shots[current], part = shot.parentNode.querySelector('div[lang="' + root.lang + '"]');
+      var shot = shots[current], part = shot.closest('.feat').querySelector('div[lang="' + root.lang + '"]');
       img.src = shot.getAttribute('href');
-      title.textContent = part ? part.querySelector('h3').textContent : '';
+      var h3 = part ? part.querySelector('h3').cloneNode(true) : null;
+      if (h3) h3.querySelectorAll('.new-pill').forEach(function (e) { e.remove(); });
+      title.textContent = h3 ? h3.textContent.trim() : '';
       text.textContent = part ? part.querySelector('p').textContent : '';
       img.alt = title.textContent;
       count.textContent = (current + 1) + ' / ' + shots.length;

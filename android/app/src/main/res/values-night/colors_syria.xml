@@ -19,4 +19,9 @@
   <!-- Syria search: results outside Syria. Readable on the theme's cards. -->
   <color name="syria_outside_red">#FF8A80</color>
   <color name="syria_outside_red_bg">#33FF8A80</color>
+  <color name="syria_feedback_bubble_out">#1E3E39</color>
+  <color name="syria_feedback_bubble_in">#2B3036</color>
+  <color name="syria_feedback_seen">#64B5F6</color>
+  <color name="syria_feedback_chip_line">#8C6FD3C3</color>
+  <color name="syria_feedback_dim">#40000000</color>
 </resources>

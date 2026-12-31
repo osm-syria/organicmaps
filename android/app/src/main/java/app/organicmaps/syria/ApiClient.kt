@@ -256,6 +256,67 @@ object ApiClient {
         }
     }
 
+    // ---- feedback chat with the team (phone accounts only, else ApiException 403)
+
+    /** Sends a message of the user (`media` in base64); the same id twice is stored once. */
+    @WorkerThread
+    fun sendFeedback(context: Context, message: JSONObject): JSONObject = authed(context) { token ->
+        post("/me/feedback", message, token)
+    }
+
+    /** The conversation after the message [after] (`messages`), and the replies not read (`unread`). */
+    @WorkerThread
+    fun feedback(context: Context, after: Int): JSONObject = authed(context) { token ->
+        val url = url("me/feedback").addQueryParameter("after", after.toString()).build()
+        execute(Request.Builder().url(url).get(), token)
+    }
+
+    /** The replies up to [upTo] were read. */
+    @WorkerThread
+    fun feedbackRead(context: Context, upTo: Int): JSONObject = authed(context) { token ->
+        post("/me/feedback/read", JSONObject().put("upTo", upTo), token)
+    }
+
+    /** A voice note or photo of the chat. */
+    @WorkerThread
+    fun feedbackMedia(context: Context, messageId: String): ByteArray = authed(context) { token ->
+        val request = Request.Builder()
+            .url(url("feedback/media").addPathSegment(messageId).build())
+            .header("Authorization", "Bearer $token")
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw ApiException(response.code, response.message)
+            response.body.bytes()
+        }
+    }
+
+    // ---- road reports (any account, anonymous too)
+
+    /** Sends a report; the same id twice is stored once. Answers `status`: active, merged or late. */
+    @WorkerThread
+    fun sendRoadReport(context: Context, report: JSONObject): JSONObject = authed(context) { token ->
+        post("/road-reports", report, token)
+    }
+
+    /** The active reports in a box (`reports`), never with who sent them. */
+    @WorkerThread
+    fun roadReports(context: Context, minLat: Double, minLon: Double, maxLat: Double, maxLon: Double): JSONObject =
+        authed(context) { token ->
+            val url = url("road-reports")
+                .addQueryParameter("minLat", minLat.toString())
+                .addQueryParameter("minLon", minLon.toString())
+                .addQueryParameter("maxLat", maxLat.toString())
+                .addQueryParameter("maxLon", maxLon.toString())
+                .build()
+            execute(Request.Builder().url(url).get(), token)
+        }
+
+    /** A driver who passed the report: is it still there? */
+    @WorkerThread
+    fun answerRoadReport(context: Context, id: String, answer: JSONObject): JSONObject = authed(context) { token ->
+        post("/road-reports/$id/answers", answer, token)
+    }
+
     /** A URL under the API, with [segments] ("me/lists") added and escaped. */
     private fun url(segments: String): HttpUrl.Builder = baseUrl.toHttpUrl().newBuilder().addPathSegments(segments)
 

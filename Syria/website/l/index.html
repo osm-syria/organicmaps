@@ -161,6 +161,15 @@
              padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); }
   .links a:hover { border-color: var(--teal); }
   footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 6px 16px 32px; }
+
+  /* Trial notice: a calm band under the header, the same on every page; its two languages are in the markup. */
+  html[lang="ar"] .trial [lang="en"], html[lang="en"] .trial [lang="ar"] { display: none; }
+  .trial { background: #17393a; color: #dff4f0; border-bottom: 1px solid rgba(111, 211, 195, .18); }
+  .trial .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 10px; padding-bottom: 10px; }
+  .trial-tag { flex: none; font: 600 12.5px/1 var(--display); padding: 6px 11px; border-radius: 999px; color: var(--teal-light);
+               background: rgba(111, 211, 195, .14); border: 1px solid rgba(111, 211, 195, .3); }
+  .trial p { flex: 1 1 300px; margin: 0; font-size: .9rem; line-height: 1.65; }
+  .trial a { color: var(--teal-light); }
 </style>
 </head>
 <body>
@@ -205,6 +214,14 @@
   </div>
   <div class="road" aria-hidden="true"></div>
 </header>
+
+<div class="trial" role="note">
+  <div class="wrap">
+    <span class="trial-tag"><span lang="ar">مرحلة تجريبية</span><span lang="en">Trial phase</span></span>
+    <p lang="ar"><b>التطبيق في مرحلته التجريبية،</b> وقد تتغيّر فيه بعض الأشياء. يسعدنا أن نسمع رأيك: راسلنا على <a href="mailto:contact@omran.blog"><bdi>contact@omran.blog</bdi></a>، أو من زر «رسائل إلى الفريق» على خريطة التطبيق لترسل نصاً أو رسالة صوتية أو صورة.</p>
+    <p lang="en"><b>The app is in its trial phase,</b> so some things may change. We’d love to hear from you: email <a href="mailto:contact@omran.blog">contact@omran.blog</a>, or use the “Messages to the team” button on the app’s map to send a text, a voice note or a photo.</p>
+  </div>
+</div>
 
 <main class="wrap">
   <section id="place" hidden>

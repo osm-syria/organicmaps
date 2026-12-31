@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A report type in the road reports panel: a big emoji and its name, one tap sends. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="0dp"
+  android:layout_height="104dp"
+  android:layout_margin="2dp"
+  android:background="?selectableItemBackgroundBorderless"
+  android:gravity="center"
+  android:orientation="vertical"
+  android:padding="4dp">
+  <TextView
+    android:id="@+id/syria_road_type_emoji"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no"
+    android:textColor="@android:color/black" />
+  <TextView
+    android:id="@+id/syria_road_type_label"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:maxLines="2"
+    android:textAppearance="@style/MwmTextAppearance.Body3"
+    android:textColor="?android:textColorPrimary" />
+</LinearLayout>

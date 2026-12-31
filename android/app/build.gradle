@@ -310,6 +310,8 @@ def allowedPermissions = [
     // network
     "name='android.permission.INTERNET'",
     "name='android.permission.ACCESS_NETWORK_STATE'",
+    // voice notes in the feedback chat
+    "name='android.permission.RECORD_AUDIO'",
     // foreground services
     "name='android.permission.FOREGROUND_SERVICE'",
     "name='android.permission.FOREGROUND_SERVICE_LOCATION'",

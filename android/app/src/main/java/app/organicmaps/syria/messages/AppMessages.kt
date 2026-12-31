@@ -24,6 +24,7 @@ import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.util.log.Logger
 import app.organicmaps.syria.ApiClient
 import app.organicmaps.syria.SyriaLocale
+import app.organicmaps.syria.feedback.FeedbackSync
 import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.BackgroundMode
 import app.organicmaps.syria.tracking.TrackingDb
@@ -364,10 +365,12 @@ object AppMessages {
     }
 }
 
-/** Looks for messages every half hour, signed in or not. */
+/** Looks for messages every half hour, signed in or not, and for replies in the feedback chat. */
 class MessagesWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         AppMessages.checkQuietly(applicationContext)
+        // Replies of the team in the feedback chat, with the same check (there is no push).
+        FeedbackSync.syncQuietly(applicationContext)
         Result.success()
     }
 

@@ -124,6 +124,68 @@ UNIT_TEST(MapFilesDownloader_LegacyTerrainServers)
              ());
 }
 
+UNIT_TEST(MapFilesDownloader_OwnAndOtherServers)
+{
+  WritableDirChanger const dir("own-other-servers", WritableDirChanger::SettingsDirPolicy::UseWritableDir);
+  Platform::ThreadRunner runner;
+  ConfiguredDownloaderStub downloader;
+  downloader.m_config = *downloader::ParseMetaConfig(
+      R"({"servers":["https://own.example/"],"terrainServers":["https://own.example/"],)"
+      R"("otherServers":["https://cdn1.example/","https://cdn2.example/"],"otherTerrainServers":["https://t.example/"],)"
+      R"("ownMaps":["World","Syria","Turkey_Mediterranean Region"],"ownTerrain":["N33E035"]})");
+  downloader.LoadConfig();
+
+  auto const urls = [&downloader](storage::CountryId const & id, MapFileType type)
+  {
+    storage::QueuedCountry const country(platform::CountryFile(id), id, type, version::FOR_TESTING_MWM1, {},
+                                         std::make_shared<storage::diffs::DiffsDataSource>());
+    auto list = downloader.MakeUrlList(country);
+    for (auto & url : list)
+      url = url.substr(0, url.find('/', 8) + 1);
+    return list;
+  };
+  using List = storage::MapFilesDownloader::ServersList;
+  TEST_EQUAL(urls("Syria", MapFileType::Map), (List{"https://own.example/"}), ());
+  TEST_EQUAL(urls("World", MapFileType::Map), (List{"https://own.example/"}), ());
+  TEST_EQUAL(urls("Turkey_Mediterranean Region", MapFileType::Map), (List{"https://own.example/"}), ());
+  TEST_EQUAL(urls("Turkey_Aegean Region", MapFileType::Map), (List{"https://cdn1.example/", "https://cdn2.example/"}),
+             ());
+  TEST_EQUAL(urls("Germany_Free State of Bavaria_Upper Bavaria_Munchen", MapFileType::Map),
+             (List{"https://cdn1.example/", "https://cdn2.example/"}), ());
+  TEST_EQUAL(urls("N33E035", MapFileType::Terrain), (List{"https://own.example/"}), ());
+  TEST_EQUAL(urls("N45E010", MapFileType::Terrain), (List{"https://t.example/"}), ());
+
+  // The full path is kept, with the map version.
+  storage::QueuedCountry const germany(platform::CountryFile("Germany"), "Germany", MapFileType::Map,
+                                       version::FOR_TESTING_MWM1, {},
+                                       std::make_shared<storage::diffs::DiffsDataSource>());
+  TEST_EQUAL(
+      downloader.MakeUrlList(germany),
+      (List{"https://cdn1.example/" + germany.GetRelativeUrl(), "https://cdn2.example/" + germany.GetRelativeUrl()}),
+      ());
+
+  // A debug server serves everything.
+  downloader.SetServersList({"https://debug.example/"});
+  TEST_EQUAL(urls("Germany", MapFileType::Map), (List{"https://debug.example/"}), ());
+  TEST_EQUAL(urls("N45E010", MapFileType::Terrain), (List{"https://debug.example/"}), ());
+}
+
+UNIT_TEST(MapFilesDownloader_NoOtherServers)
+{
+  WritableDirChanger const dir("no-other-servers", WritableDirChanger::SettingsDirPolicy::UseWritableDir);
+  Platform::ThreadRunner runner;
+  ConfiguredDownloaderStub downloader;
+  // Without other mirrors the own list does not matter: everything comes from the servers.
+  downloader.m_config.servers = {"https://maps.example/"};
+  downloader.m_config.ownMaps = {"Syria"};
+  downloader.LoadConfig();
+  storage::QueuedCountry const germany(platform::CountryFile("Germany"), "Germany", MapFileType::Map,
+                                       version::FOR_TESTING_MWM1, {},
+                                       std::make_shared<storage::diffs::DiffsDataSource>());
+  TEST_EQUAL(downloader.MakeUrlList(germany),
+             (storage::MapFilesDownloader::ServersList{"https://maps.example/" + germany.GetRelativeUrl()}), ());
+}
+
 // Records the start order of the requests queued before the servers were known.
 class StartOrderDownloader : public ConfiguredDownloaderStub
 {

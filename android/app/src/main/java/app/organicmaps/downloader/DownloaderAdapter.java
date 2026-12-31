@@ -26,6 +26,7 @@ import app.organicmaps.sdk.downloader.MapManager;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.StringUtils;
 import app.organicmaps.syria.SyriaDownloader;
+import app.organicmaps.syria.abroad.DownloaderSections;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
@@ -519,12 +520,32 @@ class DownloaderAdapter extends RecyclerView.Adapter<DownloaderAdapter.ViewHolde
     mItemsAndHeader.clear();
 
     int headerId = 0;
-    int prev = -1;
+    int prev = Integer.MIN_VALUE;
+    boolean ownSection = false;
+    boolean otherSection = false;
     for (CountryItem ci : mItems)
     {
       // Disable headers when using the search
       if (!mSearchResultsMode)
       {
+        if (DownloaderSections.isOwnSection(ci.category))
+        {
+          if (!ownSection)
+            mItemsAndHeader.add(new GenericItem(mActivity.getString(R.string.syria_downloader_own)));
+          ownSection = true;
+          headerId = DownloaderSections.CATEGORY_SYRIA;
+          prev = ci.category;
+          ci.headerId = headerId;
+          mItemsAndHeader.add(new GenericItem(ci));
+          continue;
+        }
+        if (ownSection && !otherSection)
+        {
+          // Downloaded from the Organic Maps servers: said once, under the section title.
+          mItemsAndHeader.add(new GenericItem(mActivity.getString(R.string.syria_downloader_other)));
+          mItemsAndHeader.add(new GenericItem(mActivity.getString(R.string.syria_downloader_other_note)));
+          otherSection = true;
+        }
         switch (ci.category)
         {
         case CountryItem.CATEGORY_NEAR_ME ->
@@ -581,6 +602,8 @@ class DownloaderAdapter extends RecyclerView.Adapter<DownloaderAdapter.ViewHolde
     }
 
     MapManager.nativeListItems(parent, lat, lon, hasLocation, mMyMapsMode, mItems);
+    if (!mMyMapsMode && CountryItem.isRoot(parent))
+      DownloaderSections.arrangeRoot(mItems);
     processData();
   }
 

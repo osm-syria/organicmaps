@@ -16,6 +16,8 @@
 #include "base/logging.hpp"
 #include "base/string_utils.hpp"
 
+#include <algorithm>
+
 #include "defines.hpp"
 
 namespace storage
@@ -92,13 +94,16 @@ void MapFilesDownloader::RunMetaConfigAsync()
     products::ProductsSettings::Instance().Update(std::move(metaConfig.productsConfig));
 
     GetPlatform().RunTask(Platform::Thread::Gui,
-                          [this, alive, metaConfigGeneration, servers = std::move(metaConfig.servers),
-                           terrainServers = std::move(metaConfig.terrainServers)]() mutable
+                          [this, alive, metaConfigGeneration, metaConfig = std::move(metaConfig)]() mutable
     {
       if (!alive->load(std::memory_order_acquire) || metaConfigGeneration != m_metaConfigGeneration)
         return;
-      m_serversList = std::move(servers);
-      m_terrainServersList = std::move(terrainServers);
+      m_serversList = std::move(metaConfig.servers);
+      m_terrainServersList = std::move(metaConfig.terrainServers);
+      m_otherServersList = std::move(metaConfig.otherServers);
+      m_otherTerrainServersList = std::move(metaConfig.otherTerrainServers);
+      m_ownMaps = std::move(metaConfig.ownMaps);
+      m_ownTerrain = std::move(metaConfig.ownTerrain);
 
       // Drain all queued waiters (from DownloadMapFile and DownloadAsString).
       auto waiters = std::move(m_metaConfigWaiters);
@@ -198,6 +203,8 @@ void MapFilesDownloader::SetServersList(ServersList const & serversList)
 
   m_serversList = serversList;
   m_terrainServersList = serversList;
+  m_otherServersList.clear();
+  m_otherTerrainServersList.clear();
   m_isMetaConfigRequested = false;
 
   if (m_serversList.empty())
@@ -227,15 +234,32 @@ bool MapFilesDownloader::IsDownloadingAllowed() const
   return m_downloadingPolicy == nullptr || m_downloadingPolicy->IsDownloadingAllowed();
 }
 
-std::vector<std::string> MapFilesDownloader::MakeUrlList(std::string const & relativeUrl) const
+namespace
 {
-  auto const & servers = relativeUrl.starts_with(TERRAIN_DIR "/") ? m_terrainServersList : m_serversList;
+std::vector<std::string> JoinAll(MapFilesDownloader::ServersList const & servers, std::string const & relativeUrl)
+{
   std::vector<std::string> urls;
   urls.reserve(servers.size());
   for (auto const & server : servers)
     urls.emplace_back(url::Join(server, relativeUrl));
-
   return urls;
+}
+}  // namespace
+
+std::vector<std::string> MapFilesDownloader::MakeUrlList(std::string const & relativeUrl) const
+{
+  return JoinAll(relativeUrl.starts_with(TERRAIN_DIR "/") ? m_terrainServersList : m_serversList, relativeUrl);
+}
+
+std::vector<std::string> MapFilesDownloader::MakeUrlList(QueuedCountry const & country) const
+{
+  bool const isTerrain = country.GetFileType() == MapFileType::Terrain;
+  auto const & others = isTerrain ? m_otherTerrainServersList : m_otherServersList;
+  auto const & own = isTerrain ? m_ownTerrain : m_ownMaps;
+  auto const relativeUrl = country.GetRelativeUrl();
+  if (others.empty() || std::find(own.begin(), own.end(), country.GetCountryId()) != own.end())
+    return MakeUrlList(relativeUrl);
+  return JoinAll(others, relativeUrl);
 }
 
 std::string GetAcceptLanguage()

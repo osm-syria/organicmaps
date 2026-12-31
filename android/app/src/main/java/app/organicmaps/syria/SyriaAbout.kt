@@ -1,5 +1,6 @@
 package app.organicmaps.syria
 
+import android.content.Context
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -13,6 +14,7 @@ import androidx.fragment.app.Fragment
 import app.organicmaps.BuildConfig
 import app.organicmaps.R
 import app.organicmaps.syria.places.PhoneAccount
+import app.organicmaps.syria.update.AppUpdates
 import app.organicmaps.syria.update.UpdateStatus
 import app.organicmaps.syria.update.WhatsNew
 import app.organicmaps.util.Utils
@@ -53,19 +55,58 @@ object SyriaAbout {
         }
     }
 
-    /** The highlight under the installed version while a newer one is out; it opens "What's new". */
+    /**
+     * The highlight under the installed version while a newer one is out: a tap updates (Play's in-app update, or
+     * the APK from our website), and its second line follows Play's download. Opening About hides the map's dot.
+     */
     private fun bindUpdate(root: View, fragment: Fragment) {
         val highlight = root.findViewById<View>(R.id.syria_about_update)
         val title = root.findViewById<TextView>(R.id.syria_about_update_title)
-        UpdateStatus.update().observe(fragment.viewLifecycleOwner) { update ->
+        val action = root.findViewById<TextView>(R.id.syria_about_update_action)
+        val whatsNew = root.findViewById<View>(R.id.syria_about_update_whats_new)
+        var seenCode = 0L
+        val render = render@{
+            val update = UpdateStatus.update().value
             highlight.visibility = if (update == null) View.GONE else View.VISIBLE
-            if (update == null) return@observe
+            whatsNew.visibility = highlight.visibility
+            if (update == null) return@render
+            if (update.code != seenCode) {
+                seenCode = update.code
+                UpdateStatus.markSeen(root.context, update)
+            }
             val text = if (update.required) R.string.syria_update_required_version else R.string.syria_update_available
             title.text = root.context.getString(text, WhatsNew.ltr(update.name))
-            highlight.setOnClickListener { WhatsNew.show(fragment.requireActivity(), update) }
+            // Only Play installs download in the app; an APK is downloaded by the browser.
+            val install = if (update.apkUrl == null) UpdateStatus.install().value else null
+            action.text = updateAction(root.context, update, install)
+            highlight.setOnClickListener {
+                when (install) {
+                    is UpdateStatus.Install.Downloading -> Unit
+                    UpdateStatus.Install.Ready -> AppUpdates.completeUpdate()
+                    else -> AppUpdates.install(fragment.requireActivity(), update)
+                }
+            }
+            whatsNew.setOnClickListener { WhatsNew.show(fragment.requireActivity(), update) }
         }
+        UpdateStatus.update().observe(fragment.viewLifecycleOwner) { render() }
+        UpdateStatus.install().observe(fragment.viewLifecycleOwner) { render() }
         UpdateStatus.refresh(root.context)
     }
+
+    /** The second line of the new version: what a tap does, or how far Play's download is. */
+    private fun updateAction(context: Context, update: UpdateStatus.Update, install: UpdateStatus.Install?): String =
+        when (install) {
+            is UpdateStatus.Install.Downloading ->
+                install.percent
+                    ?.let { context.getString(R.string.syria_update_downloading_percent, it) }
+                    ?: context.getString(R.string.syria_update_downloading)
+
+            UpdateStatus.Install.Ready -> context.getString(R.string.syria_update_ready_tap)
+
+            else -> context.getString(
+                if (update.apkUrl == null) R.string.syria_update_tap_play else R.string.syria_update_tap_apk,
+            )
+        }
 
     /** Colours the part after the first word: "سوريا" of «خرائط سوريا», "Organic Maps" of Syria Organic Maps. */
     private fun brandName(name: String, @ColorInt accent: Int): SpannableString {

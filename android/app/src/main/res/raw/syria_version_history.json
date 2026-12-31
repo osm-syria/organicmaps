@@ -7,6 +7,23 @@
   "versions": [
     {
       "en": [
+        "New: messages to the team from the map. The messages button in the bottom row, also there during navigation, opens a small panel over the map: send a text, a voice note or a photo, each with the place where you are, and get the team's replies with a badge and a notification. Ticks show when a message was sent and when the team saw it. While the car moves, only a big \"Hold to talk\" button shows. Needs signing in with a phone number",
+        "Google Play updates are quieter: no update window when the app starts. A dot on the logo button shows a new version; in About, a tap on the version line updates the app there, with the download progress, then \"Update ready\" on the map offers the restart",
+        "New: road reports. A warning button in the bottom row, also there during navigation, reports in one tap a jam, an accident, a closed road, road works, a pothole, flooding, an object on the road, a broken-down car or a fuel queue, with a few seconds to undo. Reports near you show on the map; while navigating, the app tells you (by voice too) about one ahead in your direction, and after you pass one it asks if it is still there. Two \"No\" answers remove it. Others never see who sent a report",
+        "New: maps of the whole world. When you are somewhere without a downloaded map, such as a trip abroad, a card on the map offers the map of that place with its size (\"Not now\" hides it for 30 days). The download screen lists Syria and the neighbouring countries first, then the maps of other countries, which come straight from the Organic Maps servers and update with \"Update all\". Those servers see your phone's IP address, as for any Organic Maps user",
+        "Signed-in users are asked once to agree again: the consent screen now also says what is sent with messages to the team and with road reports. Until you agree, your trips and places are not sent"
+      ],
+      "ar": [
+        "جديد: رسائل إلى الفريق من الخريطة. يفتح زر الرسائل في الصف السفلي، وهو موجود أثناء الملاحة أيضاً، لوحة صغيرة فوق الخريطة: أرسل نصاً أو رسالة صوتية أو صورة، مع المكان الذي أنت فيه، وتصلك ردود الفريق مع شارة وإشعار. تُظهر العلامات متى أُرسلت الرسالة ومتى رآها الفريق. أثناء سير السيارة يظهر فقط زر كبير «اضغط مطولاً وتحدّث». يحتاج إلى الدخول برقم الهاتف",
+        "تحديثات Google Play أهدأ: لا تظهر نافذة التحديث عند فتح التطبيق. تدلّ نقطة على زر الشعار على إصدار جديد، وفي «حول» تحدّث ضغطةٌ على سطر الإصدار التطبيقَ من هناك مع تقدّم التنزيل، ثم يعرض شريط «التحديث جاهز» على الخريطة إعادة التشغيل",
+        "جديد: بلاغات الطريق. يُبلغ زر التحذير في الصف السفلي، وهو موجود أثناء الملاحة أيضاً، بضغطة واحدة عن ازدحام أو حادث أو طريق مغلق أو أعمال على الطريق أو حفرة أو مياه أو شيء على الطريق أو سيارة متعطلة أو طابور وقود، مع ثوانٍ للتراجع. تظهر البلاغات القريبة على الخريطة؛ وأثناء الملاحة ينبّهك التطبيق (بالصوت أيضاً) إلى بلاغ أمامك في اتجاهك، وبعد مرورك ببلاغ يسألك إن كان ما زال قائماً. إجابتان بـ«لا» تحذفانه. لا يرى الآخرون أبداً من أرسل البلاغ",
+        "جديد: خرائط العالم كلّه. عندما تكون في مكان ليست فيه خريطة منزَّلة، كالسفر خارج سوريا، تعرض بطاقة على الخريطة تنزيل خريطة ذلك المكان مع حجمها («ليس الآن» يخفيها 30 يوماً). تعرض شاشة التنزيل سوريا والدول المجاورة أولاً، ثم خرائط الدول الأخرى التي تأتي مباشرة من خوادم Organic Maps وتُحدَّث مع «تحديث الكل». ترى هذه الخوادم عنوان IP لهاتفك كما لأي مستخدم لـ Organic Maps",
+        "يُطلب من المستخدمين المسجّلين الموافقة مرة أخرى: تذكر شاشة الموافقة الآن أيضاً ما يُرسَل مع الرسائل إلى الفريق ومع بلاغات الطريق. وإلى أن توافق لا تُرسَل رحلاتك وأماكنك"
+      ]
+    },
+    {
+      "version": "2026.12.31-4",
+      "en": [
         "Fixed: a trip no longer stays \"recording\" after the car or phone is turned off. It ends where it was last recorded, without the hours the car was off, and a notification tells you; when the car screen shuts down properly, it ends right away",
         "Fixed: when Android closed the app in the background during a recording, the app could stop when it came back, and the trip stayed open with the light red. The recording now continues",
         "The original Organic Maps recording button no longer appears on the map: the traffic light shows the recording"

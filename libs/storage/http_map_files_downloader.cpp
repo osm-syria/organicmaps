@@ -4,6 +4,8 @@
 
 #include "platform/downloader_defines.hpp"
 
+#include "base/logging.hpp"
+
 #include <functional>
 
 namespace storage
@@ -47,7 +49,8 @@ void HttpMapFilesDownloader::Download()
   auto const queuedCountry = m_queue.GetFirstCountry();
   auto const generation = ++m_downloadGeneration;
 
-  auto const urls = MakeUrlList(queuedCountry.GetRelativeUrl());
+  auto const urls = MakeUrlList(queuedCountry);
+  LOG(LINFO, ("Downloading", queuedCountry.GetCountryId(), "from", urls));
   auto const path = queuedCountry.GetFileDownloadPath();
   auto const size = queuedCountry.GetDownloadSize();
 

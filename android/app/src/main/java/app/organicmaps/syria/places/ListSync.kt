@@ -10,6 +10,7 @@ import app.organicmaps.syria.ApiClient
 import app.organicmaps.syria.ApiException
 import app.organicmaps.syria.SyriaPrefs
 import app.organicmaps.syria.places.ListSyncPlan.Action
+import app.organicmaps.syria.roads.RoadReportMarks
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -62,17 +63,20 @@ object ListSync {
     fun run(context: Context) {
         val userId = SyriaPrefs.userId(context) ?: return
         val dir = File(CoreAccess.onMain { BookmarkManager.getBookmarksDirectory() })
-        // The incoming list is never uploaded. It is looked up after the scan, so a file it gets in between is left
-        // out too; without a file (the core does not save while the bookmarks screen is open) it is not on disk.
+        // The incoming list and the road reports are never uploaded. They are looked up after the scan, so a file
+        // they get in between is left out too; without a file (the core does not save while the bookmarks screen is
+        // open) they are not on disk.
         val files = scan(dir)
-        val excluded = CoreAccess.onMain { IncomingPlaces.currentListFile(context) }?.let { File(it).name }
+        val excluded = CoreAccess.onMain {
+            listOfNotNull(IncomingPlaces.currentListFile(context), RoadReportMarks.currentListFile(context))
+        }.map { File(it).name }.toSet()
         val stateFile = AtomicFile(File(context.filesDir, STATE_FILE))
         val state = loadState(stateFile, userId)
-        val local = files.filterKeys { it != excluded }
+        val local = files.filterKeys { it !in excluded }
         val pass = Pass(context, dir, local = local, remote = fetchRemote(context), state = state)
 
         var downloaded = false
-        val names = (pass.local.keys + pass.remote.keys + state.lists.keys).filter { it != excluded }
+        val names = (pass.local.keys + pass.remote.keys + state.lists.keys).filter { it !in excluded }
         for (name in names.sorted()) {
             val action =
                 ListSyncPlan.plan(pass.local[name]?.info, state.lists[name], pass.remote[name]?.info) ?: continue

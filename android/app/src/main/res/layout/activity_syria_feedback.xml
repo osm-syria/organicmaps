@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The feedback chat: a panel floating above the bottom buttons; the map stays visible around it, and a tap there
+     closes it (FeedbackActivity). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/feedback_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@color/syria_feedback_dim">
+  <com.google.android.material.card.MaterialCardView
+    android:id="@+id/feedback_panel"
+    android:layout_width="match_parent"
+    android:layout_height="400dp"
+    android:layout_gravity="bottom|center_horizontal"
+    android:layout_marginHorizontal="@dimen/margin_half"
+    android:layout_marginBottom="@dimen/syria_feedback_panel_bottom"
+    android:clickable="true"
+    android:focusable="false"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="12dp">
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:orientation="vertical">
+      <!-- Swiping down here closes the panel. -->
+      <LinearLayout
+        android:id="@+id/feedback_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/margin_base"
+        android:paddingTop="@dimen/margin_quarter"
+        android:paddingBottom="@dimen/margin_half">
+        <View
+          android:layout_width="36dp"
+          android:layout_height="4dp"
+          android:layout_gravity="center_horizontal"
+          android:layout_marginBottom="@dimen/margin_quarter"
+          android:alpha="0.4"
+          android:background="@drawable/syria_feedback_handle" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:gravity="center_vertical"
+          android:orientation="horizontal">
+          <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="@dimen/margin_half"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_syria_feedback"
+            app:tint="@color/syria_brand_teal" />
+          <TextView
+            android:id="@+id/feedback_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/syria_feedback_title"
+            android:textAppearance="@style/MwmTextAppearance.Body1"
+            android:textColor="?android:textColorPrimary"
+            android:textStyle="bold" />
+          <ImageButton
+            android:id="@+id/feedback_close"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/syria_feedback_close"
+            android:src="@drawable/ic_close"
+            app:tint="?android:textColorSecondary" />
+        </LinearLayout>
+        <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="@string/syria_feedback_subtitle"
+          android:textAppearance="@style/MwmTextAppearance.Body4"
+          android:textColor="?android:textColorSecondary" />
+      </LinearLayout>
+      <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?android:listDivider" />
+
+      <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+          android:id="@+id/feedback_list"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:clipToPadding="false"
+          android:paddingHorizontal="@dimen/margin_half"
+          android:paddingVertical="@dimen/margin_half" />
+        <TextView
+          android:id="@+id/feedback_empty"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_gravity="center"
+          android:gravity="center"
+          android:padding="@dimen/margin_double"
+          android:text="@string/syria_feedback_empty"
+          android:textAppearance="@style/MwmTextAppearance.Body3"
+          android:textColor="?android:textColorSecondary"
+          android:visibility="gone" />
+        <!-- Not signed in with a phone number. -->
+        <LinearLayout
+          android:id="@+id/feedback_signin"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_gravity="center"
+          android:gravity="center_horizontal"
+          android:orientation="vertical"
+          android:padding="@dimen/margin_double"
+          android:visibility="gone">
+          <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_base"
+            android:gravity="center"
+            android:text="@string/syria_feedback_signin_text"
+            android:textAppearance="@style/MwmTextAppearance.Body2"
+            android:textColor="?android:textColorPrimary" />
+          <com.google.android.material.button.MaterialButton
+            android:id="@+id/feedback_signin_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/syria_feedback_signin_button" />
+        </LinearLayout>
+      </FrameLayout>
+
+      <!-- Recording: the time and how to cancel. -->
+      <LinearLayout
+        android:id="@+id/feedback_recording"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/margin_base"
+        android:paddingVertical="@dimen/margin_half"
+        android:visibility="gone">
+        <View
+          android:id="@+id/feedback_rec_dot"
+          android:layout_width="12dp"
+          android:layout_height="12dp"
+          android:layout_marginEnd="@dimen/margin_half"
+          android:background="@drawable/syria_battery_dot" />
+        <TextView
+          android:id="@+id/feedback_rec_time"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginEnd="@dimen/margin_base"
+          android:textAppearance="@style/MwmTextAppearance.Body1"
+          android:textColor="?android:textColorPrimary"
+          android:textStyle="bold" />
+        <TextView
+          android:id="@+id/feedback_rec_hint"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:text="@string/syria_feedback_slide_to_cancel"
+          android:textAppearance="@style/MwmTextAppearance.Body3"
+          android:textColor="?android:textColorSecondary" />
+      </LinearLayout>
+
+      <!-- Typing, a photo, a voice note (the microphone while the box is empty). -->
+      <LinearLayout
+        android:id="@+id/feedback_compose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:padding="@dimen/margin_half"
+        android:visibility="gone">
+        <ImageButton
+          android:id="@+id/feedback_camera"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:background="?selectableItemBackgroundBorderless"
+          android:contentDescription="@string/syria_feedback_camera"
+          android:src="@drawable/ic_syria_camera"
+          app:tint="?android:textColorSecondary" />
+        <EditText
+          android:id="@+id/feedback_text"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:hint="@string/syria_feedback_hint"
+          android:importantForAutofill="no"
+          android:inputType="textMultiLine|textCapSentences"
+          android:maxLines="4"
+          android:minHeight="48dp"
+          android:textAlignment="viewStart"
+          android:textAppearance="@style/MwmTextAppearance.Body2" />
+        <ImageButton
+          android:id="@+id/feedback_action"
+          android:layout_width="48dp"
+          android:layout_height="48dp"
+          android:background="?selectableItemBackgroundBorderless"
+          android:contentDescription="@string/syria_feedback_record"
+          android:src="@drawable/ic_syria_search_mic"
+          app:tint="@color/syria_brand_teal" />
+      </LinearLayout>
+
+      <!-- While the car moves: only the voice button, big. -->
+      <LinearLayout
+        android:id="@+id/feedback_driving"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/margin_half"
+        android:visibility="gone">
+        <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginBottom="@dimen/margin_half"
+          android:gravity="center"
+          android:text="@string/syria_feedback_driving_note"
+          android:textAppearance="@style/MwmTextAppearance.Body4"
+          android:textColor="?android:textColorSecondary" />
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/feedback_talk"
+          android:layout_width="match_parent"
+          android:layout_height="72dp"
+          android:text="@string/syria_feedback_hold_to_talk"
+          android:textSize="18sp"
+          app:backgroundTint="@color/syria_brand_teal"
+          app:cornerRadius="36dp"
+          app:icon="@drawable/ic_syria_search_mic"
+          app:iconGravity="textStart"
+          app:iconSize="28dp"
+          app:iconTint="@android:color/white" />
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/feedback_not_driving"
+          style="@style/Widget.MaterialComponents.Button.TextButton"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_gravity="center_horizontal"
+          android:text="@string/syria_feedback_not_driving" />
+      </LinearLayout>
+    </LinearLayout>
+  </com.google.android.material.card.MaterialCardView>
+</FrameLayout>

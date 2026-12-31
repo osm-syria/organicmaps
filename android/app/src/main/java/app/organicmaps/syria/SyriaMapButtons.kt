@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
 import androidx.annotation.ColorRes
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -20,13 +21,17 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import app.organicmaps.MwmActivity
 import app.organicmaps.R
+import app.organicmaps.syria.abroad.MapSuggestion
 import app.organicmaps.syria.account.LoginActivity
+import app.organicmaps.syria.feedback.FeedbackButton
+import app.organicmaps.syria.roads.RoadReportButton
 import app.organicmaps.syria.search.SyriaSearchBar
 import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.BackgroundMode
 import app.organicmaps.syria.tracking.LiveLocationService
 import app.organicmaps.syria.tracking.TrackingActivity
 import app.organicmaps.syria.tracking.TrackingEngine
+import app.organicmaps.syria.update.UpdateReadyBar
 import app.organicmaps.syria.update.UpdateStatus
 
 /**
@@ -43,7 +48,7 @@ object SyriaMapButtons {
         SyriaStatus.SyncState.FAILED, SyriaStatus.SyncState.SIGNED_OUT -> R.color.syria_sync_red
     }
 
-    /** Binds the views of the regular map buttons layout; the navigation layout has none of them. */
+    /** Binds the views of the map buttons layouts (regular and navigation); each has only some of them. */
     @JvmStatic
     fun bind(owner: LifecycleOwner, frame: View) {
         frame.findViewById<ImageView>(R.id.syria_north_button)?.let { NorthButton.bind(it) }
@@ -87,8 +92,17 @@ object SyriaMapButtons {
             SyriaStatus.online().observe(owner) { renderOnline(icon, it == true) }
         }
         frame.findViewById<View>(R.id.help_button)?.let { bindUpdateDot(owner, it) }
-        val search = (activity as? MwmActivity)?.syriaSearch
-        if (search != null) SyriaSearchBar.attach(owner, frame, activity, search)
+        UpdateReadyBar.bind(owner, frame)
+        frame.findViewById<View>(R.id.syria_feedback_button)?.let { FeedbackButton.bind(owner, it) }
+        val road = frame.findViewById<View>(R.id.syria_road_button)
+        if (road != null && activity is AppCompatActivity) RoadReportButton.bind(activity, road)
+        if (activity is MwmActivity) bindMapScreen(owner, frame, activity)
+    }
+
+    /** What only the map screen has: the Syria search bar and the card suggesting the map of where the user is. */
+    private fun bindMapScreen(owner: LifecycleOwner, frame: View, activity: MwmActivity) {
+        MapSuggestion.attach(activity)
+        activity.syriaSearch?.let { SyriaSearchBar.attach(owner, frame, activity, it) }
     }
 
     /** A dot on the logo button, which opens About, while a newer app version waits to be looked at. */

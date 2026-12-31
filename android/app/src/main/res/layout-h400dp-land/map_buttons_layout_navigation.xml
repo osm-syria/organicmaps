@@ -47,6 +47,22 @@
       app:layout_constraintBottom_toBottomOf="@+id/btn_search"
       app:layout_constraintStart_toStartOf="parent"
       app:layout_constraintTop_toTopOf="@+id/btn_search" />
+    <!-- Road reports, above the messages: needed most while driving. -->
+    <include
+      layout="@layout/map_buttons_syria_road_round"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="@dimen/margin_half"
+      app:layout_constraintBottom_toTopOf="@+id/syria_feedback_button"
+      app:layout_constraintStart_toStartOf="parent" />
+    <!-- Messages to the team stay reachable while navigating, away from the turn and lane panels. -->
+    <include
+      layout="@layout/map_buttons_syria_feedback_round"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="@dimen/margin_half"
+      app:layout_constraintBottom_toTopOf="@+id/btn_search"
+      app:layout_constraintStart_toStartOf="parent" />
     <include
       layout="@layout/map_buttons_search"
       android:layout_width="wrap_content"

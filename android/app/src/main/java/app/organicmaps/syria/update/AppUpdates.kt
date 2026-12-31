@@ -24,7 +24,10 @@ object AppUpdates {
         ServerUpdateCheck.check(activity)
     }
 
-    /** "Download and update" in "what's new": the APK from our website, or Play's own update. */
+    /**
+     * The version line in About and "Download and update" in "what's new": the APK from our website, or Play's
+     * own update.
+     */
     @JvmStatic
     fun install(activity: Activity, update: UpdateStatus.Update) {
         val url = update.apkUrl
@@ -37,10 +40,14 @@ object AppUpdates {
         if (installedFromPlay(activity)) PlayInAppUpdate.onResume(activity)
     }
 
+    /** "Restart" on the bar on the map: Play installs the downloaded update. */
+    @JvmStatic
+    fun completeUpdate() = PlayInAppUpdate.completeUpdate()
+
     internal fun installedFromPlay(context: Context): Boolean {
         val known = fromPlay
         if (known != null) return known
-        return findInstaller(context).also { fromPlay = it }
+        return (findInstaller(context) || PlayInAppUpdate.simulated(context)).also { fromPlay = it }
     }
 
     private fun findInstaller(context: Context): Boolean {

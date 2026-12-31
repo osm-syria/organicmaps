@@ -11,4 +11,7 @@
   <dimen name="syria_search_bar_width">0dp</dimen>
   <!-- The results sheet dragged down to a bar: its title and filters still show. -->
   <dimen name="syria_search_sheet_peek">112dp</dimen>
+  <!-- The feedback chat panel floats above the bottom row of buttons. -->
+  <dimen name="syria_feedback_panel_bottom">72dp</dimen>
+  <dimen name="syria_feedback_panel_max_width">520dp</dimen>
 </resources>

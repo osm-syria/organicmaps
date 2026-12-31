@@ -9,6 +9,8 @@ import app.organicmaps.sdk.util.log.Logger
 import app.organicmaps.syria.ApiClient
 import app.organicmaps.syria.ApiException
 import app.organicmaps.syria.SyriaPrefs
+import app.organicmaps.syria.feedback.FeedbackStore
+import app.organicmaps.syria.roads.RoadReports
 import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.LiveLocationService
 import app.organicmaps.syria.tracking.TrackingDb
@@ -50,6 +52,8 @@ object AccountDeletion {
                 ApiClient.deleteAccount(context)
                 LiveLocationService.disable(context)
                 TrackingDb.get(context).deleteAll()
+                FeedbackStore.get(context).clear()
+                RoadReports.clear(context)
                 SyriaPrefs.clearSession(context)
                 Logger.i(TAG, "Account deleted")
                 null

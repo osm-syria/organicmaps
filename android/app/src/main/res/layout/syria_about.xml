@@ -67,7 +67,7 @@
         android:textIsSelectable="true"
         tools:text="2026.11.27-2-Google" />
 
-    <!-- A newer version is out (SyriaAbout): opens "What's new" with the button to update. -->
+    <!-- A newer version is out (SyriaAbout): a tap updates; the second line shows the download. -->
     <LinearLayout
         android:id="@+id/syria_about_update"
         android:layout_width="wrap_content"
@@ -87,11 +87,13 @@
         android:visibility="gone"
         tools:visibility="visible">
 
-      <View
-          android:layout_width="14dp"
-          android:layout_height="14dp"
+      <ImageView
+          android:layout_width="24dp"
+          android:layout_height="24dp"
           android:layout_marginEnd="10dp"
-          android:background="@drawable/syria_update_dot" />
+          android:importantForAccessibility="no"
+          android:src="@drawable/ic_syria_update"
+          app:tint="@color/syria_brand_ink" />
 
       <LinearLayout
           android:layout_width="wrap_content"
@@ -108,13 +110,30 @@
             tools:text="New version available: 2026.12.05-1" />
 
         <TextView
+            android:id="@+id/syria_about_update_action"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/syria_update_whats_new"
             android:textColor="@color/syria_brand_ink"
-            android:textSize="13sp" />
+            android:textSize="13sp"
+            tools:text="Tap to update" />
       </LinearLayout>
     </LinearLayout>
+
+    <!-- What each newer version brings, with its own update button. -->
+    <TextView
+        android:id="@+id/syria_about_update_whats_new"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:minHeight="48dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/margin_base"
+        android:paddingEnd="@dimen/margin_base"
+        android:text="@string/syria_update_whats_new_link"
+        android:textColor="@color/syria_brand_teal_light"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <View
         android:layout_width="match_parent"

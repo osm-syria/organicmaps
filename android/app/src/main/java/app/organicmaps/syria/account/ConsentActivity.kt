@@ -95,8 +95,9 @@ class ConsentActivity : BaseMwmFragmentActivity() {
         /**
          * Raise when the list of collected data changes, so that everyone is asked again.
          * 2: lists of places and tracks, and places sent to my other devices.
+         * 3: messages to the team, with their place, voice notes and photos; road reports and the answers about them.
          */
-        const val VERSION = 2
+        const val VERSION = 3
         private const val TYPE_CONSENT = "consent"
         private const val EXTRA_NEXT = "next"
 
@@ -106,6 +107,8 @@ class ConsentActivity : BaseMwmFragmentActivity() {
             R.drawable.ic_search to R.string.syria_consent_searches,
             R.drawable.ic_download to R.string.syria_consent_maps,
             R.drawable.ic_bookmarks_and_tracks to R.string.syria_consent_places,
+            R.drawable.ic_syria_feedback to R.string.syria_consent_feedback,
+            R.drawable.ic_syria_road_report to R.string.syria_consent_roads,
             R.drawable.ic_phone_android to R.string.syria_consent_device,
         )
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Road reports while navigating, round like the other navigation buttons. -->
+<com.google.android.material.floatingactionbutton.FloatingActionButton
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/syria_road_button"
+  style="@style/MwmWidget.MapButton"
+  android:contentDescription="@string/syria_road_button"
+  app:srcCompat="@drawable/ic_syria_road_report" />

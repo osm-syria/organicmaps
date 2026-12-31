@@ -77,6 +77,9 @@ public:
 protected:
   bool IsDownloadingAllowed() const;
   std::vector<std::string> MakeUrlList(std::string const & relativeUrl) const;
+  // Like MakeUrlList(country.GetRelativeUrl()), from the other mirrors when the meta config has them and does
+  // not list the map or terrain block as its own.
+  std::vector<std::string> MakeUrlList(QueuedCountry const & country) const;
 
   // Synchronously loads list of servers by http client.
   downloader::MetaConfig LoadMetaConfig() const;
@@ -100,6 +103,10 @@ private:
 
   ServersList m_serversList;
   ServersList m_terrainServersList;
+  ServersList m_otherServersList;
+  ServersList m_otherTerrainServersList;
+  std::vector<std::string> m_ownMaps;
+  std::vector<std::string> m_ownTerrain;
   int64_t m_dataVersion = 0;
   int64_t m_terrainDataVersion = 0;
 

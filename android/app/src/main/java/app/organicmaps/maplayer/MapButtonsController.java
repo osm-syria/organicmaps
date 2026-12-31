@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
@@ -201,9 +202,25 @@ public class MapButtonsController extends Fragment
     final View syriaNorth = mFrame.findViewById(R.id.syria_north_button);
     if (syriaNorth != null)
       mButtonsMap.put(MapButtons.syriaNorth, syriaNorth);
+    // Their clicks and badges are handled by SyriaMapButtons.bind.
+    addSyriaBadgeButton(R.id.syria_feedback_button, MapButtons.syriaFeedback);
+    addSyriaBadgeButton(R.id.syria_road_button, MapButtons.syriaRoad);
     showButton(false, MapButtons.trackRecordingStatus);
     return mFrame;
   }
+  private void addSyriaBadgeButton(@IdRes int id, MapButtons button)
+  {
+    final View view = mFrame.findViewById(id);
+    if (view == null)
+      return;
+    mButtonsMap.put(button, view);
+    // Hidden while not laid out yet (no size, negative top), it must be checked again once it has its place.
+    view.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+      if (t != oldT)
+        updateButtonsVisibility();
+    });
+  }
+
   // For disabling bottom buttons which are visible in tablets
   private void setBottomButtonsHidden(boolean hide)
   {
@@ -239,6 +256,9 @@ public class MapButtonsController extends Fragment
     }
     case bookmarks:
     case menu: UiUtils.showIf(show, buttonView); break;
+    // Invisible rather than gone: it stays laid out, so its top is right when the visibility is checked again.
+    case syriaFeedback:
+    case syriaRoad: UiUtils.visibleIf(show, buttonView); break;
     case trackRecordingStatus:
       UiUtils.hide(buttonView);
       animateIconBlinking(false, (FloatingActionButton) buttonView);
@@ -580,7 +600,9 @@ public class MapButtonsController extends Fragment
     help,
     trackRecordingStatus,
     syriaRecording,
-    syriaNorth
+    syriaNorth,
+    syriaFeedback,
+    syriaRoad
   }
 
   public interface MapButtonClickListener

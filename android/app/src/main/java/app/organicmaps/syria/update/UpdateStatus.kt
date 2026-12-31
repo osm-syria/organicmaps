@@ -21,6 +21,18 @@ object UpdateStatus {
     /** A newer version; [apkUrl] is null when Play installs it. */
     data class Update(val code: Long, val name: String, val required: Boolean, val apkUrl: String?)
 
+    /** Play's in-app update of a Play install, shown on the version line in About and by the bar on the map. */
+    sealed interface Install {
+        /** Nothing downloaded: a tap on the version line starts the update. */
+        data object Idle : Install
+
+        /** [percent] is null until Play knows the size. */
+        data class Downloading(val percent: Int?) : Install
+
+        /** Downloaded: a restart installs it. */
+        data object Ready : Install
+    }
+
     private const val PREFS = "syria_update_status"
     private const val KEY_RELEASE = "release"
     private const val KEY_HISTORY = "history"
@@ -31,6 +43,7 @@ object UpdateStatus {
     private val executor = Executors.newSingleThreadExecutor()
     private val update = MutableLiveData<Update?>()
     private val dot = MutableLiveData(false)
+    private val install = MutableLiveData<Install>(Install.Idle)
 
     // Only touched on the executor.
     private var playUpdate: Update? = null
@@ -40,6 +53,12 @@ object UpdateStatus {
 
     @JvmStatic
     fun dot(): LiveData<Boolean> = dot
+
+    @JvmStatic
+    fun install(): LiveData<Install> = install
+
+    /** From [PlayInAppUpdate], on any thread. */
+    internal fun onInstall(state: Install) = install.postValue(state)
 
     /** Shows the last known release of an APK install, without asking the website. */
     @JvmStatic
@@ -81,7 +100,7 @@ object UpdateStatus {
         }
     }
 
-    /** "What's new" of [update] was opened: the dot hides until the next version. */
+    /** About or "what's new" was opened for [update]: the dot hides until the next version. */
     fun markSeen(context: Context, update: Update) {
         val app = context.applicationContext
         executor.execute {

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A message of the feedback chat: the user's at the end side, the team's at the start side (FeedbackAdapter). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="horizontal"
+  android:paddingVertical="3dp">
+  <LinearLayout
+    android:id="@+id/bubble"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:minWidth="120dp"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="6dp">
+    <TextView
+      android:id="@+id/bubble_who"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/MwmTextAppearance.Body4"
+      android:textColor="@color/syria_brand_teal"
+      android:textStyle="bold"
+      android:visibility="gone" />
+    <ImageView
+      android:id="@+id/bubble_photo"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="4dp"
+      android:adjustViewBounds="true"
+      android:contentDescription="@string/syria_feedback_photo"
+      android:maxWidth="240dp"
+      android:maxHeight="220dp"
+      android:scaleType="fitCenter"
+      android:visibility="gone" />
+    <LinearLayout
+      android:id="@+id/bubble_voice"
+      android:layoutDirection="ltr"
+      android:layout_width="220dp"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:visibility="gone">
+      <ImageButton
+        android:id="@+id/bubble_play"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/syria_feedback_play"
+        android:src="@drawable/ic_syria_play"
+        app:tint="@color/syria_brand_teal" />
+      <ProgressBar
+        android:id="@+id/bubble_progress"
+        style="?android:progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:max="1000"
+        android:progressTint="@color/syria_brand_teal" />
+      <TextView
+        android:id="@+id/bubble_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:textAppearance="@style/MwmTextAppearance.Body4"
+        android:textColor="?android:textColorSecondary" />
+    </LinearLayout>
+    <TextView
+      android:id="@+id/bubble_text"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxWidth="260dp"
+      android:textAlignment="viewStart"
+      android:textAppearance="@style/MwmTextAppearance.Body2"
+      android:textColor="?android:textColorPrimary"
+      android:textColorLink="@color/syria_brand_teal"
+      android:textIsSelectable="false" />
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="end"
+      android:layout_marginTop="2dp"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+      <TextView
+        android:id="@+id/bubble_place"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/syria_feedback_chip"
+        android:drawablePadding="2dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="2dp"
+        android:text="@string/syria_feedback_place"
+        android:textAppearance="@style/MwmTextAppearance.Body4"
+        android:textColor="@color/syria_brand_teal"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_syria_search_place"
+        app:drawableTint="@color/syria_brand_teal" />
+      <ImageButton
+        android:id="@+id/bubble_speak"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="4dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/syria_feedback_speak"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_syria_speak"
+        android:visibility="gone"
+        app:tint="@color/syria_brand_teal" />
+      <TextView
+        android:id="@+id/bubble_retry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:background="?selectableItemBackground"
+        android:padding="4dp"
+        android:text="@string/syria_feedback_retry"
+        android:textAppearance="@style/MwmTextAppearance.Body4"
+        android:textColor="@color/syria_sync_red"
+        android:textStyle="bold"
+        android:visibility="gone" />
+      <TextView
+        android:id="@+id/bubble_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/MwmTextAppearance.Body4"
+        android:textColor="?android:textColorSecondary" />
+      <TextView
+        android:id="@+id/bubble_ticks"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:textAppearance="@style/MwmTextAppearance.Body4"
+        android:textStyle="bold" />
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

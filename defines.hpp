@@ -76,6 +76,9 @@ auto constexpr TMP_OFFSETS_EXT = OFFSET_EXT EXTENSION_TMP;
 #define GEOM_INDEX_TMP_EXT ".geomidx.tmp"
 
 #define COUNTRIES_FILE "countries.json"
+// The whole countries list on the Syria Organic Maps server, next to the countries.json that older apps read
+// (it lists only the maps that server has).
+#define SERVER_COUNTRIES_FILE "countries-all.json"
 #define SERVER_DATAVERSION_FILE "data_version.json"
 #define COUNTRIES_ROOT "Countries"
 

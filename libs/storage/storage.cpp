@@ -2143,10 +2143,10 @@ void Storage::RunCountriesCheckAsync()
 
     LOG(LINFO, ("New data version on the server:", dataVersion, "current:", m_currentVersion));
 
-    m_downloader->DownloadAsString(downloader::GetFileDownloadUrl(COUNTRIES_FILE, dataVersion),
+    m_downloader->DownloadAsString(downloader::GetFileDownloadUrl(SERVER_COUNTRIES_FILE, dataVersion),
                                    [this, dataVersion](std::string const & buffer)
     {
-      LOG(LDEBUG, (COUNTRIES_FILE, "downloaded"));
+      LOG(LDEBUG, (SERVER_COUNTRIES_FILE, "downloaded"));
 
       std::shared_ptr<Storage> storage(new Storage(7 /* dummy */));
       storage->m_currentVersion = LoadCountriesFromBuffer(buffer, storage->m_countries, storage->m_countriesInfo);

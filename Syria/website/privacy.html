@@ -265,6 +265,14 @@
   .footer a { color: #fff; }
   .footer .lockup svg { width: 34px; height: 42px; }
   .footer .tag { display: block; font: 500 14px var(--display); color: #aeb6c2; margin-top: 2px; }
+
+  /* Trial notice: a calm band under the top bar, the same on every page. */
+  .trial { background: #17393a; color: #dff4f0; border-bottom: 1px solid rgba(111, 211, 195, .18); position: relative; z-index: 1; }
+  .trial .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 10px; padding-bottom: 10px; }
+  .trial-tag { flex: none; font: 600 12.5px/1 var(--display); padding: 6px 11px; border-radius: 999px; color: var(--teal-light);
+               background: rgba(111, 211, 195, .14); border: 1px solid rgba(111, 211, 195, .3); }
+  .trial p { flex: 1 1 300px; margin: 0; font-size: 15px; line-height: 1.65; }
+  .trial a { color: var(--teal-light); }
 </style>
 </head>
 <body>
@@ -319,6 +327,14 @@
   </div>
 </div>
 
+<div class="trial" role="note">
+  <div class="wrap">
+    <span class="trial-tag"><span lang="ar">مرحلة تجريبية</span><span lang="en">Trial phase</span></span>
+    <p lang="ar"><b>التطبيق في مرحلته التجريبية،</b> وقد تتغيّر فيه بعض الأشياء. يسعدنا أن نسمع رأيك: راسلنا على <a href="mailto:contact@omran.blog"><bdi>contact@omran.blog</bdi></a>، أو من زر «رسائل إلى الفريق» على خريطة التطبيق لترسل نصاً أو رسالة صوتية أو صورة.</p>
+    <p lang="en"><b>The app is in its trial phase,</b> so some things may change. We’d love to hear from you: email <a href="mailto:contact@omran.blog">contact@omran.blog</a>, or use the “Messages to the team” button on the app’s map to send a text, a voice note or a photo.</p>
+  </div>
+</div>
+
 <header class="hero">
   <div class="wrap hero-body">
     <div>
@@ -360,6 +376,7 @@
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span><strong>التسجيل دون رقم هاتف (مجهول الهوية):</strong> يمكنك تسجيل المسارات ومشاركة موقعك المباشر دون أي رقم هاتف، فتُربط بياناتك عندها بمعرّف عشوائي لهذا الجهاز فقط (يظهر في الإعدادات)، ولا تُربط بأي معلومة شخصية.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>عند تسجيل الدخول نجمع مسارات التسجيل التي تبدؤها بنفسك، وعمليات البحث، وأحداث تنزيل الخريطة وتحديثها.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>عند تسجيل الدخول <strong>برقم هاتفك</strong> نحفظ قوائم أماكنك ومساراتك لتصل إلى أجهزتك الأخرى، وننقل المواقع التي ترسلها إلى أجهزتك ثم نحذفها.</span></li>
+        <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>إن راسلت فريقنا من التطبيق نحفظ رسائلك (نصاً أو صوتاً أو صورة) مع المكان الذي أرسلتها منه، لنقرأها ونردّ عليك.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>الهدف: دعم التنقّل في سوريا، وتحسين بيانات <bdi>OpenStreetMap</bdi> في سوريا، ودعم البحث الأكاديمي في نظم المعلومات الجغرافية والملاحة، وتحليل حركة المرور.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>لا نبيع البيانات ولا نستخدمها للإعلانات، ولا نشارك مع الباحثين والمجتمع إلا بيانات مجمّعة أو مجهولة الهوية.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>نحتفظ بالبيانات على الخادم مدة أقصاها 5 سنوات ثم تُحذف تلقائياً.</span></li>
@@ -370,6 +387,7 @@
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span><strong>Recording without a phone number (anonymous):</strong> you can record tracks and share your live location without any phone number. Your data is then linked only to a random identifier for this device (shown in Settings), and not to any personal information.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>When you sign in, we collect the recordings you start yourself, your searches, and map download and update events.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>When you sign in <strong>with your phone number</strong>, we keep your lists of places and tracks so they reach your other devices, and pass on the places you send to your devices, then delete them.</span></li>
+        <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>If you write to our team from the app, we keep your messages (text, voice or photo) with the place you sent them from, to read and answer them.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>The purpose: supporting travel in Syria, improving OpenStreetMap data in Syria, supporting academic research in geographic information systems and navigation, and traffic analysis.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>We do not sell data or use it for advertising, and we share only aggregated or anonymised data with researchers and the community.</span></li>
         <li><span class="lf"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg></span><span>We keep data on the server for at most 5 years, after which it is deleted automatically.</span></li>
@@ -440,6 +458,18 @@
           <p class="when"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar"><b>متى تُجمع:</b> مع كل مزامنة بعد تغيير قائمة، وعند إرسال موقع إلى جهاز آخر</span><span lang="en"><b>When:</b> with each sync after a list changes, and when you send a place to another device</span></p>
         </article>
         <article class="item">
+          <h3><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></span><span lang="ar">رسائلك إلى الفريق</span><span lang="en">Your messages to the team</span></h3>
+          <p lang="ar">لحسابات رقم الهاتف فقط، وإن راسلتنا من زر الرسائل على الخريطة: نص رسالتك، أو رسالتك الصوتية، أو الصورة التي تلتقطها (مصغّرة ودون بيانات <bdi>EXIF</bdi>)، مع موقعك ودقّته ووقته عند الإرسال إن كان الهاتف يعرفه، وردود فريقنا، ووقت قراءة كل رسالة. يقرؤها فريقنا في لوحة الإدارة ليردّ عليك ويصلح الخريطة. تُحذف كلها مع حسابك.</p>
+          <p lang="en">For phone number accounts only, and only if you write to us from the messages button on the map: the text of your message, your voice note, or the photo you take (made smaller and without its EXIF data), with your position, its accuracy and time when sending if the phone knows it, our team's replies, and when each message was read. Our team reads them in the admin panel to answer you and fix the map. They are all deleted with your account.</p>
+          <p class="when"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar"><b>متى تُجمع:</b> عند إرسال رسالة إلى الفريق</span><span lang="en"><b>When:</b> when you send a message to the team</span></p>
+        </article>
+        <article class="item">
+          <h3><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></span><span lang="ar">بلاغات الطريق</span><span lang="en">Road reports</span></h3>
+          <p lang="ar">إن أبلغت عن الطريق من زر البلاغات على الخريطة (ازدحام، حادث، طريق مغلق…): نوع البلاغ، وموقعك ودقّته، واتجاه سيرك وسرعتك، وإن كان على الجهة المقابلة من الطريق، وإن كنت في الملاحة، وملاحظة إن كتبتها. وإن سألك التطبيق بعد مرورك ببلاغ «هل ما زال الوضع كذلك؟»: إجابتك وموقعك عندها. يرى السائقون الآخرون نوع البلاغ ومكانه وعمره وعدد من أكّده، <b>ولا يرون أبداً من أرسله</b>. يراها فريقنا في لوحة الإدارة لحذف البلاغات الخاطئة وإيقاف من يسيء استخدامها. تُحذف بلاغاتك وإجاباتك مع حسابك.</p>
+          <p lang="en">If you report on the road from the reports button on the map (jam, accident, road closed…): the type, your position and its accuracy, your direction and speed, whether it is on the other side of the road, whether you were navigating, and a note if you write one. And if the app asks you, after you pass a report, whether it is still there: your answer and your position then. Other drivers see the type, the place, its age and how many confirmed it, <b>never who sent it</b>. Our team sees them in the admin panel to remove wrong reports and stop abuse. Your reports and answers are deleted with your account.</p>
+          <p class="when"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar"><b>متى تُجمع:</b> عند إرسال بلاغ أو الإجابة عن سؤال</span><span lang="en"><b>When:</b> when you send a report or answer a question</span></p>
+        </article>
+        <article class="item">
           <h3><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg></span><span lang="ar">رسائل التطبيق</span><span lang="en">App messages</span></h3>
           <p lang="ar">يسأل التطبيق خادمنا عن رسائل فريقنا (أخبار ونصائح) عند فتحه وكل نصف ساعة، حتى دون حساب. الشروط التي تخصّ هاتفك (تاريخ التثبيت، إعداد البطارية، إصدار التطبيق، لغته…) تُرسَل مع الرسالة ويتحقّق منها الهاتف نفسه، فلا تصل إلينا. لا يعود إلينا إلا عدد الرسائل التي وصلت وظهرت وفُتحت؛ وإن كنت مسجّلاً الدخول نحفظ أيضاً أن رسالة ظهرت على جهازك ومتى، كي لا نرسل لك أكثر من رسالة في اليوم. يمكنك إيقافها من الإعدادات ← رسائل التطبيق.</p>
           <p lang="en">The app asks our server for messages from our team (news and tips) when it opens and every half hour, even without an account. Conditions about your phone (install date, battery setting, app version, language…) come with the message and are checked by the phone itself, so they never reach us. Only counts of the messages received, shown and opened come back; if you are signed in, we also keep that a message was shown on your device and when, so that you never get more than one a day. You can turn them off in Settings → App messages.</p>
@@ -455,13 +485,13 @@
 
       <h3><span lang="ar">ما لا نجمعه</span><span lang="en">What we do not collect</span></h3>
       <ul class="not" lang="ar">
-        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>اسمك الحقيقي، أو بريدك الإلكتروني، أو جهات اتصالك، أو صورك، أو ملفاتك.</span></li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>اسمك الحقيقي، أو بريدك الإلكتروني، أو جهات اتصالك، أو صورك، أو ملفاتك، إلا الصور والرسائل الصوتية التي تختار إرسالها إلى فريقنا.</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>موقعك أثناء استخدام الخريطة أو الملاحة العادية: يبقى على هاتفك ما لم تبدأ تسجيلاً أو تُجرِ بحثاً.</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>العلامات (الأماكن المحفوظة) والمسارات المحفوظة في التطبيق، إن لم تسجّل الدخول برقم هاتفك: تبقى على هاتفك. ومع رقم الهاتف تُحفظ لحسابك (انظر «قوائم الأماكن» أعلاه).</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>لا نستخدم أدوات إعلانية أو أدوات تحليلات تجارية من أطراف ثالثة.</span></li>
       </ul>
       <ul class="not" lang="en">
-        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Your real name, email address, contacts, photos or files.</span></li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Your real name, email address, contacts, photos or files, except the photos and voice notes you choose to send to our team.</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Your location while you use the map or normal navigation: it stays on your phone unless you start a recording or make a search.</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Bookmarks (saved places) and tracks saved in the app, unless you sign in with your phone number: they stay on your phone. With a phone number they are kept for your account (see “Lists of places” above).</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>We do not use third-party advertising tools or commercial analytics tools.</span></li>
@@ -508,12 +538,14 @@
         <li><strong>مجتمع <bdi>OpenStreetMap</bdi> سوريا والباحثون الأكاديميون:</strong> نشارك معهم بيانات مجمّعة أو مجهولة الهوية فقط (دون رقم الهاتف ودون ما يربط البيانات بشخص معيّن)، لأغراض <a href="#why">الفقرة 4</a>.</li>
         <li><strong>مزوّدو الخدمة:</strong> مزوّد الرسائل النصية الذي يرسل رمز التحقّق (يستلم رقم هاتفك والرمز فقط)، وتيليغرام عند تسجيل الدخول عبر البوت (يتبادل مع خادمنا رسائل تسجيل الدخول فقط)، ومزوّد استضافة الخوادم.</li>
         <li><strong>البحث الصوتي:</strong> عندما تضغط زر الميكروفون في البحث، تحوّل خدمة التعرّف على الكلام في هاتفك (غالباً خدمة <bdi>Google</bdi>) صوتك إلى نص، وتخضع لسياسة خصوصية تلك الخدمة. لا يصلنا صوتك؛ يصل التطبيق النص فقط ويعامله كأي عملية بحث مكتوبة.</li>
+        <li><strong>خرائط الدول الأخرى:</strong> تأتي خرائط سوريا والدول المجاورة من خادمنا. أمّا خريطة أي دولة أخرى (مثلاً عند السفر) فيُنزّلها التطبيق من خوادم <bdi>Organic Maps</bdi> مباشرة، ولا يفعل ذلك إلا عندما تطلب تنزيلها. ترى تلك الخوادم عنوان IP لهاتفك واسم الخريطة، كما لأي مستخدم لـ <bdi>Organic Maps</bdi>، ولا يصلها شيء آخر منّا.</li>
         <li><strong>الجهات المختصة:</strong> فقط إذا ألزمنا القانون بذلك.</li>
       </ul>
       <ul class="dots" lang="en">
         <li><strong>The OpenStreetMap Syria community and academic researchers:</strong> we share only aggregated or anonymised data with them (without the phone number, and without anything that links the data to a specific person), for the purposes in <a href="#why">section 4</a>.</li>
         <li><strong>Service providers:</strong> the text message provider that sends the verification code (it receives only your phone number and the code), Telegram when you sign in through the bot (it exchanges only sign-in messages with our server), and the server hosting provider.</li>
         <li><strong>Voice search:</strong> when you tap the microphone button in search, your phone's speech recognition service (often Google's) turns your voice into text, under that service's own privacy policy. Your voice does not reach us; the app receives only the text and treats it like any typed search.</li>
+        <li><strong>Maps of other countries:</strong> the maps of Syria and the neighbouring countries come from our server. The map of any other country (when travelling, for example) is downloaded straight from the Organic Maps servers, and only when you ask for it. Those servers see your phone's IP address and the map's name, as for any Organic Maps user; nothing else is sent to them by us.</li>
         <li><strong>The competent authorities:</strong> only if the law requires us to.</li>
       </ul>
       <p class="callout"><svg class="leaf-i" aria-hidden="true"><use href="#leaf"/></svg><span lang="ar">لا نبيع البيانات ولا نؤجّرها ولا نستخدمها للإعلانات.</span><span lang="en">We do not sell or rent data, or use it for advertising.</span></p>

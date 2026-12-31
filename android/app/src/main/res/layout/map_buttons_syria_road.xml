@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Road reports (jam, accident, closed road…), in the bottom row of the map; a badge counts the reports near. -->
+<com.google.android.material.floatingactionbutton.FloatingActionButton
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/syria_road_button"
+  style="@style/MwmWidget.MapButton.Square"
+  android:contentDescription="@string/syria_road_button"
+  app:shapeAppearanceOverlay="@style/MwmWidget.MapButton.Square"
+  app:srcCompat="@drawable/ic_syria_road_report" />

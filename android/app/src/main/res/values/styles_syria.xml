@@ -30,4 +30,17 @@
     <item name="android:textAppearance">@style/MwmTextAppearance.Body2</item>
     <item name="android:textColor">?android:textColorPrimary</item>
   </style>
+
+  <!-- The feedback chat: a panel floating over the map, which stays visible around it. -->
+  <style name="SyriaFeedbackPanel" parent="MwmTheme">
+    <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="windowNoTitle">true</item>
+    <item name="windowActionBar">false</item>
+    <item name="android:backgroundDimEnabled">false</item>
+    <item name="android:windowAnimationStyle">@style/SyriaFeedbackPanelAnimation</item>
+  </style>
+
+  <style name="SyriaFeedbackPanelAnimation" parent="@android:style/Animation.Translucent" />
 </resources>

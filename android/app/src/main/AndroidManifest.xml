@@ -28,6 +28,8 @@
   <uses-permission android:name="android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" />
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <!-- Voice notes in the feedback chat, asked for when the user first records one. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <!--
     https://developer.android.com/reference/androidx/core/app/JobIntentService:
     When running on Android O, the JobScheduler will take care of wake locks
@@ -643,6 +645,12 @@
       android:label="@string/syria_login_title"
       android:parentActivityName="app.organicmaps.MwmActivity"
       android:windowSoftInputMode="adjustResize" />
+    <activity
+      android:name=".syria.feedback.FeedbackActivity"
+      android:exported="false"
+      android:label="@string/syria_feedback_button"
+      android:theme="@style/SyriaFeedbackPanel"
+      android:windowSoftInputMode="adjustResize|stateHidden" />
     <activity
       android:name=".syria.tracking.TrackingActivity"
       android:exported="false"

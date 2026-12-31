@@ -17,6 +17,8 @@ import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.ConnectionState;
 import app.organicmaps.sdk.util.StringUtils;
+import app.organicmaps.syria.abroad.MapSuggestion;
+import app.organicmaps.syria.abroad.OwnMaps;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.WindowInsetUtils.PaddingInsetsListener;
 import app.organicmaps.widget.WheelProgressView;
@@ -112,7 +114,9 @@ public class OnmapDownloader
 
   public void updateState(boolean shouldAutoDownload)
   {
-    boolean showFrame = mCurrentCountry != null && !mCurrentCountry.present && !RoutingController.get().isNavigating();
+    // The Syria card at the bottom suggests the same map.
+    boolean showFrame = mCurrentCountry != null && !mCurrentCountry.present && !RoutingController.get().isNavigating()
+                     && !MapSuggestion.isSuggesting(mCurrentCountry.id);
     if (showFrame)
     {
       boolean enqueued = (mCurrentCountry.status == CountryItem.STATUS_ENQUEUED);
@@ -155,8 +159,9 @@ public class OnmapDownloader
           {
             sizeText = StringUtils.getFileSizeString(mContext, mCurrentCountry.downloadSize);
 
+            // Maps from the Organic Maps servers are downloaded only when asked: those servers see the IP address.
             if (shouldAutoDownload && Config.isAutodownloadEnabled() && !sAutodownloadLocked && !failed
-                && ConnectionState.INSTANCE.isWifiConnected())
+                && ConnectionState.INSTANCE.isWifiConnected() && OwnMaps.isOwn(mCurrentCountry.id))
             {
               Location loc = MwmApplication.from(mContext).getLocationHelper().getSavedLocation();
               if (loc != null)

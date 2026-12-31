@@ -5,10 +5,9 @@ import android.content.Context
 import android.net.Uri
 import app.organicmaps.BuildConfig
 import app.organicmaps.sdk.OrganicMaps
+import app.organicmaps.syria.abroad.OwnMaps
 import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.LiveLocationService
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * The Syria Organic Maps server the app talks to: tracking API and map files. Public builds (Google Play, APK)
@@ -31,8 +30,8 @@ object SyriaServer {
     @JvmStatic
     fun init(context: Context) {
         current = if (isSelectable) SyriaPrefs.server(context) ?: LOCAL else PRODUCTION
-        val maps = JSONArray().put(mapsUrl())
-        OrganicMaps.nativeSetDefaultUrls(JSONObject().put("servers", maps).put("terrainServers", maps).toString())
+        // Our server for Syria and the neighbours, the Organic Maps servers for the other countries.
+        OrganicMaps.nativeSetDefaultUrls(OwnMaps.serversJson(mapsUrl()))
     }
 
     @JvmStatic
@@ -56,7 +55,13 @@ object SyriaServer {
     private fun appsUrl(): String =
         (if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_WEBSITE_URL) + "apps/"
 
-    private fun mapsUrl(): String = if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_MAPS_URL
+    private fun mapsUrl(): String = if (current ==
+        LOCAL
+    ) {
+        BuildConfig.SYRIA_LOCAL_MAPS_URL
+    } else {
+        BuildConfig.SYRIA_MAPS_URL
+    }
 
     /** Host shown in Settings next to each choice. */
     @JvmStatic

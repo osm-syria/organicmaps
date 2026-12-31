@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Messages to the team (feedback chat) while navigating, round like the other navigation buttons. -->
+<com.google.android.material.floatingactionbutton.FloatingActionButton
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/syria_feedback_button"
+  style="@style/MwmWidget.MapButton"
+  android:contentDescription="@string/syria_feedback_button"
+  app:srcCompat="@drawable/ic_syria_feedback" />
