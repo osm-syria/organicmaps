@@ -663,7 +663,11 @@ class TrackingActivity : BaseMwmFragmentActivity() {
             holder.title.text = startedText(context, session)
             holder.subtitle.text = ActivityTrackingService.formatKm(context, session.distanceM) + " · " +
                 getString(R.string.syria_points) + " " + session.pointCount +
-                if (session.isAutoStopped) " · " + getString(R.string.syria_status_auto_stopped) else ""
+                when {
+                    session.isAutoStopped -> " · " + getString(R.string.syria_status_auto_stopped)
+                    session.isDeviceOff -> " · " + getString(R.string.syria_status_device_off)
+                    else -> ""
+                }
             holder.times.text = getString(R.string.syria_total_time) + ": " +
                 SyriaFormat.duration(context, totalSeconds(session)) + "  ·  " +
                 getString(R.string.syria_moving_time) + ": " + SyriaFormat.duration(context, session.movingTimeS)

@@ -263,6 +263,12 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_status_auto_stopped">Auto stopped</string>
   <string name="syria_auto_stopped_detail">Auto stopped: no movement for 10 minutes</string>
   <string name="syria_auto_stop_text">You have not moved for 10 minutes, so the app stopped the recording and live location to save your battery. When you drive or ride in a car, start a recording again.</string>
+  <!-- A trip left open while the car or phone was off, ended at its last point (TripGap, AutoStop.deviceWasOff); %s: the time, with the day when not today. -->
+  <string name="syria_device_off_title">Your trip has ended</string>
+  <string name="syria_device_off_text">Nothing was recorded after %s because the car or phone was turned off, so the trip ended there, without the time it was off. When you drive again, start a recording.</string>
+  <!-- Such a trip in the recordings list and its details. -->
+  <string name="syria_status_device_off">Ended when turned off</string>
+  <string name="syria_device_off_detail">Ended when the car or phone was turned off</string>
   <!-- Navigation started without a text-to-speech voice in the app language (VoicePrompt); %s: language name. -->
   <string name="syria_voice_prompt_title">Voice directions</string>
   <string name="syria_voice_prompt_message">This phone has no %s voice, so the app cannot speak the directions. Download it once (internet needed) to hear every turn while you drive.</string>

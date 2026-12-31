@@ -145,6 +145,7 @@ class TripDialog : DialogFragment() {
     private fun stateText(context: Context, session: Session): String {
         val parts = mutableListOf(context.getString(R.string.syria_points) + " " + session.pointCount)
         if (session.isAutoStopped) parts.add(context.getString(R.string.syria_auto_stopped_detail))
+        if (session.isDeviceOff) parts.add(context.getString(R.string.syria_device_off_detail))
         parts.add(
             context.getString(
                 when {

@@ -6,6 +6,18 @@
   ],
   "versions": [
     {
+      "en": [
+        "Fixed: a trip no longer stays \"recording\" after the car or phone is turned off. It ends where it was last recorded, without the hours the car was off, and a notification tells you; when the car screen shuts down properly, it ends right away",
+        "Fixed: when Android closed the app in the background during a recording, the app could stop when it came back, and the trip stayed open with the light red. The recording now continues",
+        "The original Organic Maps recording button no longer appears on the map: the traffic light shows the recording"
+      ],
+      "ar": [
+        "إصلاح: لم تعد الرحلة تبقى «قيد التسجيل» بعد إطفاء السيارة أو الهاتف. تنتهي عند آخر نقطة سُجِّلت، دون احتساب ساعات الإطفاء، ويخبرك إشعار بذلك؛ وعندما تُطفأ شاشة السيارة بشكل نظامي تنتهي الرحلة فوراً",
+        "إصلاح: عندما كان أندرويد يغلق التطبيق في الخلفية أثناء التسجيل، كان التطبيق قد يتوقف عند عودته، فتبقى الرحلة مفتوحة والإشارة حمراء. صار التسجيل يستمر",
+        "لم يعد زر التسجيل الأصلي من Organic Maps يظهر على الخريطة: إشارة المرور هي التي تُظهر التسجيل"
+      ]
+    },
+    {
       "version": "2026.12.31-1",
       "en": [
         "New: the maps of Lebanon, Jordan, Iraq (north and south) and the two regions of Türkiye on the border (Gaziantep, Hatay, Adana…) can be added in Download maps, for roads and routes across the border. Only Syria downloads by itself; \"Update all\" updates only the maps you have",

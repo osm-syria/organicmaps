@@ -157,6 +157,9 @@ class TrackingEngine(private val config: Config = Config()) {
         return Decision.Stored(delta)
     }
 
+    /** Time of the last stored point of the open segment, or its start when it has none. */
+    fun lastRecordedMs(): Long = lastStoredMs ?: segmentStartMs
+
     fun movingTimeMs(nowMs: Long): Long =
         completedMovingMs + if (status == Status.ACTIVE) (nowMs - segmentStartMs).coerceAtLeast(0) else 0L
 

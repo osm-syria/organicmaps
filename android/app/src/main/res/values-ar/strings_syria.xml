@@ -232,6 +232,10 @@
   <string name="syria_status_auto_stopped">أُوقف تلقائياً</string>
   <string name="syria_auto_stopped_detail">أُوقف تلقائياً: لا حركة منذ 10 دقائق</string>
   <string name="syria_auto_stop_text">لم تتحرك منذ 10 دقائق، فأوقف التطبيق التسجيل والموقع المباشر لتوفير البطارية. عندما تقود سيارة أو تركب فيها، ابدأ التسجيل من جديد.</string>
+  <string name="syria_device_off_title">انتهت رحلتك</string>
+  <string name="syria_device_off_text">لم يُسجَّل شيء بعد %s لأن السيارة أو الهاتف أُطفئ، فانتهت الرحلة عندها دون احتساب وقت الإطفاء. عندما تقود من جديد، ابدأ التسجيل.</string>
+  <string name="syria_status_device_off">انتهت عند الإطفاء</string>
+  <string name="syria_device_off_detail">انتهت عند إطفاء السيارة أو الهاتف</string>
   <string name="syria_voice_prompt_title">التوجيه الصوتي</string>
   <string name="syria_voice_prompt_message">لا يوجد على هذا الهاتف صوت %s، لذلك لا يستطيع التطبيق نطق الاتجاهات. نزّله مرة واحدة (يلزم الإنترنت) لتسمع كل منعطف أثناء القيادة.</string>
   <string name="syria_voice_prompt_download">تنزيل</string>

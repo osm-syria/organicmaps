@@ -18,14 +18,22 @@ data class Session(
     val pointCount: Int,
     val synced: Boolean,
     val updatedAt: Long,
-    /** Who ended it: [STOP_REASON_USER] (Stop button), [STOP_REASON_NOT_MOVING] (the app); null if open or older. */
+    /**
+     * Who ended it: [STOP_REASON_USER] (Stop button), [STOP_REASON_NOT_MOVING] or [STOP_REASON_DEVICE_OFF] (the app);
+     * null if open or older.
+     */
     val stopReason: String? = null,
 ) {
     val isAutoStopped: Boolean get() = stopReason == STOP_REASON_NOT_MOVING
 
+    val isDeviceOff: Boolean get() = stopReason == STOP_REASON_DEVICE_OFF
+
     companion object {
         const val STOP_REASON_USER = "user"
         const val STOP_REASON_NOT_MOVING = "not_moving"
+
+        /** The car or phone was turned off, or slept, while recording ([TripGap]). */
+        const val STOP_REASON_DEVICE_OFF = "device_off"
     }
 }
 

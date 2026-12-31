@@ -2,8 +2,10 @@ package app.organicmaps.syria.tracking
 
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.location.Location
 import android.os.BatteryManager
@@ -23,6 +25,7 @@ import app.organicmaps.sdk.location.LocationHelper
 import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationUtils
 import app.organicmaps.sdk.util.log.Logger
+import java.io.IOException
 import java.util.UUID
 import org.json.JSONObject
 
@@ -37,12 +40,31 @@ class ActivityTrackingService : Service(), LocationListener {
     private var backgroundMode: BackgroundMode? = null
     private var backgroundModeCheckedAt = 0L
 
+    /** When the last position came, to notice the hours a car screen slept while the process stayed ([TripGap]). */
+    private var lastHeardMs = 0L
+
+    /** Android says it is turning off (the car screen too, when it shuts down instead of sleeping). */
+    private val shutdownReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (engine.status != TrackingEngine.Status.ACTIVE) return
+            Logger.i(TAG, "Shutting down: ending the trip")
+            endDeviceOff(engine.lastRecordedMs())
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         db = TrackingDb.get(this)
         createNotificationChannel(this)
+        // Only the system sends this broadcast.
+        ContextCompat.registerReceiver(
+            this,
+            shutdownReceiver,
+            IntentFilter(Intent.ACTION_SHUTDOWN),
+            ContextCompat.RECEIVER_EXPORTED,
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -64,11 +86,16 @@ class ActivityTrackingService : Service(), LocationListener {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (!initCore(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         when (intent?.action) {
             ACTION_START -> startSession()
             ACTION_PAUSE -> pauseSession()
             ACTION_RESUME -> resumeSession()
+            ACTION_CHECK -> checkGap()
             ACTION_STOP, ACTION_STOP_NOT_MOVING -> {
                 val byUser = intent?.action == ACTION_STOP
                 stopSession(if (byUser) Session.STOP_REASON_USER else Session.STOP_REASON_NOT_MOVING)
@@ -90,6 +117,7 @@ class ActivityTrackingService : Service(), LocationListener {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(shutdownReceiver)
         // Live location keeps the 5-second interval for itself.
         if (!LiveLocationService.isRunning()) LocationHelper.setExternalTrackingInterval(0)
         val app = MwmApplication.from(this)
@@ -107,6 +135,7 @@ class ActivityTrackingService : Service(), LocationListener {
         val sessionId = UUID.randomUUID().toString()
         val segmentId = UUID.randomUUID().toString()
         engine.start(sessionId, segmentId, now)
+        lastHeardMs = now
         db.insertSession(Session(sessionId, TrackingDb.STATUS_ACTIVE, now, null, null, 0.0, 0, 0, false, now))
         db.insertSegment(Segment(segmentId, sessionId, 0, now, null))
         backgroundMode = BackgroundMode.current(this)
@@ -140,6 +169,7 @@ class ActivityTrackingService : Service(), LocationListener {
         val segmentId = UUID.randomUUID().toString()
         val seq = db.segmentsOf(sessionId).size
         engine.resume(segmentId, now)
+        lastHeardMs = now
         db.insertSegment(Segment(segmentId, sessionId, seq, now, null))
         db.updateSessionStatus(sessionId, TrackingDb.STATUS_ACTIVE, null)
         logEvent("tracking_resume", null)
@@ -148,30 +178,47 @@ class ActivityTrackingService : Service(), LocationListener {
         MapLine.follow(this, on = true)
     }
 
-    /** [reason]: who ended the trip, [Session.STOP_REASON_USER] or [Session.STOP_REASON_NOT_MOVING]. */
-    private fun stopSession(reason: String) {
+    /**
+     * [reason]: who ended the trip, a [Session] stop reason. [endedAt]: the trip's end, earlier than now when the
+     * device was off since then.
+     */
+    private fun stopSession(reason: String, endedAt: Long = now()) {
         if (engine.status == TrackingEngine.Status.IDLE) return
         val now = now()
         val sessionId = engine.sessionId ?: return
-        engine.segmentId?.let { db.closeSegment(it, now) }
-        val result = engine.stop(now)
-        db.updateSessionStatus(sessionId, TrackingDb.STATUS_STOPPED, now, reason)
+        engine.segmentId?.let { db.closeSegment(it, endedAt) }
+        val result = engine.stop(endedAt)
+        db.updateSessionStatus(sessionId, TrackingDb.STATUS_STOPPED, endedAt, reason)
         db.updateSessionProgress(sessionId, result.distanceM, result.movingTimeS, result.pointCount)
-        // The battery settings at the end of every trip, next to those at its start (tracking_start).
-        val payload = BackgroundMode.payload(this)
-            .put("distanceM", result.distanceM)
-            .put("movingTimeS", result.movingTimeS)
-            .put("points", result.pointCount)
-            .put("reason", reason)
+        val payload = stopPayload(this, result.distanceM, result.movingTimeS, result.pointCount, reason)
+        if (reason == Session.STOP_REASON_DEVICE_OFF) payload.put("gapS", (now - endedAt) / 1000)
         db.insertEvent(TrackEvent(UUID.randomUUID().toString(), "tracking_stop", now, sessionId, payload.toString()))
         MapLine.discard(this)
         SyncWorker.enqueueNow(this)
-        Logger.i(TAG, "Session $sessionId stopped: ${result.distanceM} m, ${result.movingTimeS} s")
+        Logger.i(TAG, "Session $sessionId stopped ($reason): ${result.distanceM} m, ${result.movingTimeS} s")
+    }
+
+    /** The device was off or asleep since [endedAt]: the trip ends there, and the user is told. */
+    private fun endDeviceOff(endedAt: Long) {
+        stopSession(Session.STOP_REASON_DEVICE_OFF, endedAt)
+        AutoStop.deviceWasOff(this, endedAt)
+        stopSelf()
+    }
+
+    /** Ends the trip when nothing was heard for [TripGap.LIMIT_MS]; true if it did. */
+    private fun checkGap(): Boolean {
+        if (engine.status != TrackingEngine.Status.ACTIVE) return false
+        val endedAt = TripGap.endOf(lastHeardMs, engine.lastRecordedMs(), now()) ?: return false
+        Logger.i(TAG, "Nothing heard since $lastHeardMs: ending the trip at $endedAt")
+        endDeviceOff(endedAt)
+        return true
     }
 
     private fun restoreSession() {
         if (engine.status != TrackingEngine.Status.IDLE) return
         val open = db.getOpenSession() ?: return
+        // Left open while the device was off: ended, not restored.
+        if (endIfStale(this, db, open)) return
         val segments = db.segmentsOf(open.id)
         val last = segments.lastOrNull()
         val activeSegment = if (open.status == TrackingDb.STATUS_ACTIVE && last?.endedAt == null) last else null
@@ -191,6 +238,7 @@ class ActivityTrackingService : Service(), LocationListener {
             ),
         )
         if (activeSegment != null) MapLine.follow(this, on = true)
+        lastHeardMs = now()
         // Android killed the process and restarted the service: a likely gap in the route.
         backgroundMode = BackgroundMode.current(this)
         logEvent("tracking_restored", BackgroundMode.payload(this, backgroundMode!!).put("status", engine.status.name))
@@ -213,6 +261,9 @@ class ActivityTrackingService : Service(), LocationListener {
         )
         val sessionId = engine.sessionId ?: return
         val segmentId = engine.segmentId ?: return
+        // The first position after the car screen slept: the trip ended where it was last recorded.
+        if (checkGap()) return
+        lastHeardMs = now()
         // Every fix counts here, also the inaccurate ones the recording skips: they show the user is indoors.
         if (stillWatch.offer(fix.timeMs, fix.lat, fix.lon, fix.speedMps, fix.accuracyM)) {
             stillWatch.reset()
@@ -346,6 +397,7 @@ class ActivityTrackingService : Service(), LocationListener {
         const val ACTION_STOP = "app.organicmaps.syria.tracking.STOP"
         const val ACTION_RESTORE = "app.organicmaps.syria.tracking.RESTORE"
         private const val ACTION_STOP_NOT_MOVING = "app.organicmaps.syria.tracking.STOP_NOT_MOVING"
+        private const val ACTION_CHECK = "app.organicmaps.syria.tracking.CHECK"
 
         /** Requested refresh interval while a session is active. */
         const val INTERVAL_MS = 5000L
@@ -378,16 +430,84 @@ class ActivityTrackingService : Service(), LocationListener {
         /** Ends the trip because the user has not moved; see [AutoStop]. */
         fun stopNotMoving(context: Context) = send(context, ACTION_STOP_NOT_MOVING)
 
-        /** Brings a session that was open when the process died back into the service. */
+        /**
+         * Brings a session that was open when the process died back into the service, unless it was left open while
+         * the device was off ([checkDeviceWasOff]).
+         */
         @JvmStatic
         fun resumeIfNeeded(context: Context) {
-            if (isActive() || !LocationUtils.checkFineLocationPermission(context)) return
-            if (TrackingDb.get(context).getOpenSession() != null) send(context, ACTION_RESTORE)
+            if (!LocationUtils.checkFineLocationPermission(context)) return
+            if (isActive()) {
+                send(context, ACTION_CHECK)
+                return
+            }
+            val db = TrackingDb.get(context)
+            val open = db.getOpenSession() ?: return
+            if (!endIfStale(context, db, open)) send(context, ACTION_RESTORE)
         }
+
+        /**
+         * When the map opens: ends a trip left open while the car or phone was off ([TripGap]), so the map's light and
+         * the recording screen agree. A recent trip is left to [resumeIfNeeded]. Call from a visible screen.
+         */
+        @JvmStatic
+        fun checkDeviceWasOff(context: Context) {
+            if (isActive()) {
+                if (LocationUtils.checkFineLocationPermission(context)) send(context, ACTION_CHECK)
+                return
+            }
+            val db = TrackingDb.get(context)
+            db.getOpenSession()?.let { endIfStale(context, db, it) }
+        }
+
+        /** Ends [open] in the outbox when the device was off since it was last recorded; true if it did. */
+        private fun endIfStale(context: Context, db: TrackingDb, open: Session): Boolean {
+            val segments = db.segmentsOf(open.id)
+            val lastPointMs = segments.lastOrNull()?.let { db.lastPoint(it.id) }?.recordedAt
+            val now = System.currentTimeMillis()
+            val ending = TripGap.stale(open, segments, lastPointMs, now) ?: return false
+            val reason = Session.STOP_REASON_DEVICE_OFF
+            db.closeSegment(ending.segmentId, ending.endedAt)
+            db.updateSessionStatus(open.id, TrackingDb.STATUS_STOPPED, ending.endedAt, reason)
+            db.updateSessionProgress(open.id, open.distanceM, ending.movingTimeS, open.pointCount)
+            val payload = stopPayload(context, open.distanceM, ending.movingTimeS, open.pointCount, reason)
+                .put("gapS", ending.gapMs / 1000)
+            db.insertEvent(TrackEvent(UUID.randomUUID().toString(), "tracking_stop", now, open.id, payload.toString()))
+            MapLine.discard(context)
+            SyncWorker.enqueueNow(context)
+            AutoStop.deviceWasOff(context, ending.endedAt)
+            Logger.i(TAG, "Session ${open.id} was left open while the device was off: ended at ${ending.endedAt}")
+            return true
+        }
+
+        /** The battery settings at the end of every trip, next to those at its start (tracking_start). */
+        private fun stopPayload(context: Context, distanceM: Double, movingTimeS: Long, points: Int, reason: String) =
+            BackgroundMode.payload(context)
+                .put("distanceM", distanceM)
+                .put("movingTimeS", movingTimeS)
+                .put("points", points)
+                .put("reason", reason)
 
         private fun send(context: Context, action: String) {
             val intent = Intent(context, ActivityTrackingService::class.java).setAction(action)
             ContextCompat.startForegroundService(context, intent)
+        }
+
+        /**
+         * Android restarts a sticky service alone after the process died, without the map engine; every position also
+         * goes to the engine, which crashes the app when it is not loaded. Returns false if it cannot be loaded.
+         */
+        @JvmStatic
+        fun initCore(context: Context): Boolean {
+            val app = MwmApplication.from(context)
+            if (app.organicMaps.arePlatformAndCoreInitialized()) return true
+            return try {
+                app.initOrganicMaps()
+                true
+            } catch (e: IOException) {
+                Logger.e(TAG, "Failed to initialize the app", e)
+                false
+            }
         }
 
         @JvmStatic

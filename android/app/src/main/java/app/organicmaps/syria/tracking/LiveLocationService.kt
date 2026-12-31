@@ -66,6 +66,10 @@ class LiveLocationService : Service(), LocationListener {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (!ActivityTrackingService.initCore(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (running.value != true) {
             running.value = true
             val helper = MwmApplication.from(this).locationHelper

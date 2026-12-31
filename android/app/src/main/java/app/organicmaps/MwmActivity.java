@@ -74,6 +74,7 @@ import app.organicmaps.syria.account.ConsentActivity;
 import app.organicmaps.syria.account.LoginActivity;
 import app.organicmaps.syria.messages.AppMessages;
 import app.organicmaps.syria.search.SyriaSearchScreen;
+import app.organicmaps.syria.tracking.ActivityTrackingService;
 import app.organicmaps.syria.tracking.BackgroundMode;
 import app.organicmaps.syria.tracking.BatteryNotice;
 import app.organicmaps.syria.tracking.MapLine;
@@ -1103,6 +1104,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     makeNavigationBarTransparentInLightMode();
     SyriaLocale.checkChanged(this);
     BatteryNotice.onResume(this);
+    // Syria: a trip left open while the car screen was off ends where it was last recorded.
+    ActivityTrackingService.checkDeviceWasOff(this);
     AppUpdates.onResume(this);
     // Syria: messages from the admins, asked for on every visit (and every half hour in the background).
     AppMessages.onAppOpened(this);

@@ -99,11 +99,9 @@ public class MapButtonsController extends Fragment
   private final Observer<Boolean> mButtonHiddenObserver = this::setButtonsHidden;
   private final Observer<Integer> mMyPositionModeObserver = this::updateNavMyPositionButton;
   private final Observer<SearchWheel.SearchOption> mSearchOptionObserver = this::onSearchOptionChange;
-  private final Observer<Boolean> mTrackRecorderObserver = (enable) ->
-  {
-    updateMenuBadge(enable);
-    showButton(enable, MapButtons.trackRecordingStatus);
-  };
+  // Syria: our recording light shows the recording, which draws its line with Organic Maps' recorder; Organic Maps'
+  // recording button and the dot on the menu never show.
+  private final Observer<Boolean> mTrackRecorderObserver = (enable) -> updateMenuBadge(false);
   private final Observer<Integer> mTopButtonMarginObserver = this::updateTopButtonsMargin;
 
   @Nullable
@@ -242,8 +240,8 @@ public class MapButtonsController extends Fragment
     case bookmarks:
     case menu: UiUtils.showIf(show, buttonView); break;
     case trackRecordingStatus:
-      UiUtils.showIf(show, buttonView);
-      animateIconBlinking(show, (FloatingActionButton) buttonView);
+      UiUtils.hide(buttonView);
+      animateIconBlinking(false, (FloatingActionButton) buttonView);
       break;
     // Stays visible while planning and navigating: it is outside the sliding columns.
     case syriaRecording:
