@@ -6,6 +6,7 @@
   ],
   "versions": [
     {
+      "version": "2026.12.31-5",
       "en": [
         "New: messages to the team from the map. The messages button in the bottom row, also there during navigation, opens a small panel over the map: send a text, a voice note or a photo, each with the place where you are, and get the team's replies with a badge and a notification. Ticks show when a message was sent and when the team saw it. While the car moves, only a big \"Hold to talk\" button shows. Needs signing in with a phone number",
         "Google Play updates are quieter: no update window when the app starts. A dot on the logo button shows a new version; in About, a tap on the version line updates the app there, with the download progress, then \"Update ready\" on the map offers the restart",

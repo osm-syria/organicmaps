@@ -10,6 +10,8 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 | 8 | Repository identity | Docs | The GitHub README and "About" present Syria Organic Maps, with credit to Organic Maps. |
 | 15 | Play releases from the computer | Release tooling | Upload bundles and the store listing to Google Play with the Gradle Play Publisher plugin. |
 | 21 | Dashboard for all time | Admin panel + API | An "All" choice next to 7, 30 and 90 days on the dashboard, with weekly or monthly bars for long periods. |
+| 22 | App update progress | Feature | Show the download and install progress of an app update on the map and in About, from Play and from the website APK. |
+| 23 | Database backups on Google Drive | Server | Daily encrypted database backups from the VPS to Google Drive, with retention, failure alerts and a tested restore. |
 
 Ideas not numbered yet (see "Ideas" below): road report categories and icons, payments to drivers by kilometres
 driven, and an iOS app.
@@ -215,6 +217,106 @@ driven, and an iOS app.
   > - Check the pages in a browser against the local Docker API (:3001) with data older than a year, in Arabic and
   >   English, and record it with screenshots in `Syria/screenshots/dashboard-all-time/TESTING.md`.
   > - Don't run `prettier --write` on the repository; only format the changed files.
+
+- [ ] **22. Feature: show the progress while an app update downloads and installs.**
+
+  Today a Google Play update (`PlayInAppUpdate.kt`, flexible update) shows its progress only as text on the version
+  line in About ("Downloading 42 %"). Once About is closed, nothing on the map shows that a download is going on
+  until the "Update ready" bar (`UpdateReadyBar.kt`) appears. Play's `INSTALLING` state falls into `Idle`, so the line
+  offers the update again while it installs, and the app restarts without a word. An update from the website APK
+  (`ServerUpdateCheck.kt`, Huawei build and APK installs) is handed to the browser, and the app shows nothing.
+
+  Prompt:
+
+  > Show the user the progress of an app update from the moment they tap "Update" until the new version opens.
+  >
+  > **Investigate first** and write down the answers before coding, in
+  > `Syria/screenshots/update-progress/INVESTIGATION.md`:
+  > - Which states Play reports for a flexible update (`PENDING`, `DOWNLOADING` with bytes, `DOWNLOADED`,
+  >   `INSTALLING`, `INSTALLED`, `FAILED`, `CANCELED`) and when; how long `completeUpdate()` takes before the app is
+  >   closed and opened again; whether an immediate update (high priority) needs anything, since Play shows its own
+  >   screen.
+  > - For the website APK: can the app download the APK itself (`DownloadManager` or our HTTP client into the app's
+  >   files) with progress and then open the Android installer (`FileProvider` + `ACTION_VIEW`, or
+  >   `PackageInstaller`), with the `REQUEST_INSTALL_PACKAGES` permission? This permission is not allowed in the
+  >   Play build: keep it out of the `google` flavor. Check the APK against `version.json` (size, and a SHA-256 if
+  >   we add one there) before installing.
+  >
+  > **What the user sees:**
+  > - **On the map:** while an update downloads, a thin progress bar with "Downloading the update… 42 %" (and
+  >   "x of y MB"), in the same place as the "Update ready" bar, which it turns into when the download is done. It
+  >   does not cover the bottom row or the navigation panels, and is hidden during navigation (the dot on the logo
+  >   button stays).
+  > - **In About:** the version line shows a real progress bar under the text, not only the percentage.
+  > - **Installing:** after "Restart", a short "Installing the update…" state on the bar (Play's `INSTALLING`), so
+  >   the line never offers the update again while it installs. After the restart, a one-time message "Updated to
+  >   <version>" with the "what's new" link.
+  > - **Failure or cancel:** a short message ("The update could not be downloaded. Try again from About") and the
+  >   line offers the update again; no endless spinner.
+  > - **Website APK:** the same bar while the app downloads the APK, then Android's installer opens. If the user
+  >   leaves the installer, the bar offers "Install" again without downloading twice.
+  > - Arabic and English strings, RTL, light and dark themes.
+  >
+  > **Code:** extend `UpdateStatus.Install` (e.g. `Downloading(percent, bytes, total)`, `Installing`, `Failed`)
+  > and map every Play state in `PlayInAppUpdate.install`; keep the pure parts testable like `UpdateRules`.
+  >
+  > **Tests:**
+  > - Unit tests for every Play state and for the website APK download states, including progress without a total
+  >   size, failure and cancel (extend the existing `PlayInAppUpdate` tests and `FakePlayUpdate`).
+  > - On the light emulator in Arabic: Play's `FakeAppUpdateManager` (debug build) through download, progress,
+  >   ready, installing and failure; and a website APK update from the local server (`version.json` with a higher
+  >   code) up to the installer. Record it with screenshots in `Syria/screenshots/update-progress/TESTING.md`, and
+  >   add a version history line in English and Arabic.
+
+- [ ] **23. Server: a database backup plan, with the backups stored on Google Drive.**
+
+  The VPS database (`syriaom`, PostgreSQL 16 + PostGIS) is 68 MB, about 8 MB as a compressed `pg_dump -Fc`. It
+  holds accounts (phone numbers), trips with their GPS points, places, messages to the team with voice notes and
+  photos, and road reports. Today the only backups are the manual dumps taken before migrations, in
+  `/root/backups` on the same VPS: if the droplet is lost, everything is lost. There is no scheduled backup and
+  nothing off the server. The VPS is small (1 vCPU, 458 MB RAM, about 3 GB free disk).
+
+  Prompt:
+
+  > Set up automatic backups of the production database on the VPS, stored encrypted on Google Drive, with a restore
+  > that is tested.
+  >
+  > **Investigate first** and write the plan in `deploy/BACKUPS.md` (backend repo) before changing the server:
+  > - **Google Drive access:** rclone (`drive` backend) is the likely tool. A service account can't store files in a
+  >   personal "My Drive" (no storage quota); it needs a Shared Drive (Google Workspace). Otherwise use an OAuth token
+  >   of the account with the smallest scope that works (`drive.file`), made on the computer with
+  >   `rclone authorize` and copied to the VPS. Ask me which Google account and which folder or Shared Drive to use
+  >   before setting it up. Never print or commit the token or any key.
+  > - **Encryption:** the dumps hold personal data, so they are encrypted on the VPS before they leave it (rclone
+  >   `crypt` remote, or `age` with a public key, so the VPS can't decrypt old backups). The decryption key or
+  >   password is kept off the VPS, in my password manager; say exactly what I must store. Google only ever sees
+  >   encrypted files.
+  > - **What is backed up:** the database (`pg_dump -Fc`, plus `pg_dumpall --globals-only` for roles). Also, in the
+  >   same encrypted archive, the server configuration needed to rebuild it: the API `.env` or environment,
+  >   nginx site, systemd units. List them. The maps (`maps-pipeline/out`) and the website are not needed: they are
+  >   rebuilt from the repositories and Organic Maps.
+  > - **Schedule and retention:** a systemd timer (like `syria-maps-update.timer`, with `Persistent=true`), daily
+  >   at a quiet hour (Syria time), not at the same time as the Friday map update. Keep 7 daily, 4 weekly and
+  >   12 monthly on Drive, and the last 3 on the VPS; delete older ones automatically. Check the size this takes.
+  > - **Load on the small VPS:** measure memory, CPU and time of a dump and the upload; use `nice`/`ionice`, and make
+  >   sure it doesn't slow the API or fill the disk (stop with an alert if free space is too low).
+  >
+  > **Failures:** if a backup or an upload fails, or no successful backup in 26 hours, the admins get a Telegram
+  > alert (reuse the API's `ADMIN_TELEGRAM_CHAT_IDS` alerts, like the map update), and the admin dashboard shows the
+  > last backup (time, size, result), like the maps card.
+  >
+  > **Restore:** write the restore steps in `deploy/BACKUPS.md` (download, decrypt, `pg_restore` into a new
+  > database, switch the API) and test them: restore the latest Drive backup into the local Docker database (:5433)
+  > and check the row counts of the main tables match the VPS. Add a monthly restore check (automatic if it fits
+  > the VPS, otherwise a reminder) that restores into a temporary database and reports the counts.
+  >
+  > **Privacy:** add to the privacy page (`Syria/website/privacy.html`, Arabic and English) that encrypted backups
+  > are stored with Google Drive, and how long they are kept; deleting an account removes it from new backups,
+  > and it is gone from old ones when they expire (at most 12 months).
+  >
+  > **Tests:** run the backup by hand on the VPS, check the file on Drive is encrypted (it can't be opened without
+  > the key), restore it locally, let the timer run once, and make a failure on purpose (wrong remote) to see the
+  > alert. Record everything in `deploy/BACKUPS.md`. Ask before every change on the VPS.
 
 ## Ideas
 
