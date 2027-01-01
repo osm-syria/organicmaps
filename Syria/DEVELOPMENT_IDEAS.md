@@ -10,6 +10,7 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 | 23 | Database backups on Google Drive | Server | Daily encrypted database backups from the VPS to Google Drive, with retention, failure alerts and a tested restore. |
 | 24 | Move to Sham VPS in Syria | Server | When the Sham VPS is ready, move the API, database, maps and website there from DigitalOcean, same domain, with a rehearsal and a way back. |
 | 25 | Android Auto | App | Test the app in Android Auto (Desktop Head Unit, Arabic), fix what breaks, and bring road reports and the Syria driving features to the car. |
+| 26 | Review on Google Play | App | A friendly card in About that invites users to rate and review the app on Google Play, within Play's rules. |
 
 Ideas not numbered yet (see "Ideas" below): road report categories and icons, payments to drivers by kilometres
 driven, and an iOS app.
@@ -209,8 +210,11 @@ driven, and an iOS app.
   been tested in this fork, and none of the Syria features know about the car: the Syria map download, road reports
   and their spoken alerts, the narration and safety dialog before navigation (`NarrationDialog`), trip tracking, app
   messages, the update bar, the feedback chat. Only the picture-in-picture (`DrivingPip`) is turned off with Android
-  Auto. Android Auto lists only apps installed from Google Play (or any app once its developer settings allow
-  unknown sources), and Google reviews each app for Android Auto before it is shown in cars.
+  Auto. In a real car, Android Auto runs a navigation app made with the car app library only when it is installed
+  from Google Play (its "unknown sources" developer setting doesn't cover these apps), after the Android Auto form
+  factor is added in Play Console (Advanced settings > Form factors). The internal testing track has no Android
+  Auto review, closed testing a non-blocking one, open testing and production a blocking one
+  (developer.android.com/training/cars/distribute).
 
   Prompt:
 
@@ -222,7 +226,7 @@ driven, and an iOS app.
   >   review against the Car App Quality guidelines for navigation apps, screenshots of the car screens), whether
   >   the alpha version of `androidx.car.app` is accepted or a stable version is needed, and whether Android Auto
   >   is available in Syria (official country list) and what users there see. The Huawei and website APKs are not
-  >   installed from Play: say what their users must do (Android Auto developer settings) and whether to support it.
+  >   installed from Play, so they can't run in a real car's Android Auto: say so in the report.
   > - **Test setup on the computer:** install the Android Auto Desktop Head Unit (DHU) from the SDK Manager. It
   >   needs the Android Auto app on the phone side: check whether it runs on the Syria_Lite emulator (a Google Play
   >   image, `emulator-5554`), or if another emulator image is needed. Never use my own phone unless I say so.
@@ -251,6 +255,46 @@ driven, and an iOS app.
   > **Tests:** unit tests for the new logic (Robolectric / `androidx.car.app:app-testing` for the screens), then the
   > whole flow again on the DHU, in Arabic. Don't upload to Play or opt in to Android Auto in Play Console without
   > asking me.
+
+- [ ] **26. A button in About that invites users to review the app on Google Play.**
+
+  About (`syria_about.xml`, included at the top of the upstream `about.xml`, bound by `SyriaAbout.kt`) shows the
+  hero with the name and version, the update highlight, the story of the app, then links: places, website,
+  community, source code, privacy policy, version history. The only way to review the app is the upstream "Rate
+  the app" row (`R.id.rate`, `BuildConfig.REVIEW_URL`: `market://details?id=sy.openstreetmap.organicmaps` for
+  Google, `appmarket://…` for Huawei, hidden in the other builds), far down in the Organic Maps part of the page,
+  with the upstream wording. Reviews matter for a new app: they raise it in Play search and make people trust it.
+
+  Prompt:
+
+  > Add a clear, friendly button to About that invites users to rate and review Syria Organic Maps on Google Play,
+  > in the Syria part of the page.
+  >
+  > - **Place:** after the links of the app (below "Version history"), before the Organic Maps part, as a small
+  >   card that fits the page's style (brand teal, rounded like the update highlight, light and dark themes): five
+  >   star icons, a short line and a button, e.g. «أعجبك خرائط سوريا؟ قيّمه على Google Play، فرأيك يساعد غيرك على
+  >   إيجاده» and «قيّم التطبيق». Show me two or three wordings in Arabic and English and a screenshot before
+  >   settling. Hide the upstream `R.id.rate` row so there is only one.
+  > - **What the tap does:** opens the app's Play page (`market://details?id=…`, falling back to
+  >   `https://play.google.com/store/apps/details?id=…` when the Play Store is missing; reuse
+  >   `Utils.openAppInMarket`). Do **not** use the In-App Review API from a button: Google says it must not be
+  >   triggered by a call-to-action, because its quota means the dialog may not show at all. If you think an
+  >   in-app review prompt at a good moment (for example after arriving at a destination, a few weeks after
+  >   install) is worth it, propose it to me separately.
+  > - **Google Play rules:** no reward or incentive for a review, no asking for five stars, no asking "do you like
+  >   the app?" first and sending only happy users to Play. The text just invites an honest review.
+  > - **Which builds:** only the build installed from Google Play (`AppUpdates.installedFromPlay`). For the Huawei
+  >   and website APKs, check whether the app is on AppGallery; if not, hide the card (or ask me whether to send
+  >   them to Play anyway). While the app is only in closed testing, Play shows testers a private feedback form
+  >   instead of public reviews: check what the button does then, and whether the card should wait for the
+  >   production release (a build flag or a date).
+  > - **Privacy:** the tap only opens Play and sends us nothing. Don't add an event for it; if you do, update the
+  >   privacy policy (Arabic and English) in the same change.
+  > - **Strings:** new strings in `values/strings_syria.xml` and `values-ar/strings_syria.xml`.
+  >
+  > **Tests:** a unit test for when the card shows (Play install or not, flavor); on the light emulator, in Arabic
+  > then English, light and dark: the card, the tap opening the Play page (or the web fallback), and the card
+  > hidden in the Huawei build. Screenshots and `TESTING.md` in `Syria/screenshots/about-review/`.
 
 ## Ideas
 
