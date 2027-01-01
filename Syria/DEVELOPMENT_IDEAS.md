@@ -8,6 +8,8 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 |---|---|---|---|
 | 8 | Repository identity | Docs | The GitHub README and "About" present Syria Organic Maps, with credit to Organic Maps. |
 | 23 | Database backups on Google Drive | Server | Daily encrypted database backups from the VPS to Google Drive, with retention, failure alerts and a tested restore. |
+| 24 | Move to Sham VPS in Syria | Server | When the Sham VPS is ready, move the API, database, maps and website there from DigitalOcean, same domain, with a rehearsal and a way back. |
+| 25 | Android Auto | App | Test the app in Android Auto (Desktop Head Unit, Arabic), fix what breaks, and bring road reports and the Syria driving features to the car. |
 
 Ideas not numbered yet (see "Ideas" below): road report categories and icons, payments to drivers by kilometres
 driven, and an iOS app.
@@ -118,6 +120,137 @@ driven, and an iOS app.
   > **Tests:** run the backup by hand on the VPS, check the file on Drive is encrypted (it can't be opened without
   > the key), restore it locally, let the timer run once, and make a failure on purpose (wrong remote) to see the
   > alert. Record everything in `deploy/BACKUPS.md`. Ask before every change on the VPS.
+
+- [ ] **24. Server: move from the DigitalOcean VPS to Sham VPS, a server hosted in Syria, once it is ready.**
+
+  Today everything runs on one DigitalOcean droplet in Singapore (`s-1vcpu-512mb-10gb`, ssh alias `syria-vps`):
+  the API (Node 22, systemd `syria-om-api`), PostgreSQL 16 + PostGIS (`syriaom`, 68 MB, with the voice notes and
+  photos of the feedback chat stored in it), the admin dashboard (`/admin/`), the website and the APKs
+  (`/var/www/organicmaps-site`), the maps (`maps-pipeline/out`, 673 MB, updated every Friday by
+  `syria-maps-update.timer`), nginx and Let's Encrypt. The app only knows the domain
+  `organicmaps.openstreetmap.sy` (`SYRIA_API_URL`, `SYRIA_MAPS_URL`… in `android/app/build.gradle`, no certificate
+  pinning), so the move is a DNS change: no app update is needed. Hosting in Syria is a goal of the project
+  (`CONCEPT_NOTE.md`): a map that takes more than 30 minutes from abroad downloads in 3–4 minutes inside the
+  national network, and the users' data stays in Syria.
+
+  Prompt:
+
+  > Move the production server from the DigitalOcean droplet (`syria-vps`) to the new Sham VPS in Syria, with the
+  > same domain, no data lost, a short and announced API downtime, and a way back. Ask before every change on
+  > either server, before the DNS change, and before deleting anything.
+  >
+  > **1. Is the Sham VPS ready? Check it and report before setting anything up:**
+  > - **Size:** at least 2 vCPU, 2 GB RAM and 40 GB SSD (today's droplet is too small: 458 MB RAM, swap in use
+  >   during builds; the maps alone are 673 MB and grow). Ubuntu 24.04 LTS, root access with my SSH key only
+  >   (never read or print private keys).
+  > - **Reachable from inside Syria and from abroad** (diaspora users, Google Play testers): a fixed public IPv4
+  >   (and IPv6 if offered), ports 22, 80 and 443 open. Measure from outside with `curl` and ask me to test from a
+  >   phone in Syria.
+  > - **Bandwidth and quota:** national and international speed, monthly traffic included (the droplet sent about
+  >   60 GB in 26 days, mostly maps and APKs).
+  > - **Reliability:** power (generator, UPS), uptime promise, snapshots or backups offered by the provider,
+  >   support contact, and how payment and renewal work. Write the answers in the report.
+  > - **What the server must reach outside Syria, tested one by one with `curl` from the Sham VPS** (some services
+  >   block Syrian addresses or the international link may be slow): `api.telegram.org` (the login codes and the
+  >   admin alerts depend on it: critical), `cdn.organicmaps.app` and `raw.githubusercontent.com` (weekly map
+  >   update, several GB), `github.com` (`git pull`), `registry.npmjs.org` and `deb.nodesource.com` (builds),
+  >   the Ubuntu mirrors, Let's Encrypt (`acme-v02.api.letsencrypt.org`), and Google Drive (backups, item 23). For
+  >   each one that fails, propose a workaround before going on (for example build the API and the admin
+  >   dashboard on my computer and copy `dist`/`public/admin` with rsync; let the DigitalOcean droplet or my
+  >   computer fetch the maps and rsync them; a proxy for Telegram; another backup target).
+  >
+  > **2. Set up the new server** from `deploy/DEPLOY.md` ("Setting it up again from scratch"): swap, Node 22,
+  > `postgresql-16-postgis-3` (same major version), `python3-venv`, certbot, the user `syriaom`, the clone, builds,
+  > systemd units (API and maps timer, the timer disabled until the switch), nginx site. Harden it: SSH keys only,
+  > no root password login, `ufw` with only 22/80/443, PostgreSQL listening on localhost only (never public),
+  > `fail2ban`, unattended security upgrades, journald size limit, timezone. Add an ssh alias (`syria-vps-sham`).
+  >
+  > **3. Secrets:** copy `/opt/syria-om-api/.env` and `/root/syria-om-credentials.txt` from the old server to the
+  > new one without printing them (server to server, or through a temporary file on my computer deleted after).
+  > `JWT_SECRET` must stay the same, otherwise every user is signed out; the database password can be new (update
+  > both files). The Telegram bot uses long polling: only one API may run with the token at a time (two get
+  > 409 errors), so the new API starts only after the old one stops.
+  >
+  > **4. Copy the data and rehearse:** rsync the maps (`maps-pipeline/out`, including the terrain tiles), the
+  > website and `apps/` (APKs, `version.json`, `version_history.json`). Restore a fresh `pg_dump -Fc` of the
+  > database into the new server and compare the row counts of every table. Test the new server before the DNS
+  > change with `curl --resolve organicmaps.openstreetmap.sy:443:<new IP>` (health, `/api`, a map file, the
+  > admin page) and with a debug build of the app pointed at it (`SyriaServer` development settings); check sign
+  > in, sync, tracking, feedback with a voice note, road reports, the map download and the in-app update. For the
+  > certificate before DNS points there, copy `/etc/letsencrypt` from the old server (valid until
+  > 17 Feb 2027) and let certbot renew after the switch, or use a DNS challenge.
+  >
+  > **5. The switch (a quiet hour, Syria time, not on a Friday map update):**
+  > - A day before: find who manages the DNS of `openstreetmap.sy` and lower the TTL of the record to 300 s.
+  >   Announce the short downtime with an app message if it is more than a few minutes.
+  > - Stop the API on the old server (the app keeps trips, places and messages on the phone and sends them later,
+  >   so nothing is lost), take the final dump, restore it on the new server, check the counts, start the new
+  >   API, switch the DNS A (and AAAA) record.
+  > - During DNS propagation, the old nginx forwards `/api` to the new server (or answers 503), so no phone writes
+  >   to the old database.
+  > - Enable the maps timer on the new server and disable it on the old one. Check certbot renewal
+  >   (`certbot renew --dry-run`), the logs, the admin dashboard, and a download of the Syria map from inside Syria
+  >   (time it: compare with the 3–4 minutes in `CONCEPT_NOTE.md`) and from abroad.
+  >
+  > **6. Way back:** keep the old droplet for two weeks with its API stopped and a DigitalOcean snapshot. If the
+  > new server fails, switch the DNS back, after copying back anything written on the new server since the
+  > switch. Delete the droplet only when I say so, after a last backup is downloaded to my computer.
+  >
+  > **7. After:** update `deploy/DEPLOY.md` (new host, provider, what is blocked and the workarounds), the backup
+  > plan (item 23) for the new server, the ssh alias `syria-vps` to point at the new server, the privacy page
+  > (`Syria/website/privacy.html`, Arabic and English) to say the servers are in Syria, and an external uptime
+  > check from abroad. Record the migration (steps, times, checks) in `deploy/MIGRATION.md`.
+
+- [ ] **25. Check and test the app in Android Auto, and make the Syria features work there.**
+
+  The app keeps Organic Maps' Android Auto support: `AndroidAutoService` (category `NAVIGATION`,
+  `minCarApiLevel` 7, `androidx.car.app` 1.8.0-alpha02) and the car screens in `android/libs/car` (map, search,
+  categories, place, free drive, navigation, bookmarks, map downloads, settings), with Arabic strings. It has never
+  been tested in this fork, and none of the Syria features know about the car: the Syria map download, road reports
+  and their spoken alerts, the narration and safety dialog before navigation (`NarrationDialog`), trip tracking, app
+  messages, the update bar, the feedback chat. Only the picture-in-picture (`DrivingPip`) is turned off with Android
+  Auto. Android Auto lists only apps installed from Google Play (or any app once its developer settings allow
+  unknown sources), and Google reviews each app for Android Auto before it is shown in cars.
+
+  Prompt:
+
+  > Check whether Syria Organic Maps works in Android Auto, fix what breaks, and make the Syria features that matter
+  > while driving work in the car, within Google's rules for car apps.
+  >
+  > **1. Investigate and report before changing code:**
+  > - **Play:** what Play Console needs to offer the app in Android Auto (the Android Auto form factor opt-in,
+  >   review against the Car App Quality guidelines for navigation apps, screenshots of the car screens), whether
+  >   the alpha version of `androidx.car.app` is accepted or a stable version is needed, and whether Android Auto
+  >   is available in Syria (official country list) and what users there see. The Huawei and website APKs are not
+  >   installed from Play: say what their users must do (Android Auto developer settings) and whether to support it.
+  > - **Test setup on the computer:** install the Android Auto Desktop Head Unit (DHU) from the SDK Manager. It
+  >   needs the Android Auto app on the phone side: check whether it runs on the Syria_Lite emulator (a Google Play
+  >   image, `emulator-5554`), or if another emulator image is needed. Never use my own phone unless I say so.
+  >   Android Automotive OS (cars with Android built in) is a different target (`app-automotive`): note what it
+  >   would take, but don't build it now.
+  >
+  > **2. Test what exists, in Arabic (RTL) and in English, light and dark car themes,** with a mock location in
+  > Damascus (`adb -s emulator-5554 emu geo fix`): connect, permissions screen, the first launch without maps (does
+  > the car download the Syria map from our server like the phone?), the map, search in Arabic and by category,
+  > a place, a route to it with voice guidance on the car speakers, lane and speed info, rerouting, arriving,
+  > bookmarks and lists, settings, and switching between the phone and the car display while navigating.
+  > Record the screens with the DHU screenshots in `Syria/screenshots/android-auto/` with a `TESTING.md`.
+  >
+  > **3. Make the Syria features fit the car** (propose the list to me first; driver-distraction rules allow only
+  > short, simple actions in the car):
+  > - **Road reports:** show the reports ahead on the car map and speak the alert through the car, as on the phone;
+  >   reporting from the car with one tap (jam, accident, closed road) only if the templates and the guidelines
+  >   allow it, and confirming a report as "still there / gone".
+  > - **Before navigation:** the narration choice and the safety notice of `NarrationDialog` must not wait for an
+  >   answer on the phone while the car drives: decide what the car shows instead.
+  > - **Trip tracking and narration:** tracking, the trip notification and spoken prompts keep working when the
+  >   navigation starts from the car; no dialog, tutorial or app message appears on the phone or the car while
+  >   driving.
+  > - **Branding:** the car shows «خرائط سوريا» with our icon, and Syria-specific strings are translated.
+  >
+  > **Tests:** unit tests for the new logic (Robolectric / `androidx.car.app:app-testing` for the screens), then the
+  > whole flow again on the DHU, in Arabic. Don't upload to Play or opt in to Android Auto in Play Console without
+  > asking me.
 
 ## Ideas
 
