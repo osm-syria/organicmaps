@@ -8,7 +8,6 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 |---|---|---|---|
 | 5 | Remove an old device | App + API | Remove a replaced phone from "Send to my devices": it is signed out and its waiting places are deleted. |
 | 8 | Repository identity | Docs | The GitHub README and "About" present Syria Organic Maps, with credit to Organic Maps. |
-| 15 | Play releases from the computer | Release tooling | Upload bundles and the store listing to Google Play with the Gradle Play Publisher plugin. |
 | 21 | Dashboard for all time | Admin panel + API | An "All" choice next to 7, 30 and 90 days on the dashboard, with weekly or monthly bars for long periods. |
 | 22 | App update progress | Feature | Show the download and install progress of an app update on the map and in About, from Play and from the website APK. |
 | 23 | Database backups on Google Drive | Server | Daily encrypted database backups from the VPS to Google Drive, with retention, failure alerts and a tested restore. |
@@ -122,57 +121,6 @@ driven, and an iOS app.
   >
   > Show the user the new README rendered (or a preview) before committing. Changing the GitHub settings is public:
   > ask before running `gh repo edit`.
-- [ ] **15. Publish Google Play releases and the store listing from the computer.**
-
-  The build already has the Gradle Play Publisher plugin that Organic Maps uses (`com.github.triplet.play`, the
-  `play { }` block in `android/app/build.gradle`), switched off (`enabled.set(false)`), with the login read from
-  `android/app/google-play.json` (ignored by git). There is no Play Console MCP; this plugin, which calls the Google
-  Play Developer API, is the way.
-
-  Setup the user does first (it needs their Google accounts):
-
-  1. Google Cloud Console: a project with the "Google Play Android Developer API" turned on.
-  2. A service account in that project, and a JSON key for it.
-  3. Play Console → Users and permissions: invite the service account's email, for this app only, with "Release to
-     testing tracks" and "Manage store presence" ("Release to production" later, if wanted).
-  4. The key saved as `android/app/google-play.json`. Never print, copy or commit it.
-
-  Prompt:
-
-  > Make Google Play releases and the store listing publishable from Gradle with the Play publisher plugin, for the
-  > `google` flavour only.
-  >
-  > - Turn the plugin on for `googleRelease` only (for example with a Gradle property, so other builds and CI
-  >   without the key are unchanged), with `track` `internal` and `releaseStatus` `COMPLETED` by default, and app
-  >   bundles.
-  > - Contact details: `android/app/src/google/play/contact-email.txt` is still `googleplay@organicmaps.app` and
-  >   `contact-website.txt` links to `organicmaps.app`. Make them `contact@omran.blog` and
-  >   `https://organicmaps.openstreetmap.sy/`.
-  > - Store listing: check which `play/` folders the plugin merges for `googleRelease` (`src/main`, `src/google`,
-  >   and links into `src/fdroid/play`). Only Arabic (default) and English are ours: the other ~93 languages in
-  >   `src/fdroid/play/listings/` and `release-notes/` are Organic Maps' texts and must not be published as ours.
-  >   Publish only `ar` and `en-US` (or move ours to `src/google/play`).
-  > - Release notes: from the newest entry of `android/app/src/main/res/raw/syria_version_history.json`, as bullet
-  >   lines, cut to Play's 500 characters per language (Play's `<ar>`/`<en-US>` text), written to the plugin's
-  >   `release-notes/<lang>/<track>.txt` at build time or by a small script; not by hand each time.
-  > - Document in `Syria/README.md` (or the release section there) the commands:
-  >   `./gradlew publishGoogleReleaseBundle -Parm64 -Parm32` (upload to internal testing),
-  >   `promoteGoogleReleaseArtifact --from-track internal --promote-track alpha` (to closed testing),
-  >   `publishGoogleReleaseListing` (texts and images), and `bootstrapGoogleReleaseListing` to download what the
-  >   console has before overwriting it.
-  > - First run `bootstrap` into a scratch folder and compare with the repo, so a listing publish does not undo what
-  >   the user typed in the console.
-  > - Every upload, promotion or listing publish is visible to people: ask the user before each one. Release
-  >   bundles are built from the pushed commit, with a version code higher than the last one on Play.
-  >
-  > What stays in the Play Console (no API): app signing, testers and their lists, countries, content rating,
-  > target audience, app access, ads, the foreground service declarations and their videos, and the data safety
-  > form (check whether the API's data safety upload can take it from a file). Give the user the answers to fill
-  > in, matching the consent screen and the privacy policy.
-  >
-  > Test: `./gradlew tasks --all | grep -i publish` lists the tasks; a dry upload with
-  > `publishGoogleReleaseBundle --dry-run` (or the plugin's validation) works without changing Play; then, with the
-  > user's OK, one real upload to internal testing.
 - [ ] **21. Admin panel: see the dashboard figures for all time, not only 7, 30 or 90 days.**
 
   The period picker on the Overview page (`admin/src/pages/Overview.tsx`) and on Road reports

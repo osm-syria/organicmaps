@@ -7,6 +7,15 @@
   ],
   "versions": [
     {
+      "en": [
+        "Maintenance release: the app is now published to Google Play straight from the build, with no visible changes"
+      ],
+      "ar": [
+        "إصدار صيانة: يُنشر التطبيق الآن على Google Play مباشرة من البناء، دون تغييرات ظاهرة"
+      ]
+    },
+    {
+      "version": "2026.12.31-5",
       "play": {
         "en": [
           "New: message the team from the map, also during navigation: text, voice notes and photos, with replies in the app.",
