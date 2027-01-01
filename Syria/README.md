@@ -63,6 +63,42 @@ cd android
 APKs land in `android/app/build/outputs/apk/<flavor>/<type>/`; signed release builds are also copied to
 `Syria/dist/` (gitignored). A release APK is ~41 MB per ABI (debug builds are unstripped, ~115 MB).
 
+## Google Play from the computer
+
+The Gradle Play Publisher plugin uploads `googleRelease` to Google Play. It is on only where the service account key
+is, `android/app/google-play.json` (ignored by git; never print, copy or commit it), so CI and other builds are
+unchanged. The key belongs to a service account that the Play Console lets release to testing tracks and edit the
+store listing of this app only (not production).
+
+```bash
+cd android
+./gradlew publishGoogleReleaseBundle -Parm64 -Parm32                  # build and upload to internal testing
+./gradlew publishGoogleReleaseBundle -Parm64 -Parm32 --track alpha    # or another track: alpha = closed testing
+./gradlew publishGoogleReleaseBundle -Parm64 -Parm32 --release-status draft   # finish it by hand in the console
+./gradlew promoteGoogleReleaseArtifact --from-track internal --promote-track alpha   # same bundle, next track
+./gradlew bootstrapGoogleReleaseListing --app-details --listings --release-notes    # download what Play has
+./gradlew publishGoogleReleaseListing                                 # texts and images (see below first)
+```
+
+- Build release bundles from the pushed commit: the version code comes from the commit date and count, and must be
+  higher than the last one on Play.
+- `prepareGoogleReleaseListing` runs before every publish and writes `android/app/src/google/play/` (ignored by
+  git): the Arabic and English listing from `android/app/src/fdroid/play/listings/{ar,en-US}` (with the Google titles
+  of `title-google.txt`, the texts and the images), and the release notes from the newest entry of
+  `android/app/src/main/res/raw/syria_version_history.json`: its `play` notes (500 characters at most per language),
+  or else the first sentence of each line. The other languages in the F-Droid folder are Organic Maps' and are never
+  published.
+- The contact email, website and default language are `android/app/src/google/play/contact-*.txt` and
+  `default-language.txt`. The contact phone is only on the computer with the key: run the bootstrap once on a new
+  computer, which saves it as `contact-phone.txt` (ignored by git), or a listing publish could clear it.
+- Before a listing publish, run the bootstrap into a clean checkout or compare: it replaces the generated listing
+  with what the Play Console has, so a change typed in the console is not undone by mistake. Then run
+  `prepareGoogleReleaseListing` again to get ours back.
+- The bootstrap needs `--app-details --listings --release-notes`: without them it also asks for in-app products,
+  which the Play API no longer allows (403).
+- What stays in the Play Console: app signing, testers and their lists, countries, content rating, target audience,
+  app access, ads, the foreground service declarations, and the data safety form.
+
 ## Running the whole thing locally
 
 1. Backend ([osm-syria/syria-om-api](https://github.com/osm-syria/syria-om-api), cloned next to this repo):

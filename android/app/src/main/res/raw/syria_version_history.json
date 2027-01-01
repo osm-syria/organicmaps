@@ -2,11 +2,27 @@
   "_comment": [
     "Syria Organic Maps versions shown in About > Version history, newest first; the date comes from the version name.",
     "The first entry has no version: it is the build that contains it (the installed version is shown).",
-    "Before work on the next release starts, set its version to the published one and add a new entry without a version."
+    "Before work on the next release starts, set its version to the published one and add a new entry without a version.",
+    "\"play\" (optional): short notes for Google Play, 500 characters at most per language; without it the Play notes are the first sentence of each line."
   ],
   "versions": [
     {
-      "version": "2026.12.31-5",
+      "play": {
+        "en": [
+          "New: message the team from the map, also during navigation: text, voice notes and photos, with replies in the app.",
+          "New: road reports. Report a jam, an accident or a closed road in one tap; drivers who pass confirm it, and you hear about the ones ahead.",
+          "New: maps of the whole world. Abroad, a card offers the map of where you are.",
+          "App updates: a dot on the logo button, then update from About.",
+          "Signed-in users see the consent screen once more, as it now covers the new features."
+        ],
+        "ar": [
+          "جديد: راسل الفريق من الخريطة، وأثناء الملاحة أيضاً: نص أو رسالة صوتية أو صورة، وتصلك الردود في التطبيق.",
+          "جديد: بلاغات الطريق. أبلغ بضغطة واحدة عن ازدحام أو حادث أو طريق مغلق؛ يؤكّده السائقون المارّون، وتسمع تنبيهاً بما أمامك.",
+          "جديد: خرائط العالم كلّه. خارج سوريا تعرض بطاقة تنزيل خريطة المكان الذي أنت فيه.",
+          "تحديثات التطبيق: نقطة على زر الشعار، ثم التحديث من «حول».",
+          "تُعرض شاشة الموافقة مرة أخرى على المستخدمين المسجّلين لأنها تشمل الميزات الجديدة."
+        ]
+      },
       "en": [
         "New: messages to the team from the map. The messages button in the bottom row, also there during navigation, opens a small panel over the map: send a text, a voice note or a photo, each with the place where you are, and get the team's replies with a badge and a notification. Ticks show when a message was sent and when the team saw it. While the car moves, only a big \"Hold to talk\" button shows. Needs signing in with a phone number",
         "Google Play updates are quieter: no update window when the app starts. A dot on the logo button shows a new version; in About, a tap on the version line updates the app there, with the download progress, then \"Update ready\" on the map offers the restart",

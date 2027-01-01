@@ -386,44 +386,97 @@ androidComponents {
   }
 }
 
+// Syria: only the Arabic and English store texts in the F-Droid folder are ours; the other languages there are
+// Organic Maps' and must never be published on our listing.
+final syriaPlayLocales = ['ar': 'ar', 'en': 'en-US'] // version history language -> Play language
+final syriaPlayNotesMax = 500 // Play's limit per language
+
+// One bullet per line. Lines that don't fit are cut to their first sentence, then the last ones are left out.
+List<String> syriaFitPlayNotes(List<String> bullets, int max) {
+  final fitting = []
+  for (bullet in bullets) {
+    if ((fitting + [bullet]).join('\n').length() > max)
+      break
+    fitting.add(bullet)
+  }
+  if (fitting.isEmpty() && !bullets.isEmpty())
+    fitting.add(bullets[0].take(max - 1) + '\u2026')
+  return fitting
+}
+
+String syriaPlayNotes(List<String> lines, int max) {
+  final full = lines.collect { '\u2022 ' + it.trim() }
+  final fitting = syriaFitPlayNotes(full, max)
+  if (fitting.size() == full.size())
+    return fitting.join('\n')
+  return syriaFitPlayNotes(lines.collect {
+    final line = it.trim()
+    final end = line.indexOf('. ')
+    '\u2022 ' + (end < 0 ? line : line.substring(0, end + 1))
+  }, max).join('\n')
+}
+
 tasks.register("prepareGoogleReleaseListing") {
   group = "publishing"
+  description = "Writes the Google Play listing (Arabic, English) and the release notes of the newest version."
 
-  // Prepares Google Play metainfo from F-Droid metainfo.
-  final sourceFlavor = 'fdroid'
-  final targetFlavor = 'google'
+  final sourceDir = file("src/fdroid/play/listings")
+  final playDir = file("src/google/play")
+  final history = file("src/main/res/raw/syria_version_history.json")
+  inputs.dir(sourceDir)
+  inputs.file(history)
+  outputs.dir(new File(playDir, "listings"))
+  outputs.dir(new File(playDir, "release-notes"))
   doLast {
-    final sourceDir = new File("${projectDir}/src/$sourceFlavor/play/listings")
-    final targetDir = new File("${projectDir}/src/$targetFlavor/play/listings")
-    final sourceFiles = fileTree(dir: sourceDir,
-        include: '**/*.txt', exclude: "**/*-${targetFlavor}.txt")
-    // Locales that exist in F-Droid listings but are not supported by Google Play.
-    final googleUnsupportedLocales = ['as', 'bo', 'bs', 'jv', 'mai', 'mi', 'or', 'ug', 'uz']
-    sourceFiles.each { File sourceFile ->
-      final locale = sourceFile.parentFile.getName()
-      if (locale in googleUnsupportedLocales)
-        return
-      final targetLocaleDir = new File(targetDir, locale)
-      if (!targetLocaleDir.isDirectory())
-        targetLocaleDir.mkdirs()
-      final targetFile = new File(targetLocaleDir, sourceFile.getName())
-      // Override Google-specific values by using ${name}-google.txt files.
-      final overrideFile = new File(sourceFile.getPath().replace('.txt', "-${targetFlavor}.txt"))
-      targetFile.text = overrideFile.exists() ? overrideFile.text : sourceFile.text
+    // The contents only: on Windows a folder open in another program can't be deleted.
+    delete fileTree(new File(playDir, "listings")), fileTree(new File(playDir, "release-notes"))
+    syriaPlayLocales.values().each { locale ->
+      final fdroidDir = new File(sourceDir, locale)
+      final googleDir = new File(playDir, "listings/$locale")
+      // title-google.txt is the shorter title (30 characters) that Google Play needs.
+      ['title', 'short-description', 'full-description'].each { name ->
+        final google = new File(fdroidDir, "$name-google.txt")
+        final target = new File(googleDir, "${name}.txt")
+        target.parentFile.mkdirs()
+        target.write((google.exists() ? google : new File(fdroidDir, "${name}.txt")).getText('UTF-8').trim(), 'UTF-8')
+      }
+      // Images only for Arabic, the default language: Play shows them for English too.
+      if (locale == 'ar') {
+        copy {
+          from new File(fdroidDir, "graphics")
+          into new File(googleDir, "graphics")
+        }
+      }
     }
-    copy {
-      from "${projectDir}/../../screenshots/android"
-      into targetDir
+    // The newest entry of the version history: the version being released. Its short "play" notes when it has them.
+    final newest = new groovy.json.JsonSlurper().parse(history, 'UTF-8').versions[0]
+    syriaPlayLocales.each { lang, locale ->
+      final notes = new File(playDir, "release-notes/$locale/default.txt")
+      notes.parentFile.mkdirs()
+      notes.write(syriaPlayNotes((newest.play?.get(lang) ?: newest[lang]) as List<String>, syriaPlayNotesMax), 'UTF-8')
     }
   }
 }
 
 play {
   enabled.set(false)
-  track.set('production')
+  track.set('internal')
   defaultToAppBundles.set(true)
-  releaseStatus.set(ReleaseStatus.IN_PROGRESS)
+  releaseStatus.set(ReleaseStatus.COMPLETED)
   serviceAccountCredentials.set(file('google-play.json'))
+}
+
+android {
+  playConfigs {
+    // Syria: publishing to Google Play from Gradle, for googleRelease only and only where the service account key
+    // is (not in CI). See Syria/README.md, "Google Play from the computer".
+    maybeCreate('googleRelease').enabled.set(file('google-play.json').exists())
+  }
+}
+
+// The listing and the release notes are always written fresh from the repository before a publish.
+tasks.matching { it.name == 'generateGoogleReleasePlayResources' }.configureEach {
+  dependsOn 'prepareGoogleReleaseListing'
 }
 
 huaweiPublish {
