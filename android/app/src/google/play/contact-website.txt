@@ -1,1 +1,1 @@
-../../fdroid/play/contact-website.txt
+https://organicmaps.openstreetmap.sy/
