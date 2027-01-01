@@ -135,6 +135,10 @@ android {
     huawei.kotlin.srcDirs += 'src/nogoogle/java'
     fdroid.kotlin.srcDirs += 'src/nogoogle/java'
     web.kotlin.srcDirs += 'src/nogoogle/java'
+    // Builds installed from an APK download their updates in the app (REQUEST_INSTALL_PACKAGES). Not F-Droid,
+    // which updates its apps itself.
+    huawei.manifest.srcFile 'src/nogoogle/AndroidManifest.xml'
+    web.manifest.srcFile 'src/nogoogle/AndroidManifest.xml'
   }
 
   playConfigs {
@@ -338,7 +342,12 @@ def allowedPermissions = [
     // sy.openstreetmap.organicmaps.web.(debug|beta|profileable)
     ~/name='sy\.openstreetmap\.organicmaps(\.web)?(\.debug|\.beta|\.profileable)?\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'/
 ]
-registerCheckApkPermissionsTasks(project, allowedPermissions)
+// Only in the builds installed from an APK, which install their own updates (never in the Google Play build).
+def allowedPermissionsByFlavor = [
+    huawei: ["name='android.permission.REQUEST_INSTALL_PACKAGES'"],
+    web: ["name='android.permission.REQUEST_INSTALL_PACKAGES'"],
+]
+registerCheckApkPermissionsTasks(project, allowedPermissions, allowedPermissionsByFlavor)
 
 
 androidComponents {

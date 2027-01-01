@@ -6,10 +6,7 @@ Next pieces of work for Syria Organic Maps, to pick up soon.
 
 | # | Item | Kind | Short description |
 |---|---|---|---|
-| 5 | Remove an old device | App + API | Remove a replaced phone from "Send to my devices": it is signed out and its waiting places are deleted. |
 | 8 | Repository identity | Docs | The GitHub README and "About" present Syria Organic Maps, with credit to Organic Maps. |
-| 21 | Dashboard for all time | Admin panel + API | An "All" choice next to 7, 30 and 90 days on the dashboard, with weekly or monthly bars for long periods. |
-| 22 | App update progress | Feature | Show the download and install progress of an app update on the map and in About, from Play and from the website APK. |
 | 23 | Database backups on Google Drive | Server | Daily encrypted database backups from the VPS to Google Drive, with retention, failure alerts and a tested restore. |
 
 Ideas not numbered yet (see "Ideas" below): road report categories and icons, payments to drivers by kilometres
@@ -17,55 +14,6 @@ driven, and an iOS app.
 
 ## Next steps
 
-- [ ] **5. Let users remove an old device from "Send to my devices".**
-
-  A reinstalled or replaced phone signs in as a new device, and the old one stays in the list, sometimes with the same
-  model name. Today the list (`GET /me/devices`, `places.service.ts`) shows every device of the account that still
-  has a valid refresh token. Devices with no activity for 30 days are only greyed out in the picker
-  (`SendToDevices.kt`, `STALE_MS`). A device can be renamed (`PATCH /me/devices/:id`) but not removed.
-
-  Prompt:
-
-  > Let a phone account remove its old devices from "Send to my devices" (Android app and `syria-om-api`).
-  >
-  > **API**
-  > - `DELETE /me/devices/:id`: phone accounts only, like the other `/me/devices` routes; only a device of the
-  >   caller's own account (404 otherwise); not the device asking (400: "Sign out on this device instead"). It:
-  >   - revokes the device's refresh tokens (`revoked_at = now()`). The device leaves the list, because the list
-  >     only shows devices that are still signed in. If it is still in use, it is signed out at its next token
-  >     refresh and simply signs in again.
-  >   - deletes the places waiting for it (`shared_places.to_device_id`), so nothing is kept for a phone that is
-  >     gone.
-  >   - keeps the `devices` row: trips, events and sync batches point to it, and the dashboard counts it.
-  >   - logs a `device_removed` event with the remover's device.
-  > - Sending to a removed device returns 404, so an old list cannot send to it.
-  > - Signed-in devices not seen for 6 months (`last_seen_at` and `last_sync_at`) leave the list by themselves:
-  >   their tokens are revoked by the existing cleanup job. Check how long refresh tokens last today, and whether
-  >   that already does it.
-  >
-  > **App**
-  > - In the picker, each other device gets a remove action: a long press, or a "⋮" menu with "Remove from my
-  >   devices". It asks for confirmation: "Remove «Galaxy A52»? It will be signed out and will no longer receive
-  >   places. Places not opened on it yet are deleted." The row then disappears. If removing fails, the error shows
-  >   in the dialog, as for sending.
-  > - Greyed-out devices (not seen for 30 days) show a short hint "Not used for a while: long press to remove".
-  > - The current device is never removable from here; it keeps its rename action.
-  > - Strings in English and Arabic. The list keeps working offline as today: it shows an error and nothing is
-  >   removed.
-  >
-  > Tests:
-  >
-  > - API tests:
-  >   - remove another device of the account: it leaves the list, its tokens are revoked, the places waiting for
-  >     it are deleted, its row and trips are kept;
-  >   - another account's device: 404; the device asking: 400; an anonymous account: 403;
-  >   - sending to a removed device: 404;
-  >   - the removed device's next token refresh fails, and it can sign in again (it comes back as signed in).
-  > - Light emulator in Arabic with the local Docker API: sign in on the emulator, add a second device to the same
-  >   phone account (a second emulator, or a fake device through the API), send it a place, remove it from the
-  >   picker, and check the list and the server. Screenshots of the menu, the confirmation and the list after.
-  > - Record the tests in `Syria/screenshots/remove-device/TESTING.md`, and add a version history line in English
-  >   and Arabic.
 - [ ] **8. Give the repository the identity of Syria Organic Maps.**
 
   Prompt:
@@ -121,101 +69,6 @@ driven, and an iOS app.
   >
   > Show the user the new README rendered (or a preview) before committing. Changing the GitHub settings is public:
   > ask before running `gh repo edit`.
-- [ ] **21. Admin panel: see the dashboard figures for all time, not only 7, 30 or 90 days.**
-
-  The period picker on the Overview page (`admin/src/pages/Overview.tsx`) and on Road reports
-  (`admin/src/pages/RoadReports.tsx`, statistics tab) offers only 7, 30 and 90 days. The API also limits the period
-  to 365 days (`clamp(days, 30, 365)` in `admin.controller.ts` `GET /admin/stats` and in
-  `admin-road-reports.controller.ts` `GET /admin/road-reports/stats`), so older data can't be seen at all.
-
-  Prompt:
-
-  > Add an "All" choice (Arabic «الكل») to the period picker of the admin dashboard, next to 7, 30 and 90 days, so the
-  > admin can see the figures since the start of the service.
-  >
-  > **Where:** every admin page with a period picker: Overview (`Overview.tsx`) and the Road reports statistics
-  > (`RoadReports.tsx`). Look for other pickers with days (feedback, notifications, sessions) and add "All" where it
-  > makes sense; list what you changed and what you left out, and why.
-  >
-  > **API** (`syria-om-api`, LoopBack 4):
-  > - Accept `days=all` (or no limit, e.g. `days=0`) on `GET /admin/stats` and `GET /admin/road-reports/stats`;
-  >   keep the current default (30) and validation for the other values. Today `clamp(days, 30, 365)` caps every
-  >   query at 365 days: with "All", the queries have no date limit.
-  > - Every figure that is "over the period" follows the choice: trips and kilometres per day, the shared-link funnel,
-  >   places sent, the battery setting at trip start, recording gaps, road reports per type and day, often-denied
-  >   reporters. Figures that are fixed by design (such as "active users in the last 7 days") stay as they are.
-  > - Return the first day with data (`since`), so the page can say "since 12 March 2026".
-  > - Check the cost: run `EXPLAIN ANALYZE` on the all-time queries with the local Docker database and say whether an
-  >   index is needed. `daily_user_stats` is already per day; the raw tables (`recording points`, `road_reports`) may
-  >   need to be read per day or per week instead.
-  >
-  > **Admin page:**
-  > - "All" in the picker, in Arabic and English (`i18n/strings.ts`), remembered like the current choice.
-  > - The daily chart (`DailyChart.tsx`, `fillDays`) draws one bar per day for 7–90 days. For "All" it must stay
-  >   readable: from the first day with data to today, with bars per week or per month when the period is long
-  >   (e.g. weekly above 120 days, monthly above 2 years). Say which in the axis or the title ("per week").
-  > - Totals and KPIs say the period they cover ("since 12 March 2026").
-  > - Same look in light and dark themes, and in RTL.
-  >
-  > **Tests:**
-  > - API: unit tests (`npm test`) for the period parsing (`all`, missing, 7, 30, 90, out of range) and for the
-  >   all-time queries on test data older than 365 days.
-  > - Admin: tests for the day/week/month grouping of the chart (like `roadReports/kinds.test.ts`); typecheck and
-  >   build clean.
-  > - Check the pages in a browser against the local Docker API (:3001) with data older than a year, in Arabic and
-  >   English, and record it with screenshots in `Syria/screenshots/dashboard-all-time/TESTING.md`.
-  > - Don't run `prettier --write` on the repository; only format the changed files.
-
-- [ ] **22. Feature: show the progress while an app update downloads and installs.**
-
-  Today a Google Play update (`PlayInAppUpdate.kt`, flexible update) shows its progress only as text on the version
-  line in About ("Downloading 42 %"). Once About is closed, nothing on the map shows that a download is going on
-  until the "Update ready" bar (`UpdateReadyBar.kt`) appears. Play's `INSTALLING` state falls into `Idle`, so the line
-  offers the update again while it installs, and the app restarts without a word. An update from the website APK
-  (`ServerUpdateCheck.kt`, Huawei build and APK installs) is handed to the browser, and the app shows nothing.
-
-  Prompt:
-
-  > Show the user the progress of an app update from the moment they tap "Update" until the new version opens.
-  >
-  > **Investigate first** and write down the answers before coding, in
-  > `Syria/screenshots/update-progress/INVESTIGATION.md`:
-  > - Which states Play reports for a flexible update (`PENDING`, `DOWNLOADING` with bytes, `DOWNLOADED`,
-  >   `INSTALLING`, `INSTALLED`, `FAILED`, `CANCELED`) and when; how long `completeUpdate()` takes before the app is
-  >   closed and opened again; whether an immediate update (high priority) needs anything, since Play shows its own
-  >   screen.
-  > - For the website APK: can the app download the APK itself (`DownloadManager` or our HTTP client into the app's
-  >   files) with progress and then open the Android installer (`FileProvider` + `ACTION_VIEW`, or
-  >   `PackageInstaller`), with the `REQUEST_INSTALL_PACKAGES` permission? This permission is not allowed in the
-  >   Play build: keep it out of the `google` flavor. Check the APK against `version.json` (size, and a SHA-256 if
-  >   we add one there) before installing.
-  >
-  > **What the user sees:**
-  > - **On the map:** while an update downloads, a thin progress bar with "Downloading the update… 42 %" (and
-  >   "x of y MB"), in the same place as the "Update ready" bar, which it turns into when the download is done. It
-  >   does not cover the bottom row or the navigation panels, and is hidden during navigation (the dot on the logo
-  >   button stays).
-  > - **In About:** the version line shows a real progress bar under the text, not only the percentage.
-  > - **Installing:** after "Restart", a short "Installing the update…" state on the bar (Play's `INSTALLING`), so
-  >   the line never offers the update again while it installs. After the restart, a one-time message "Updated to
-  >   <version>" with the "what's new" link.
-  > - **Failure or cancel:** a short message ("The update could not be downloaded. Try again from About") and the
-  >   line offers the update again; no endless spinner.
-  > - **Website APK:** the same bar while the app downloads the APK, then Android's installer opens. If the user
-  >   leaves the installer, the bar offers "Install" again without downloading twice.
-  > - Arabic and English strings, RTL, light and dark themes.
-  >
-  > **Code:** extend `UpdateStatus.Install` (e.g. `Downloading(percent, bytes, total)`, `Installing`, `Failed`)
-  > and map every Play state in `PlayInAppUpdate.install`; keep the pure parts testable like `UpdateRules`.
-  >
-  > **Tests:**
-  > - Unit tests for every Play state and for the website APK download states, including progress without a total
-  >   size, failure and cancel (extend the existing `PlayInAppUpdate` tests and `FakePlayUpdate`).
-  > - On the light emulator in Arabic: Play's `FakeAppUpdateManager` (debug build) through download, progress,
-  >   ready, installing and failure; and a website APK update from the local server (`version.json` with a higher
-  >   code) up to the installer. Record it with screenshots in `Syria/screenshots/update-progress/TESTING.md`, and
-  >   add a version history line in English and Arabic.
-
 - [ ] **23. Server: a database backup plan, with the backups stored on Google Drive.**
 
   The VPS database (`syriaom`, PostgreSQL 16 + PostGIS) is 68 MB, about 8 MB as a compressed `pg_dump -Fc`. It

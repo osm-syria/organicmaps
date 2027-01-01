@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.Looper
 import com.google.android.play.core.appupdate.testing.FakeAppUpdateManager
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,7 +102,8 @@ class PlayInAppUpdateTest {
         fake.setTotalBytesToDownload(200)
         fake.setBytesDownloaded(50)
         idle()
-        assertEquals(UpdateStatus.Install.Downloading(25), install())
+        assertEquals(UpdateStatus.Install.Downloading(50, 200), install())
+        assertEquals(25, (install() as UpdateStatus.Install.Downloading).percent)
 
         fake.downloadCompletes()
         idle()
@@ -125,17 +127,69 @@ class PlayInAppUpdateTest {
         assertEquals(UpdateStatus.Install.Ready, install())
     }
 
-    @Test
-    fun failedDownloadOffersTheUpdateAgainWithoutError() {
+    private fun downloading() {
         fake.setUpdateAvailable(offered, AppUpdateType.FLEXIBLE)
         PlayInAppUpdate.startUpdate(activity)
         idle()
         fake.userAcceptsUpdate()
         fake.downloadStarts()
         idle()
+    }
+
+    @Test
+    fun failedDownloadIsFailedNotIdle() {
+        downloading()
         fake.downloadFails()
         idle()
+        assertEquals(UpdateStatus.Install.Failed(canceled = false), install())
+    }
+
+    @Test
+    fun cancelledDownloadIsFailedAsCancelled() {
+        downloading()
+        fake.userCancelsDownload()
+        idle()
+        assertEquals(UpdateStatus.Install.Failed(canceled = true), install())
+    }
+
+    @Test
+    fun restartShowsInstallingUntilPlayIsDone() {
+        downloading()
+        fake.downloadCompletes()
+        idle()
+        PlayInAppUpdate.completeUpdate()
+        idle()
+        assertEquals("Never offered again while installing", UpdateStatus.Install.Installing, install())
+        assertTrue(fake.isInstallSplashScreenVisible)
+        fake.installCompletes()
+        idle()
         assertEquals(UpdateStatus.Install.Idle, install())
+    }
+
+    @Test
+    fun failedInstallIsFailed() {
+        downloading()
+        fake.downloadCompletes()
+        idle()
+        PlayInAppUpdate.completeUpdate()
+        idle()
+        fake.installFails()
+        idle()
+        assertEquals(UpdateStatus.Install.Failed(canceled = false), install())
+    }
+
+    @Test
+    fun everyPlayStateIsMapped() {
+        val map = { status: Int -> PlayInAppUpdate.install(status, 30, 120) }
+        assertEquals(UpdateStatus.Install.Idle, map(InstallStatus.UNKNOWN))
+        assertEquals(UpdateStatus.Install.Downloading(), map(InstallStatus.PENDING))
+        assertEquals(UpdateStatus.Install.Downloading(30, 120), map(InstallStatus.DOWNLOADING))
+        assertEquals(UpdateStatus.Install.Ready, map(InstallStatus.DOWNLOADED))
+        assertEquals(UpdateStatus.Install.Installing, map(InstallStatus.INSTALLING))
+        assertEquals(UpdateStatus.Install.Idle, map(InstallStatus.INSTALLED))
+        assertEquals(UpdateStatus.Install.Failed(canceled = false), map(InstallStatus.FAILED))
+        assertEquals(UpdateStatus.Install.Failed(canceled = true), map(InstallStatus.CANCELED))
+        assertEquals(UpdateStatus.Install.Idle, map(InstallStatus.REQUIRES_UI_INTENT))
     }
 
     @Test

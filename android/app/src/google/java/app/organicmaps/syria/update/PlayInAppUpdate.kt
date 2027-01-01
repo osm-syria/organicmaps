@@ -29,7 +29,6 @@ object PlayInAppUpdate {
     private const val REQUEST_CODE = 0x5359
     private const val IMMEDIATE_PRIORITY = 4
     private const val PLAY_STORE = "com.android.vending"
-    private const val PERCENT = 100
     private const val TAG = "SyriaPlayUpdate"
 
     private var checkedThisRun = false
@@ -104,9 +103,18 @@ object PlayInAppUpdate {
             .addOnFailureListener { openStore(activity) }
     }
 
-    /** "Restart" on the bar: Play installs the downloaded version and starts the app again. */
+    /**
+     * "Restart" on the bar: Play installs the downloaded version and starts the app again. "Installing" shows at once,
+     * so nothing offers the update again meanwhile.
+     */
     fun completeUpdate() {
-        manager?.completeUpdate()
+        val manager = manager ?: return
+        UpdateStatus.onInstall(UpdateStatus.Install.Installing)
+        manager.completeUpdate().addOnFailureListener { e ->
+            Logger.w(TAG, "Play could not install the update", e)
+            UpdateStatus.onInstall(UpdateStatus.Install.Failed())
+        }
+        FakePlayUpdate.onComplete(manager)
     }
 
     /** A debug build switched to Play's fake update (see [FakePlayUpdate]) behaves as a Play install. */
@@ -122,15 +130,23 @@ object PlayInAppUpdate {
     internal fun install(state: InstallState): UpdateStatus.Install =
         install(state.installStatus(), state.bytesDownloaded(), state.totalBytesToDownload())
 
-    private fun install(status: Int, done: Long, total: Long): UpdateStatus.Install = when (status) {
-        InstallStatus.PENDING -> UpdateStatus.Install.Downloading(null)
+    /** Every state Play reports, see Syria/screenshots/update-progress/INVESTIGATION.md. */
+    @VisibleForTesting
+    internal fun install(status: Int, done: Long, total: Long): UpdateStatus.Install = when (status) {
+        // Accepted, waiting for the network: no size yet.
+        InstallStatus.PENDING -> UpdateStatus.Install.Downloading()
 
-        InstallStatus.DOWNLOADING ->
-            UpdateStatus.Install.Downloading(if (total > 0) (done * PERCENT / total).toInt() else null)
+        InstallStatus.DOWNLOADING -> UpdateStatus.Install.Downloading(done, total)
 
         InstallStatus.DOWNLOADED -> UpdateStatus.Install.Ready
 
-        // Failed, cancelled or nothing: the line offers the update again, without an error message.
+        InstallStatus.INSTALLING -> UpdateStatus.Install.Installing
+
+        InstallStatus.FAILED -> UpdateStatus.Install.Failed()
+
+        InstallStatus.CANCELED -> UpdateStatus.Install.Failed(canceled = true)
+
+        // Nothing started, installed, or Play needs the user again: the line offers the update.
         else -> UpdateStatus.Install.Idle
     }
 

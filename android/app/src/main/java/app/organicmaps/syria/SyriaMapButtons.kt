@@ -31,7 +31,7 @@ import app.organicmaps.syria.tracking.BackgroundMode
 import app.organicmaps.syria.tracking.LiveLocationService
 import app.organicmaps.syria.tracking.TrackingActivity
 import app.organicmaps.syria.tracking.TrackingEngine
-import app.organicmaps.syria.update.UpdateReadyBar
+import app.organicmaps.syria.update.UpdateBar
 import app.organicmaps.syria.update.UpdateStatus
 
 /**
@@ -92,7 +92,7 @@ object SyriaMapButtons {
             SyriaStatus.online().observe(owner) { renderOnline(icon, it == true) }
         }
         frame.findViewById<View>(R.id.help_button)?.let { bindUpdateDot(owner, it) }
-        UpdateReadyBar.bind(owner, frame)
+        UpdateBar.bind(owner, frame)
         frame.findViewById<View>(R.id.syria_feedback_button)?.let { FeedbackButton.bind(owner, it) }
         val road = frame.findViewById<View>(R.id.syria_road_button)
         if (road != null && activity is AppCompatActivity) RoadReportButton.bind(activity, road)

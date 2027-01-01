@@ -8,6 +8,7 @@ import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.syria.abroad.OwnMaps
 import app.organicmaps.syria.tracking.ActivityTrackingService
 import app.organicmaps.syria.tracking.LiveLocationService
+import java.io.File
 
 /**
  * The Syria Organic Maps server the app talks to: tracking API and map files. Public builds (Google Play, APK)
@@ -17,9 +18,14 @@ import app.organicmaps.syria.tracking.LiveLocationService
 object SyriaServer {
     const val PRODUCTION = "production"
     const val LOCAL = "local"
+    private const val APPS_URL_FILE = "apps-url"
 
     @Volatile
     private var current = PRODUCTION
+
+    /** Debug builds: where to read app releases instead, from the file `apps-url` in the app's files (for tests). */
+    @Volatile
+    private var appsOverride: String? = null
 
     /** Whether Settings offers the choice (development builds only). */
     @JvmStatic
@@ -30,6 +36,10 @@ object SyriaServer {
     @JvmStatic
     fun init(context: Context) {
         current = if (isSelectable) SyriaPrefs.server(context) ?: LOCAL else PRODUCTION
+        if (BuildConfig.DEBUG) {
+            appsOverride =
+                File(context.filesDir, APPS_URL_FILE).takeIf { it.exists() }?.readText()?.trim()
+        }
         // Our server for Syria and the neighbours, the Organic Maps servers for the other countries.
         OrganicMaps.nativeSetDefaultUrls(OwnMaps.serversJson(mapsUrl()))
     }
@@ -52,8 +62,8 @@ object SyriaServer {
     val mapsDataVersionUrl: String
         get() = mapsUrl() + "data_version.json"
 
-    private fun appsUrl(): String =
-        (if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_WEBSITE_URL) + "apps/"
+    private fun appsUrl(): String = appsOverride
+        ?: ((if (current == LOCAL) BuildConfig.SYRIA_LOCAL_MAPS_URL else BuildConfig.SYRIA_WEBSITE_URL) + "apps/")
 
     private fun mapsUrl(): String = if (current ==
         LOCAL

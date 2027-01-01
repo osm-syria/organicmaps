@@ -12,6 +12,7 @@ installs use Play's own update instead (keep the APKs in step with it, and publi
 "What's new").
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -83,8 +84,10 @@ def main() -> None:
         code, name = badging(apk)
         # A fixed name per flavor: the website link never changes; the version is in version.json.
         remote_name = f"SyriaOrganicMaps-{flavor}.apk"
+        # Size and SHA-256: the app checks the APK it downloads before opening Android's installer (ApkUpdate).
         release[flavor] = {"versionCode": code, "versionName": name, "minVersionCode": minimum,
-                           "url": f"{SITE}/apps/{remote_name}"}
+                           "url": f"{SITE}/apps/{remote_name}", "size": apk.stat().st_size,
+                           "sha256": hashlib.sha256(apk.read_bytes()).hexdigest()}
         uploads.append((apk, remote_name))
 
     text = json.dumps(release, ensure_ascii=False, indent=2)

@@ -70,9 +70,11 @@ abstract class CheckApkPermissions extends DefaultTask {
   }
 }
 
-ext.registerCheckApkPermissionsTasks = { Project project, List<String> allowedPermissions ->
+// allowedByFlavor: more permissions allowed (and required) in the variants of one product flavor only.
+ext.registerCheckApkPermissionsTasks = { Project project, List allowedPermissions, Map<String, List> allowedByFlavor = [:] ->
   project.androidComponents.onVariants(project.androidComponents.selector().all()) { variant ->
     def variantName = variant.name
+    def variantPermissions = allowedPermissions + allowedByFlavor.get(variant.flavorName, [])
     def capitalizedVariantName = variantName.capitalize()
     def taskName = "check${capitalizedVariantName}ApkPermissions"
 
@@ -88,7 +90,7 @@ ext.registerCheckApkPermissionsTasks = { Project project, List<String> allowedPe
 
       task.apkDirectory.set(apkArtifact)
       task.allowedPermissions = project.objects.listProperty(Pattern).value(
-          allowedPermissions.collect { it instanceof Pattern ? it : Pattern.compile(it) }
+          variantPermissions.collect { it instanceof Pattern ? it : Pattern.compile(it) }
       )
       task.aapt2Executable = project.androidComponents.sdkComponents.aapt2.get().executable.getAsFile()
     }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Syria: Huawei and web builds download the APK of a new version themselves and open Android's installer
+     (ApkUpdate). Never in the Google build: Google Play does not allow this permission for this app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

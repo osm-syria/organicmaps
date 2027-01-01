@@ -20,7 +20,8 @@ class UpdateRulesTest {
         {"notes": {"ar": "• جديد", "en": "• New"},
          "google": {"versionCode": 26120501, "versionName": "2026.12.05-1-Google", "minVersionCode": 26112903,
                     "url": "https://example.org/g.apk"},
-         "huawei": {"versionCode": 42897617, "versionName": "2026.12.05-1-Huawei", "url": "https://example.org/h.apk"}}
+         "huawei": {"versionCode": 42897617, "versionName": "2026.12.05-1-Huawei", "url": "https://example.org/h.apk",
+                    "size": 44040192, "sha256": "ABCDEF0123"}}
     """.trimIndent()
 
     private fun version(name: String) = SyriaVersionHistory.version(name, listOf("Note of $name"))
@@ -57,6 +58,26 @@ class UpdateRulesTest {
         assertEquals("No minimum means none", 0L, huawei.minCode)
         assertEquals("• New", huawei.notes)
         assertNull(UpdateRules.parseRelease(versionJson, "fdroid", "en"))
+    }
+
+    @Test
+    fun parseRelease_sizeAndSha256WhenPublished() {
+        val google = UpdateRules.parseRelease(versionJson, "google", "en")!!
+        assertEquals("Not published: not checked", 0L, google.size)
+        assertEquals("", google.sha256)
+        val huawei = UpdateRules.parseRelease(versionJson, "huawei", "en")!!
+        assertEquals(44040192L, huawei.size)
+        assertEquals("abcdef0123", huawei.sha256)
+    }
+
+    @Test
+    fun percent_nullWithoutSize() {
+        assertNull(UpdateRules.percent(0, 0))
+        assertNull(UpdateRules.percent(5_000_000, 0))
+        assertEquals(0, UpdateRules.percent(0, 200))
+        assertEquals(25, UpdateRules.percent(50, 200))
+        assertEquals(100, UpdateRules.percent(200, 200))
+        assertEquals("Never over 100", 100, UpdateRules.percent(250, 200))
     }
 
     @Test

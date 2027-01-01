@@ -14,10 +14,13 @@ import androidx.fragment.app.Fragment
 import app.organicmaps.BuildConfig
 import app.organicmaps.R
 import app.organicmaps.syria.places.PhoneAccount
+import app.organicmaps.syria.update.ApkUpdate
 import app.organicmaps.syria.update.AppUpdates
+import app.organicmaps.syria.update.UpdateProgress
 import app.organicmaps.syria.update.UpdateStatus
 import app.organicmaps.syria.update.WhatsNew
 import app.organicmaps.util.Utils
+import com.google.android.material.progressindicator.LinearProgressIndicator
 
 /** The Syria Organic Maps part of the About page (layout/syria_about.xml). */
 object SyriaAbout {
@@ -57,12 +60,14 @@ object SyriaAbout {
 
     /**
      * The highlight under the installed version while a newer one is out: a tap updates (Play's in-app update, or
-     * the APK from our website), and its second line follows Play's download. Opening About hides the map's dot.
+     * the APK from our website), and its second line and progress line follow the download and install. Opening
+     * About hides the map's dot.
      */
     private fun bindUpdate(root: View, fragment: Fragment) {
         val highlight = root.findViewById<View>(R.id.syria_about_update)
         val title = root.findViewById<TextView>(R.id.syria_about_update_title)
         val action = root.findViewById<TextView>(R.id.syria_about_update_action)
+        val progress = root.findViewById<LinearProgressIndicator>(R.id.syria_about_update_progress)
         val whatsNew = root.findViewById<View>(R.id.syria_about_update_whats_new)
         var seenCode = 0L
         val render = render@{
@@ -76,13 +81,13 @@ object SyriaAbout {
             }
             val text = if (update.required) R.string.syria_update_required_version else R.string.syria_update_available
             title.text = root.context.getString(text, WhatsNew.ltr(update.name))
-            // Only Play installs download in the app; an APK is downloaded by the browser.
-            val install = if (update.apkUrl == null) UpdateStatus.install().value else null
+            val install = UpdateStatus.install().value
             action.text = updateAction(root.context, update, install)
+            UpdateProgress.show(progress, install)
             highlight.setOnClickListener {
                 when (install) {
-                    is UpdateStatus.Install.Downloading -> Unit
-                    UpdateStatus.Install.Ready -> AppUpdates.completeUpdate()
+                    is UpdateStatus.Install.Downloading, UpdateStatus.Install.Installing -> Unit
+                    UpdateStatus.Install.Ready -> AppUpdates.completeUpdate(fragment.requireActivity())
                     else -> AppUpdates.install(fragment.requireActivity(), update)
                 }
             }
@@ -93,18 +98,31 @@ object SyriaAbout {
         UpdateStatus.refresh(root.context)
     }
 
-    /** The second line of the new version: what a tap does, or how far Play's download is. */
+    /** The second line of the new version: what a tap does, or how far the download and install are. */
     private fun updateAction(context: Context, update: UpdateStatus.Update, install: UpdateStatus.Install?): String =
         when (install) {
-            is UpdateStatus.Install.Downloading ->
-                install.percent
-                    ?.let { context.getString(R.string.syria_update_downloading_percent, it) }
+            is UpdateStatus.Install.Downloading -> {
+                val percent = install.percent?.let { context.getString(R.string.syria_update_downloading_percent, it) }
                     ?: context.getString(R.string.syria_update_downloading)
+                UpdateProgress.size(context, install)?.let { "$percent · $it" } ?: percent
+            }
 
-            UpdateStatus.Install.Ready -> context.getString(R.string.syria_update_ready_tap)
+            UpdateStatus.Install.Ready -> {
+                val restart = AppUpdates.restartsToInstall(context)
+                context.getString(if (restart) R.string.syria_update_ready_tap else R.string.syria_update_ready_tap_apk)
+            }
 
+            UpdateStatus.Install.Installing -> context.getString(R.string.syria_update_installing)
+
+            is UpdateStatus.Install.Failed -> context.getString(R.string.syria_update_failed_tap)
+
+            // Play, or our APK in a build that may install it, update here; otherwise the browser downloads it.
             else -> context.getString(
-                if (update.apkUrl == null) R.string.syria_update_tap_play else R.string.syria_update_tap_apk,
+                if (update.apkUrl == null || ApkUpdate.supported(context)) {
+                    R.string.syria_update_tap_play
+                } else {
+                    R.string.syria_update_tap_apk
+                },
             )
         }
 

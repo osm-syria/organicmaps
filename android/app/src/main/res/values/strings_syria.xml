@@ -253,6 +253,22 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <!-- Bar on the map once Google Play has downloaded the update, with "Restart". -->
   <string name="syria_update_ready">Update ready</string>
   <string name="syria_update_whats_new_link">What\'s new in this version</string>
+  <!-- Update progress: bar on the map (UpdateBar) and the version line in About. %d: percent. -->
+  <string name="syria_update_bar_downloading">Downloading the update…</string>
+  <string name="syria_update_bar_downloading_percent">Downloading the update… %d%%</string>
+  <!-- %1$d: megabytes downloaded, %2$d: size of the update in megabytes. -->
+  <string name="syria_update_megabytes">%1$d of %2$d MB</string>
+  <string name="syria_update_installing">Installing the update…</string>
+  <!-- Bar on the map once the APK from our website is downloaded: opens Android's installer. -->
+  <string name="syria_update_install_button">Install</string>
+  <string name="syria_update_ready_tap_apk">Downloaded: tap to install</string>
+  <string name="syria_update_failed_tap">The download stopped: tap to try again</string>
+  <string name="syria_update_failed">The update could not be downloaded. Try again from About.</string>
+  <string name="syria_update_install_failed">The update could not be installed. Try again from About.</string>
+  <string name="syria_update_canceled">The update download was cancelled. You can start it again from About.</string>
+  <!-- Once, at the first start of the new version. %s: the version, e.g. 2027.01.02-1. -->
+  <string name="syria_updated_to">Updated to version %s</string>
+  <string name="syria_updated_whats_new">What\'s new</string>
   <!-- "Are you driving?" reminder (DrivingReminder) and the guide it opens on the recording screen. -->
   <string name="syria_driving_channel">Driving reminder</string>
   <string name="syria_driving_title">Are you driving?</string>
@@ -330,7 +346,7 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <!-- Bookmarks screen, phone accounts: %s is a time like "3 minutes ago" or "just now". -->
   <string name="syria_lists_sync_last">Your lists are synced with your account · last sync %s</string>
   <string name="syria_lists_sync_never">Your lists sync with your account when you are online</string>
-  <string name="syria_send_devices_stale">Not connected for a while</string>
+  <string name="syria_send_devices_stale">Not used for a while: long press to remove</string>
   <string name="syria_send_devices_unknown">Device</string>
   <!-- %s: the name of this device. -->
   <string name="syria_send_devices_this">This device: %s · Change its name</string>
@@ -340,6 +356,11 @@ Remember that road conditions, traffic laws and road signs always take priority 
   <string name="syria_send_devices_offline">No internet connection. Try again when you are online.</string>
   <string name="syria_send_devices_too_many">Too many places sent in the last hour. Try again later.</string>
   <string name="syria_send_devices_failed">Could not send: %s</string>
+  <string name="syria_send_devices_remove_title">Remove “%s”?</string>
+  <string name="syria_send_devices_remove_text">It will be signed out and will no longer receive places. Places not opened on it yet are deleted.</string>
+  <string name="syria_send_devices_remove">Remove</string>
+  <string name="syria_send_devices_removed">Removed from your devices</string>
+  <string name="syria_send_devices_remove_failed">Could not remove: %s</string>
   <string name="syria_incoming_list">Incoming locations</string>
   <string name="syria_incoming_channel">Places from my devices</string>
   <!-- %s: the name of the device that sent the place. -->

@@ -116,6 +116,21 @@
             android:textColor="@color/syria_brand_ink"
             android:textSize="13sp"
             tools:text="Tap to update" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/syria_about_update_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minWidth="160dp"
+            android:visibility="gone"
+            app:indicatorColor="@color/syria_brand_ink"
+            app:indicatorDirectionLinear="startToEnd"
+            app:trackColor="#33000000"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp"
+            tools:progress="42"
+            tools:visibility="visible" />
       </LinearLayout>
     </LinearLayout>
 

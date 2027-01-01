@@ -175,6 +175,16 @@ object ApiClient {
         execute(Request.Builder().url(url("me/devices").addPathSegment(deviceId).build()).patch(body), token)
     }
 
+    /** Removes another device of this account: it is signed out and the places waiting for it are deleted. */
+    @WorkerThread
+    fun removeDevice(context: Context, deviceId: String): JSONObject = authed(context) { token ->
+        val url = url("me/devices")
+            .addPathSegment(deviceId)
+            .addQueryParameter("deviceId", SyriaPrefs.deviceId(context))
+            .build()
+        execute(Request.Builder().url(url).delete(), token)
+    }
+
     @WorkerThread
     fun sendPlace(context: Context, toDeviceIds: List<String>, place: JSONObject): JSONObject =
         authed(context) { token ->

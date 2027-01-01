@@ -29,8 +29,9 @@ import org.json.JSONException
  *  "huawei": {"versionCode": 126112001, …}}
  * ```
  *
- * keyed by build flavor because each flavor has its own version codes. A newer version is offered with a link
- * to its APK; one below `minVersionCode` must be updated (no "Later"). "Later" hides that version for 3 days.
+ * keyed by build flavor because each flavor has its own version codes; each release may also give the APK's
+ * `size` and `sha256`. A newer version is offered with a link to its APK; one below `minVersionCode` must be
+ * updated (no "Later"). "Later" hides that version for 3 days.
  */
 object ServerUpdateCheck {
     private const val TAG = "ServerUpdateCheck"
@@ -102,7 +103,9 @@ object ServerUpdateCheck {
             .setTitle(if (required) R.string.syria_update_required_title else R.string.syria_update_title)
             .setMessage(message)
             .setCancelable(!required)
-            .setPositiveButton(R.string.syria_update_download) { _, _ -> download(activity, release.url) }
+            .setPositiveButton(R.string.syria_update_download) { _, _ ->
+                AppUpdates.install(activity, UpdateStatus.update(release, BuildConfig.VERSION_CODE.toLong()))
+            }
         if (!required) {
             dialog.setNegativeButton(R.string.syria_update_later) { _, _ ->
                 prefs.edit()
@@ -114,7 +117,10 @@ object ServerUpdateCheck {
         dialog.show()
     }
 
-    /** The browser downloads the APK; Android then installs it over this one, keeping maps and recordings. */
+    /**
+     * Builds that may not open the installer (see [ApkUpdate]): the browser downloads the APK; Android then installs
+     * it over this one, keeping maps and recordings.
+     */
     internal fun download(activity: Activity, url: String) {
         try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

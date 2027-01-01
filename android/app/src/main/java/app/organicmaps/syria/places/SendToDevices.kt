@@ -8,6 +8,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import app.organicmaps.R
@@ -107,6 +108,10 @@ object SendToDevices {
                 if (check.isChecked) selected.add(device.id) else selected.remove(device.id)
                 send.isEnabled = selected.isNotEmpty()
             }
+            row.setOnLongClickListener {
+                confirmRemove(activity, dialog, view, device, selected)
+                true
+            }
             list.addView(row)
         }
         // The only device: picked already.
@@ -176,6 +181,36 @@ object SendToDevices {
             .show()
     }
 
+    /** A replaced phone: signed out on the server, and the places waiting for it are deleted. */
+    private fun confirmRemove(
+        activity: Activity,
+        dialog: AlertDialog,
+        view: View,
+        device: Device,
+        selected: MutableSet<String>,
+    ) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(activity.getString(R.string.syria_send_devices_remove_title, device.label))
+            .setMessage(R.string.syria_send_devices_remove_text)
+            .setNegativeButton(R.string.syria_cancel, null)
+            .setPositiveButton(R.string.syria_send_devices_remove) { _, _ ->
+                val app = activity.applicationContext
+                Thread {
+                    val result = runCatching { ApiClient.removeDevice(app, device.id) }
+                    UiThread.run {
+                        result.onSuccess {
+                            Toast.makeText(app, R.string.syria_send_devices_removed, Toast.LENGTH_SHORT).show()
+                        }.onFailure {
+                            val text = errorText(activity, it, R.string.syria_send_devices_remove_failed)
+                            Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+                        }
+                        if (dialog.isShowing) load(activity, dialog, view, selected)
+                    }
+                }.start()
+            }
+            .show()
+    }
+
     private fun sendTo(activity: Activity, dialog: AlertDialog, ids: List<String>, place: MapObject, title: String) {
         if (ids.isEmpty()) return
         val send = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -199,11 +234,14 @@ object SendToDevices {
         }.start()
     }
 
-    private fun errorText(activity: Activity, e: Throwable): String = when {
+    private fun errorText(
+        activity: Activity,
+        e: Throwable,
+        @StringRes failed: Int = R.string.syria_send_devices_failed,
+    ): String = when {
         e is ApiException && e.status == HTTP_TOO_MANY -> activity.getString(R.string.syria_send_devices_too_many)
-        e is ApiException -> activity.getString(R.string.syria_send_devices_failed, e.message)
         e is IOException -> activity.getString(R.string.syria_send_devices_offline)
-        else -> activity.getString(R.string.syria_send_devices_failed, e.message)
+        else -> activity.getString(failed, e.message)
     }
 
     private const val STALE_ALPHA = 0.5f

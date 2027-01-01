@@ -2,6 +2,7 @@ package app.organicmaps.syria.update
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Looper
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import app.organicmaps.BuildConfig
@@ -18,19 +19,40 @@ import org.json.JSONException
  * version comes from `apps/version_history.json` on the website, published with the release.
  */
 object UpdateStatus {
-    /** A newer version; [apkUrl] is null when Play installs it. */
-    data class Update(val code: Long, val name: String, val required: Boolean, val apkUrl: String?)
+    /**
+     * A newer version; [apkUrl] is null when Play installs it. [apkSize] (0: unknown) and [apkSha256] (empty:
+     * unknown) check the downloaded APK.
+     */
+    data class Update(
+        val code: Long,
+        val name: String,
+        val required: Boolean,
+        val apkUrl: String?,
+        val apkSize: Long = 0,
+        val apkSha256: String = "",
+    )
 
-    /** Play's in-app update of a Play install, shown on the version line in About and by the bar on the map. */
+    /**
+     * The download and install of the new version (Play's in-app update, or the APK from our website downloaded by
+     * [ApkUpdate]), shown on the version line in About and by the bar on the map.
+     */
     sealed interface Install {
         /** Nothing downloaded: a tap on the version line starts the update. */
         data object Idle : Install
 
-        /** [percent] is null until Play knows the size. */
-        data class Downloading(val percent: Int?) : Install
+        /** [done] of [total] bytes; [total] is 0 until the size is known. */
+        data class Downloading(val done: Long = 0, val total: Long = 0) : Install {
+            val percent: Int? get() = UpdateRules.percent(done, total)
+        }
 
-        /** Downloaded: a restart installs it. */
+        /** Downloaded: a restart (Play) or Android's installer (APK) installs it. */
         data object Ready : Install
+
+        /** After "Restart": Play installs the update, then opens the app again. */
+        data object Installing : Install
+
+        /** The download or install stopped, or the user [canceled] it: a tap on the version line tries again. */
+        data class Failed(val canceled: Boolean = false) : Install
     }
 
     private const val PREFS = "syria_update_status"
@@ -57,8 +79,13 @@ object UpdateStatus {
     @JvmStatic
     fun install(): LiveData<Install> = install
 
-    /** From [PlayInAppUpdate], on any thread. */
-    internal fun onInstall(state: Install) = install.postValue(state)
+    /**
+     * From [PlayInAppUpdate] and [ApkUpdate], on any thread. At once on the main thread, so a step is not lost
+     * behind the next one (the bar says so when a download stops).
+     */
+    internal fun onInstall(state: Install) {
+        if (Looper.myLooper() == Looper.getMainLooper()) install.value = state else install.postValue(state)
+    }
 
     /** Shows the last known release of an APK install, without asking the website. */
     @JvmStatic
@@ -147,8 +174,18 @@ object UpdateStatus {
         val release = ServerUpdateCheck.parse(text, "en") ?: return null
         val installed = BuildConfig.VERSION_CODE.toLong()
         if (!UpdateRules.isNewer(release, installed)) return null
-        return Update(release.code, release.name, UpdateRules.isRequired(release, installed), release.url)
+        return update(release, installed)
     }
+
+    /** The APK [release] from our website for the build of version code [installed]. */
+    internal fun update(release: UpdateRules.Release, installed: Long) = Update(
+        release.code,
+        release.name,
+        UpdateRules.isRequired(release, installed),
+        release.url,
+        release.size,
+        release.sha256,
+    )
 
     /** The published history; an entry without a version (not expected there) is taken as [latest]. */
     private fun history(prefs: SharedPreferences, latest: String, language: String): List<SyriaVersionHistory.Version> {

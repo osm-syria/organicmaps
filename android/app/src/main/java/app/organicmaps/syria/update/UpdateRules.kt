@@ -6,8 +6,21 @@ import org.json.JSONObject
 
 /** The rules of the "new version" checks, apart from Android so they are unit-tested. */
 object UpdateRules {
-    /** The latest release of one build flavor, from apps/version.json (see [ServerUpdateCheck]). */
-    data class Release(val code: Long, val name: String, val minCode: Long, val url: String, val notes: String)
+    /**
+     * The latest release of one build flavor, from apps/version.json (see [ServerUpdateCheck]). [size] is 0 and
+     * [sha256] empty when not published.
+     */
+    data class Release(
+        val code: Long,
+        val name: String,
+        val minCode: Long,
+        val url: String,
+        val notes: String,
+        val size: Long = 0,
+        val sha256: String = "",
+    )
+
+    private const val PERCENT = 100
 
     private val VERSION = Regex("""^(\d{4})\.(\d{2})\.(\d{2})-(\d+)""")
 
@@ -40,8 +53,14 @@ object UpdateRules {
             minCode = release.optLong("minVersionCode", 0),
             url = release.getString("url"),
             notes = root.optJSONObject("notes")?.optString(language).orEmpty(),
+            size = release.optLong("size", 0),
+            sha256 = release.optString("sha256").lowercase(Locale.ROOT),
         )
     }
+
+    /** How much of a download is done, in percent; null while the size is not known. */
+    fun percent(done: Long, total: Long): Int? =
+        if (total > 0) (done.coerceIn(0, total) * PERCENT / total).toInt() else null
 
     /** Whether the installed build ([installedCode], of the same flavor) is older than [release]. */
     fun isNewer(release: Release, installedCode: Long): Boolean = release.code > installedCode

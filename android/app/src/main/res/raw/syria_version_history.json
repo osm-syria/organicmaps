@@ -8,6 +8,27 @@
   "versions": [
     {
       "en": [
+        "New: remove an old phone from \"Send to my devices\": long press it in the list. It is signed out, and the places not opened on it yet are deleted",
+        "New: a bar on the map shows the app update downloading and installing, and About shows its progress. The Huawei version now downloads its update itself and opens the installer"
+      ],
+      "ar": [
+        "جديد: أزِل هاتفاً قديماً من «إرسال إلى أجهزتي» بالضغط مطولاً عليه في القائمة. يُسجَّل خروجه منه، وتُحذف الأماكن التي لم تُفتح عليه بعد",
+        "جديد: يُظهر شريط على الخريطة تنزيل تحديث التطبيق وتثبيته، وتعرض صفحة «حول خرائط سوريا» تقدّمه. وصارت نسخة هواوي تُنزِّل تحديثها بنفسها ثم تفتح شاشة التثبيت"
+      ],
+      "play": {
+        "en": [
+          "New: remove an old phone from \"Send to my devices\" with a long press in the list.",
+          "New: the app update's download and install progress is shown on the map and in About."
+        ],
+        "ar": [
+          "جديد: أزِل هاتفاً قديماً من «إرسال إلى أجهزتي» بالضغط مطولاً عليه في القائمة.",
+          "جديد: يظهر تقدّم تنزيل تحديث التطبيق وتثبيته على الخريطة وفي صفحة «حول خرائط سوريا»."
+        ]
+      }
+    },
+    {
+      "version": "2027.01.01-4",
+      "en": [
         "Maintenance release: the app is now published to Google Play straight from the build, with no visible changes"
       ],
       "ar": [
